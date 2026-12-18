@@ -1,0 +1,10 @@
+node_modules/
+client/dist/
+.env
+.env.*
+!.env.example
+.DS_Store
+*.log
+.playwright-mcp/
+# 개인 Claude 설정은 올리지 않는다 (팀 공용은 .claude/settings.json)
+.claude/settings.local.json

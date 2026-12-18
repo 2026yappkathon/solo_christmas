@@ -1,0 +1,5 @@
+이 스타터의 .claude/commands · .claude/agents 일부는 아래 프로젝트의 구성을 참고해 해커톤용으로 다시 썼다.
+
+everything-claude-code — https://github.com/affaan-m/everything-claude-code
+MIT License, Copyright (c) 2026 Affaan Mustafa
+참고한 것: build-fix · checkpoint/verify 흐름, planner · code-reviewer · build-error-resolver 에이전트 구성, PreToolUse 가드 훅 발상

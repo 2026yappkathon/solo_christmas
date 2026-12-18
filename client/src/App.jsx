@@ -1,0 +1,47 @@
+// 화면은 client/src/features/<이름>/index.jsx 에 하나씩 둔다.
+// 폴더를 추가하면 자동으로 #/<이름> 화면이 생기므로 이 파일은 거의 고칠 일이 없다 (충돌 방지).
+// 각 index.jsx 는 default 로 컴포넌트를, 선택으로 `export const meta = { title, order }` 를 내보낸다.
+import { useEffect, useState } from 'react';
+
+const modules = import.meta.glob('./features/*/index.jsx', { eager: true });
+
+const screens = Object.entries(modules)
+  .map(([file, mod]) => {
+    const name = file.split('/')[2];
+    return { name, Component: mod.default, title: mod.meta?.title ?? name, order: mod.meta?.order ?? 100 };
+  })
+  .sort((a, b) => a.order - b.order);
+
+function currentName() {
+  return window.location.hash.replace(/^#\/?/, '') || screens[0]?.name;
+}
+
+export default function App() {
+  const [name, setName] = useState(currentName);
+
+  useEffect(() => {
+    const onHash = () => setName(currentName());
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+
+  const screen = screens.find((s) => s.name === name) ?? screens[0];
+  if (!screen) return <p>client/src/features/ 에 화면이 없다.</p>;
+
+  return (
+    <>
+      {screens.length > 1 && (
+        <nav>
+          {screens.map((s) => (
+            <a key={s.name} href={`#/${s.name}`} aria-current={s.name === screen.name}>
+              {s.title}
+            </a>
+          ))}
+        </nav>
+      )}
+      <main>
+        <screen.Component />
+      </main>
+    </>
+  );
+}

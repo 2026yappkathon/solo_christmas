@@ -1,0 +1,8 @@
+#!/bin/sh
+# main 을 지키는 유일한 관문: 빌드 + 테스트가 깨진 채로는 push 되지 않는다.
+# npm install 때 prepare 스크립트가 core.hooksPath 를 .githooks 로 잡는다.
+echo "[pre-push] npm run verify"
+npm run verify --silent || {
+  echo "[pre-push] verify 실패 — 고친 뒤 다시 push 한다. (--no-verify 금지)"
+  exit 1
+}
