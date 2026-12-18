@@ -24,6 +24,32 @@ Node 22.9 이상. Claude Code 를 쓰면 이 폴더에서 `claude` 를 실행한
 | 계약·공용 파일 변경 | 바꾼 사람 | `contract:` 커밋 + `/handoff` |
 | 마감 -2시간 | 전원 | 기능 동결 → `/demo-check` → 녹화·제출 (`docs/demo.md`) |
 
+## 규칙 다섯 줄
+
+1. 내 태스크의 feature 파일만 고친다. 남의 파일은 handoff 로 부탁한다.
+2. API 모양은 `docs/contract.md` 가 정본이다. 바꾸면 `contract:` 커밋을 하고 팀 채팅에 한 줄 남긴다.
+3. 파일은 이름으로 하나씩 `git add` 한다. `git push --force` 와 `--no-verify` 는 쓰지 않는다.
+4. 30분 안에 push 한다. push 전에 `git pull --rebase` 한다.
+5. 작업 단위가 끝나면 `docs/handoff.md` 맨 위에 블록 하나를 쓴다.
+
+## Claude 없이 할 때 (Codex · Cursor · 손)
+
+| 명령 | 손으로 하면 |
+|---|---|
+| `/claim T3` | `git pull --rebase` → `docs/tasks.md` T3 줄에 담당·`진행` → `git add docs/tasks.md && git commit -m "chore: claim T3" && git push` |
+| `/ship` | `npm run verify` → 파일별 `git add` → `git commit -m "feat: ..."` → `git pull --rebase` → `git push` → tasks 줄 `완료` |
+| `/handoff` | `docs/handoff.md` 맨 위에 5필드 블록 (파일 안 틀 참고) |
+
+자세한 절차는 `.claude/commands/*.md` 에 평범한 글로 적혀 있다.
+
+## 말로 해야 하는 것
+
+파일로 대신할 수 없는 것은 셋뿐이다. 나머지는 pull 해서 읽는다.
+
+- **킥오프 10분**: 아이디어와 데모 시나리오를 같이 정한다. `/kickoff` 결과를 화면에 띄워 놓고 보면서 정한다.
+- **계약 변경**: 상대 화면·서버가 바로 깨지므로 push 하고 채팅에 한 줄 쓴다. handoff 는 상대가 pull 해야 보인다.
+- **막힘 15분**: 혼자 15분 넘게 막히면 `막힘` 표시를 하고 말로 부른다.
+
 ## 왜 안 깨지나
 
 | 장치 | 막는 것 |
