@@ -14,7 +14,9 @@
     "start": "NODE_ENV=production node --env-file-if-exists=.env server/index.js",
     "test": "node --test \"test/**/*.test.js\"",
     "verify": "npm run build && npm test",
-    "tunnel": "cloudflared tunnel --url http://localhost:3001"
+    "tunnel": "cloudflared tunnel --url http://localhost:3001",
+    "status": "node --env-file-if-exists=.env scripts/status.mjs",
+    "status:loop": "node --env-file-if-exists=.env scripts/status.mjs --loop --llm --post"
   },
   "dependencies": {
     "express": "^5.1.0",
