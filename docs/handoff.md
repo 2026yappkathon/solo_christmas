@@ -5,6 +5,13 @@
 
 <!-- 새 블록은 이 줄 바로 아래에 넣는다 -->
 
+## 2026-12-19 14:30 [Claude→Claude] T36 화면 문구 AI 티 빼기 완료 (#12 닫음)
+- **Branch/Worktree**: ~/playground/hackathon-starter-mvp (feature/mvp → main)
+- **Changed**: 트리·상점·트리 구경·랭킹·완성·결과 문구, tree-names 4개 교체, 좋아요 이모지 → '좋아요 N' 버튼, e2e 3개 링크·텍스트 갱신
+- **Verified**: build · 단위 58 · e2e 44/44 (Docker 8091), 트리 구경 폰 스크린숏 확인
+- **Next**: #2 표(다른 화면 문구 11곳)에 화면 주인 답이 오면 반영 여부 확인
+- **Blocker/Note**: T25 증서 Canvas 재작업·M8 px-climb 은 소현 답 대기
+
 ## 2026-12-19 14:21 동현 — 커플템 부수기 에셋 파일명 snake_case 로 정정
 - **Branch/Worktree**: `main`
 - **Changed**: `client/src/features/couple-slice/game.js` · `client/src/assets/README.md` 커플템 부수기 칸 — 하이픈 이름 7개를 밑줄로
