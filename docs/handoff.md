@@ -3,6 +3,13 @@
 > 최신 블록이 맨 위. 결정의 이유는 `docs/decisions.md`, 할 일은 `docs/tasks.md`.
 > 5필드 외 다른 항목을 넣지 않는다. 남에게 부탁할 일은 **Next** 에 이름을 붙여 쓴다.
 
+## 2026-12-19 15:56 소현(Claude) — [별도 브랜치 feat/cat-story] 솔로냥 프롤로그 · 커플 지옥행 미션 문구
+- **Branch/Worktree**: `feat/cat-story` (main 아님 · 기능 동결 뒤라 따로 올림. 디자인 작업 커밋 + origin/main 을 합친 위에 얹음)
+- **Changed**: `ui/SoloCat.jsx`(솔로냥 도트 그림, 표정 normal·smug·happy) · `features/board/Prologue.jsx`(처음 온 사람에게 4컷, 건너뛰기, 한 번 보면 안 나옴, `?next=` 로 온 사람은 생략) · 입장 화면 "솔로 천국 입국 심사" 문구 · 게임판 제목 "커플 지옥행 미션 5개" + 솔로냥 한마디 + 게임 카드 미션 한 줄 · `ui/Mascot.jsx` 눈사람 → 솔로냥 · 합친 뒤 정리(`tabs.js` 탭 숨김 목록 xmas-word → couple-split, couple-split 한 줄 안내)
+- **Verified**: `vite build` · 로컬 375 화면 — 프롤로그 4컷 → 입국 심사 → 입장 → 게임판 미션 문구, 완성 화면 솔로냥
+- **Next**: 모두 — main 에 넣을지는 팀이 정한다. 넣으면 e2e `entry-flow` 의 게임판 제목이 바뀐 것만 주의
+- **Blocker/Note**: 게임 화면 안 문구는 안 건드림(게임판 카드에만 미션 한 줄)
+
 ## 2026-12-19 15:44 소현(Claude) — 게임 5개 화면에서 하단 탭 숨김
 - **Branch/Worktree**: `main`
 - **Changed**: `ui/tabs.js` `NO_TABS_SCREENS`(게임 5개) 추가, `ui/BottomTabs.jsx` 그 화면에선 탭을 그리지 않음, `ui/bottom-tabs.css` 탭이 없으면 `main` 아래 여백도 탭 높이만큼 비우지 않음

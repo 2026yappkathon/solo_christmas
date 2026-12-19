@@ -7,6 +7,8 @@ import Button from '../../components/Button/Button.jsx';
 import { clearPlayer, getPendingScore, getPlayerId, nextScreen, setPlayer, submitPendingScore } from '../../ui/player.js';
 import '../../ui/ui.css';
 import SoloCheck from './SoloCheck.jsx';
+import Prologue, { prologueSeen } from './Prologue.jsx';
+import SoloCat from '../../ui/SoloCat.jsx';
 import './board.css';
 import Name from '../../ui/Name.jsx';
 import { acceptPendingInvite, rememberInvite } from '../../ui/invite.js';
@@ -25,7 +27,16 @@ function openTime(iso) {
   });
 }
 
-function Entry({ onEnter }) {
+// 게임마다 크리스마스 탈환 작전의 미션 한 줄 (게임판 카드 제목 아래).
+const MISSIONS = {
+  'couple-catch': '굴뚝에서 튀어나오는 커플을 잡아 지옥으로',
+  'couple-slice': '커플템을 박살 내 커플 기운을 꺾어라',
+  'solo-find': '커플 거리에 갇힌 솔로 동지 5명을 구출하라',
+  'couple-split': '손잡은 커플 사이로 달려가 갈라놓아라',
+  'santa-map': '커플 명소에 번개를 떨어뜨려라',
+};
+
+function Entry({ onEnter, onReplay }) {
   const [nickname, setNickname] = useState('');
   const [error, setError] = useState(null);
   const [sending, setSending] = useState(false);
@@ -48,8 +59,9 @@ function Entry({ onEnter }) {
   return (
     <section className="stack entry">
       <Asset name="common/logo" fallback="🎄" size={72} alt="솔로마스" />
-      <h1>커플이 아님을 증명하세요</h1>
-      <p className="muted">커플이 데이트하는 그 시간, 솔로들은 다 같이 게임해요. 미니게임 5판으로 포인트를 모아 오늘의 내 트리를 완성해요.</p>
+      <h1>솔로 천국 입국 심사</h1>
+      <p className="muted">커플은 지옥으로, 솔로는 천국으로. 미션 5개로 커플을 지옥에 보내고, 모은 포인트로 솔로 천국의 트리를 완성해요.</p>
+      <button type="button" className="link-button" onClick={onReplay}>솔로냥 이야기 다시 보기</button>
       <a href="#/me">다른 기기에서 하던 거 이어 하기</a>
       {getPendingScore() && (
         <p className="card" role="status" data-testid="pending-score">방금 한 판 {getPendingScore().score}점 — 입장하면 이 점수가 기록돼요.</p>
@@ -62,13 +74,13 @@ function Entry({ onEnter }) {
             <div>
               <Badge variant={isSolo ? 'success' : 'muted'}>{isSolo ? '솔로 인증 완료 · 입장권' : '커플 의심 · 관람객 이름표'}</Badge>
             </div>
-            <span>{isSolo ? '통과! 오늘 밤은 우리끼리예요.' : '막지는 않아요. 손님으로 구경하고 가도 돼요.'}</span>
+            <span>{isSolo ? '통과! 오늘 밤 커플 지옥행 요원으로 임명한다냥.' : '수상하다냥… 그래도 관람객으로는 들어와도 된다냥.'}</span>
           </div>
           <input
             className="u-px-box"
             value={nickname}
             onChange={(e) => setNickname(e.target.value)}
-            placeholder="닉네임 (12자까지)"
+            placeholder="요원 닉네임 (12자까지)"
             maxLength={12}
             aria-label="닉네임"
           />
@@ -148,7 +160,11 @@ function Board({ playerId, onLeave }) {
       </div>
       {invited && <p className="card u-px-box" role="status" data-testid="invite-status">{invited} <a href="#/friends">친구 보기</a></p>}
       <OperationGauge />
-      <h1 className="board-title">오늘의 솔로 게임 5판</h1>
+      <h1 className="board-title">커플 지옥행 미션 5개</h1>
+      <div className="board-cat">
+        <SoloCat size={3} bob={false} />
+        <p className="card u-px-box board-cat__line">미션을 깰 때마다 커플이 지옥으로 간다냥. 포인트로 우리 트리도 꾸미자냥!</p>
+      </div>
       <Progress games={schedule.games} played={played} decorations={decorations} />
       {schedule.demoMode && (
         <div>
@@ -163,8 +179,9 @@ function Board({ playerId, onLeave }) {
             <div>
               <div className="muted">{openTime(game.opensAt)} 오픈</div>
               <strong>{game.title}</strong>
+              {MISSIONS[game.gameId] && <div className="muted mission-line">{MISSIONS[game.gameId]}</div>}
             </div>
-            <span className="muted">{mine ? `최고 ${mine.best}점 · ${mine.rank}위` : '아직 안 함'}</span>
+            <span className="muted game-status">{mine ? `최고 ${mine.best}점 · ${mine.rank}위` : '아직 안 함'}</span>
           </div>
         );
         return game.open ? (
@@ -210,6 +227,8 @@ function Progress({ games, played, decorations }) {
 export default function BoardScreen() {
   useState(() => rememberInvite()); // 첫 렌더 때 한 번만: 초대 링크의 ?invite= 를 맡겨 둔다
   const [playerId, setPlayerId] = useState(getPlayerId);
+  // 처음 온 사람만 프롤로그. 다른 화면에서 입장하러 온 사람(?next=)은 바로 입국 심사로.
+  const [story, setStory] = useState(() => !prologueSeen() && !window.location.hash.includes('next='));
 
   function leave() {
     clearPlayer();
@@ -224,5 +243,7 @@ export default function BoardScreen() {
     if (next && !getPendingScore()) window.location.hash = `#/${next}`;
   }
 
-  return playerId ? <Board playerId={playerId} onLeave={leave} /> : <Entry onEnter={enter} />;
+  if (playerId) return <Board playerId={playerId} onLeave={leave} />;
+  if (story) return <Prologue onDone={() => setStory(false)} />;
+  return <Entry onEnter={enter} onReplay={() => setStory(true)} />;
 }

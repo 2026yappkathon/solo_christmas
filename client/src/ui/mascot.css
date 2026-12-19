@@ -1,12 +1,7 @@
 .mascot { margin: 0; display: grid; justify-items: center; gap: var(--space-3); text-align: center; }
-.mascot__art { animation: mascot-bob 1.2s steps(2) infinite; }
 .mascot__line {
   max-inline-size: 22em;
   padding: var(--space-2) var(--space-3);
   background: var(--color-surface);
   color: var(--color-text);
-}
-@keyframes mascot-bob {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-4px); }
 }

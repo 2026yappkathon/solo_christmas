@@ -28,6 +28,6 @@ test('next 값이 화면 이름 모양이 아니면 무시하고 게임판에 �
   await passSoloCheck(page);
   await page.getByLabel('닉네임').fill('e2e남기');
   await page.getByRole('button', { name: '입장하기' }).click();
-  await expect(page.getByRole('heading', { name: '오늘의 솔로 게임 5판' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '커플 지옥행 미션 5개' })).toBeVisible();
   await expect(page).toHaveURL(/#\/board\?next=/);
 });
