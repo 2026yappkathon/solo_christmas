@@ -1,0 +1,16 @@
+/* 순위 줄 (DESIGN.md 9.16 초안). 괄호 안 두 번째 값이 기본값. */
+.rank-list { display: grid; gap: var(--rank-gap, var(--space-1)); margin: 0; padding: 0; list-style: none; }
+.rank-row { display: grid; grid-template-columns: var(--space-8) 1fr auto; align-items: center; gap: var(--space-3);
+  min-height: var(--touch-min); padding-inline: var(--space-3); background: var(--rank-bg, transparent);
+  box-shadow: 0 var(--border-width) 0 0 var(--rank-line, var(--px-gray-900));
+  font-size: var(--font-body); line-height: var(--lh-body); }
+.rank-row__rank { font-weight: var(--font-weight-bold); font-variant-numeric: tabular-nums; color: var(--color-text-muted); }
+.rank-row--top1 .rank-row__rank { color: var(--rank-top1, var(--color-accent)); }
+.rank-row--top2 .rank-row__rank { color: var(--rank-top2, var(--px-gray-200)); }
+.rank-row--top3 .rank-row__rank { color: var(--rank-top3, var(--px-tan-300)); }
+.rank-row__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rank-row__score { font-weight: var(--font-weight-bold); font-variant-numeric: tabular-nums; }
+.rank-row__me { margin-left: var(--space-2); padding-inline: var(--space-1); font-size: var(--font-title-xs); line-height: var(--lh-title-xs);
+  background: var(--rank-me-badge, var(--color-accent)); color: var(--color-on-accent); vertical-align: middle; }
+.rank-row.is-me { background: var(--rank-me-bg, var(--color-surface)); }
+.rank-row .name-tag { margin-left: var(--space-1); font-size: var(--font-title-xs); color: var(--color-text-muted); }
