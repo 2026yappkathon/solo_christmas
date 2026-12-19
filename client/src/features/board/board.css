@@ -66,3 +66,11 @@ body:has(.entry) .bottom-tabs { display: none; }
   cursor: pointer;
 }
 .text-button:active { color: var(--color-text); }
+
+/* 입국 심사 — 내용은 화면 아래쪽에 붙이고, 남는 위 공간 가운데에 솔로냥 */
+.entry {
+  display: flex;
+  flex-direction: column;
+  min-block-size: calc(100dvh - 2 * var(--space-6) - env(safe-area-inset-bottom));
+}
+.entry__cat { flex: 1; display: grid; place-items: center; }

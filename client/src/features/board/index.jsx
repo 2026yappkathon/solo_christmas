@@ -61,7 +61,9 @@ function Entry({ onEnter, onBack }) {
   return (
     <section className="stack entry">
       <Header onBack={onBack} />
-      <Asset name="common/logo" fallback="🎄" size={72} alt="솔로마스" />
+      <div className="entry__cat">
+        <SoloCat size={5} />
+      </div>
       <h1>솔로 천국 입국 심사</h1>
       <p className="muted">솔로 천국에는 솔로만 입장할 수 있어요. 솔로만 알 수 있는 비밀 키워드를 맞혀 입국해요.</p>
       {getPendingScore() && (
