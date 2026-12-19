@@ -14,6 +14,6 @@ test('하단 탭: 탭을 누르면 그 화면으로 가고, 게임·결과 화�
   await expect(page).toHaveURL(/#\/rankings$/);
   await expect(tabs.getByRole('link', { name: /랭킹/ })).toHaveAttribute('aria-current', 'page');
 
-  await page.goto('/#/couple-split');
+  await page.goto('/#/result');
   await expect(tabs.getByRole('link', { name: /게임판/ })).toHaveAttribute('aria-current', 'page');
 });

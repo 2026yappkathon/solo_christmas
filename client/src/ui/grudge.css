@@ -1,0 +1,52 @@
+/* 열받는 말 고르기와 커플 머리 위 말풍선. 색은 토큰만, 움직임은 steps (DESIGN.md) */
+.grudge-picker { display: grid; gap: var(--space-2); width: 100%; }
+.grudge-presets { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
+.grudge-preset {
+  min-height: 40px;
+  padding: 0 var(--space-1);
+  border: 2px solid var(--color-border);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+}
+.grudge-preset[aria-pressed='true'] { background: var(--color-accent); color: var(--color-on-accent); border-color: var(--color-accent); }
+/* 게임 무대의 user-select: none 이 iOS 에서 글자 입력을 막지 않게 */
+.grudge-picker input { width: 100%; --px-fill: var(--color-text); background: var(--color-text); color: var(--color-bg); text-align: center; user-select: text; -webkit-user-select: text; }
+
+/* 부모(position 이 있는 칸)의 가운데 위에 뜬다. 자리는 쓰는 쪽에서 --bubble-bottom 으로 정한다 */
+.grudge-bubble {
+  position: absolute;
+  left: 50%;
+  bottom: var(--bubble-bottom, 100%);
+  z-index: 1;
+  translate: -50% 0;
+  width: max-content;
+  max-width: 108px;
+  padding: 2px var(--space-1);
+  background: var(--color-text);
+  color: var(--color-bg);
+  font-size: var(--font-title-xs);
+  line-height: 14px;
+  font-weight: var(--font-weight-regular);
+  text-align: center;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+/* 말풍선 꼬리: 4px 도트 하나 */
+.grudge-bubble::after {
+  content: '';
+  position: absolute;
+  left: calc(50% - 2px);
+  top: 100%;
+  width: var(--dot);
+  height: var(--dot);
+  background: var(--color-text);
+}
+.grudge-bubble.is-left { clip-path: inset(0 50% 0 0); animation: grudge-left 0.45s steps(4, end) forwards; }
+.grudge-bubble.is-right { clip-path: inset(0 0 0 50%); animation: grudge-right 0.45s steps(4, end) forwards; }
+.grudge-result { max-inline-size: var(--measure); }
+
+@keyframes grudge-left { to { transform: translate(-20px, 12px) rotate(-25deg); } }
+@keyframes grudge-right { to { transform: translate(20px, 12px) rotate(25deg); } }

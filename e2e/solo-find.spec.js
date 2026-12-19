@@ -11,6 +11,7 @@ async function enterGame(page, request, nickname) {
     localStorage.setItem('playerToken', t); // 쓰기 토큰 (T45)
   }, [playerId, nickname, token]);
   await page.goto('/#/solo-find');
+  await page.getByRole('button', { name: '시작', exact: true }).click(); // 시작 전 화면 (a197c97)
 }
 
 function waitForSavedScore(page) {

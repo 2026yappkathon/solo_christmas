@@ -35,10 +35,21 @@ function useCountUp(target) {
 
 export const meta = { title: '결과', order: 90 };
 
+// T53 한 판 점수 1점 = 지옥 보낸 커플 1쌍 (T51). 작전 전체에서 내 몫과 다음 단계까지 남은 쌍.
+function operationLine(score, op) {
+  const contribution = op.couples > 0 ? Math.min(100, Math.max(0.1, Math.round((score / op.couples) * 1000) / 10)) : 0;
+  const next = op.stages.find((s) => !s.reached);
+  const nextText = next
+    ? `다음 단계 '${next.title}'까지 커플 ${(next.goal - op.couples).toLocaleString('ko-KR')}쌍`
+    : '크리스마스 탈환 완료';
+  return `작전 기여 ${contribution.toFixed(1)}% · ${nextText}`;
+}
+
 export default function Result() {
   const [result] = useState(getLastResult);
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
+  const [operation, setOperation] = useState(null);
   const [sound, setSound] = useState(soundOn);
   const cheered = useRef(false);
   // 0점(포기·실패)이면 축하 대신 위로한다. 최고 기록 배지도 점수가 있을 때만.
@@ -62,6 +73,10 @@ export default function Result() {
       ([ranking, schedule]) => setData({ ranking, schedule }),
       (e) => setError(e.message),
     );
+    // 작전 현황은 곁들이는 정보라 실패해도 줄만 빼고 넘어간다.
+    if (result.score > 0) {
+      api('/operation').then(setOperation, (e) => console.warn('작전 현황을 못 불러왔어요', e));
+    }
   }, [result]);
 
   if (!result) {
@@ -90,8 +105,19 @@ export default function Result() {
       </p>
 
       <div className="card u-px-box u-px-box--raised result-score">
-        <div className="muted">이번 점수</div>
-        <strong>{result.score}</strong>
+        {success ? (
+          <h2 className="result-headline" data-testid="result-headline">
+            커플 <strong>{result.score.toLocaleString('ko-KR')}쌍</strong> 지옥행 확정
+          </h2>
+        ) : (
+          <h2 className="result-headline result-headline--console" data-testid="result-headline">
+            이번 판은 커플이 무사히 빠져나갔어요
+          </h2>
+        )}
+        {success && operation && (
+          <p className="result-operation" data-testid="result-operation">{operationLine(result.score, operation)}</p>
+        )}
+        <div className="muted result-score__points">이번 점수 {result.score}점</div>
       </div>
 
       <div className="result-stats">
