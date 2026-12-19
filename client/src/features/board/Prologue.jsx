@@ -47,10 +47,7 @@ export default function Prologue({ onDone }) {
 
   return (
     <section className="prologue" data-testid="prologue">
-      <div className="prologue__top">
-        <span className="prologue__count muted">{index + 1} / {LINES.length}</span>
-        <Button variant="secondary" onClick={finish}>건너뛰기</Button>
-      </div>
+      <span className="prologue__count muted">{index + 1} / {LINES.length}</span>
       <div className="prologue__stage">
         <SoloCat mood={line.mood} size={8} />
       </div>
@@ -61,7 +58,10 @@ export default function Prologue({ onDone }) {
           <span className="prologue__rest" aria-hidden="true">{line.text.slice(shown)}</span>
         </span>
       </button>
-      <Button block onClick={next}>{last && !typing ? '입국 심사 받기' : '다음'}</Button>
+      <div className="prologue__actions">
+        <Button variant="secondary" onClick={finish}>건너뛰기</Button>
+        <Button onClick={next}>{last && !typing ? '입국 심사 받기' : '다음'}</Button>
+      </div>
     </section>
   );
 }
