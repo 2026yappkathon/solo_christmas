@@ -5,7 +5,7 @@
 import { useEffect, useState } from 'react';
 import { api } from '../../api.js';
 import { forgetIfPlayerGone } from '../../player.js';
-import JoinLine from '../../ui/JoinLine.jsx';
+import NeedEntry from '../../ui/NeedEntry.jsx';
 import Certificate, { heroOf } from '../../ui/Certificate.jsx';
 import ShareButton from '../../ui/ShareButton.jsx';
 import { shareUrl } from '../../ui/share.js';
@@ -59,7 +59,7 @@ export default function Finale() {
     return (
       <section>
         <h1>완성</h1>
-        <JoinLine onJoined={setPlayerId} />
+        <NeedEntry next="finale" />
       </section>
     );
   }

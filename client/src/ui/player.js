@@ -23,6 +23,17 @@ export async function submitPendingScore() {
   return true;
 }
 
+// 입장 화면 주소. next 를 주면 입장한 뒤 그 화면으로 돌아온다 (#/board?next=tree).
+export function entryHref(next) {
+  return next ? `#/board?next=${encodeURIComponent(next)}` : '#/board';
+}
+
+// 입장 뒤 돌아갈 화면 이름. 화면 폴더 이름 모양(영문 소문자·하이픈)이 아니면 무시한다 — 남이 만든 링크로 엉뚱한 주소에 가지 않게.
+export function nextScreen() {
+  const next = new URLSearchParams(window.location.hash.split('?')[1] ?? '').get('next');
+  return next && /^[a-z-]+$/.test(next) ? next : null;
+}
+
 export function getPlayerId() {
   return localStorage.getItem('playerId');
 }

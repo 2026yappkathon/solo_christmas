@@ -4,7 +4,6 @@ import Asset from '../../ui/Asset.jsx';
 import Button from '../../components/Button/Button.jsx';
 import Hud from '../../components/Hud/Hud.jsx';
 import HowToPlay, { useStartedFromHowTo } from '../../ui/HowToPlay.jsx';
-import JoinLine from '../../ui/JoinLine.jsx';
 import { getPlayerId, submitScore } from '../../ui/player.js';
 import '../../ui/ui.css';
 import './couple-slice.css';
@@ -216,7 +215,10 @@ function CoupleSliceGame() {
             <span className="muted">
               자른 커플템 {g.hits} · 감점 {g.penalties}
             </span>
-            {!getPlayerId() && <JoinLine onJoined={send} label="입장하면 이 점수가 저장돼요" />}
+            {!getPlayerId() && (
+              // 입장 전이면 submitScore 가 점수를 맡겨 두고 입장 화면으로 보낸다. 입장하면 그 점수가 기록된다.
+              <Button variant="secondary" onClick={send}>입장하고 이 점수 저장하기</Button>
+            )}
             {error && <p className="error">{error}</p>}
             <Button onClick={start}>한 판 더</Button>
           </div>

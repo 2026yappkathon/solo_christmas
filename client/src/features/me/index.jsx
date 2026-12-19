@@ -71,7 +71,7 @@ function Profile({ playerId, onGone }) {
 
       <form className="stack" onSubmit={rename}>
         <label htmlFor="me-nickname"><strong>닉네임 바꾸기</strong></label>
-        <span className="muted">바꾸면 번호도 새로 받아요.</span>
+        <span className="muted">바꾸면 번호도 새로 받아요. 트리 이름은 트리 꾸미기에서 따로 지어요.</span>
         <input id="me-nickname" className="card" value={nickname} onChange={(e) => setNickname(e.target.value)} maxLength={12} />
         <Button type="submit" disabled={!nickname.trim() || nickname.trim() === me.nickname}>닉네임 저장</Button>
       </form>

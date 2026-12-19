@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { api } from '../../api.js';
 import { forgetIfPlayerGone } from '../../player.js';
-import JoinLine from '../../ui/JoinLine.jsx';
+import NeedEntry from '../../ui/NeedEntry.jsx';
 import TreeView from '../../ui/TreeView.jsx';
 import { SECTIONS } from '../../ui/tree-items.js';
 import { TREE_NAME_MAX_LENGTH, randomTreeName } from '../../ui/tree-names.js';
@@ -93,7 +93,7 @@ export default function Tree() {
     return (
       <section className="stack">
         <h1 className="screen-title">트리 꾸미기</h1>
-        <JoinLine onJoined={setPlayerId} />
+        <NeedEntry next="tree" />
       </section>
     );
   }
@@ -117,9 +117,10 @@ export default function Tree() {
           트리 이름{' '}
           <input className="field u-px-box" value={nameDraft} disabled={treeClosed} maxLength={TREE_NAME_MAX_LENGTH} placeholder="비우면 닉네임의 트리" onChange={(e) => setNameDraft(e.target.value)} />
         </label>
-        <Button variant="icon" glyph="🎲" aria-label="랜덤 이름" disabled={treeClosed} onClick={() => setNameDraft(randomTreeName(nameDraft))}>랜덤 이름</Button>
-        <Button type="submit" variant="secondary" disabled={treeClosed || nameDraft.trim() === tree.name}>이름 저장</Button>
+        <Button variant="icon" glyph="🎲" aria-label="랜덤 트리 이름" disabled={treeClosed} onClick={() => setNameDraft(randomTreeName(nameDraft))}>랜덤 트리 이름</Button>
+        <Button type="submit" variant="secondary" disabled={treeClosed || nameDraft.trim() === tree.name}>트리 이름 저장</Button>
       </form>
+      <p className="muted">트리 이름은 내 닉네임과 따로예요. 닉네임은 내 정보에서 바꿔요.</p>
       <p className="text-center" data-testid="tree-name"><strong>{tree.name}</strong></p>
 
       <TreeView

@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { api } from '../../api.js';
 import { forgetIfPlayerGone } from '../../player.js';
 import Asset from '../../ui/Asset.jsx';
-import JoinLine from '../../ui/JoinLine.jsx';
+import NeedEntry from '../../ui/NeedEntry.jsx';
 import { ORNAMENT_FALLBACK } from '../../ui/TreeView.jsx';
 import { SECTIONS, isKeepsake } from '../../ui/tree-items.js';
 import Button from '../../components/Button/Button.jsx';
@@ -50,7 +50,7 @@ export default function Shop() {
     return (
       <section className="stack">
         <h1 className="screen-title">상점</h1>
-        <JoinLine onJoined={setPlayerId} />
+        <NeedEntry next="shop" />
       </section>
     );
   }

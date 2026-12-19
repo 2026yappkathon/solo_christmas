@@ -8,16 +8,16 @@ test('트리 이름을 랜덤으로 넣고 고쳐 저장하면 구경·완성 �
   await page.addInitScript((id) => localStorage.setItem('playerId', id), playerId);
 
   await page.goto('/#/tree');
-  const input = page.getByLabel('트리 이름');
+  const input = page.getByLabel('트리 이름', { exact: true });
   await expect(input).toHaveValue('e2e이름의 트리');
 
-  await page.getByRole('button', { name: '랜덤 이름' }).click();
+  await page.getByRole('button', { name: '랜덤 트리 이름' }).click();
   await expect(input).not.toHaveValue('e2e이름의 트리');
   await expect(input).toHaveValue(/트리$/);
 
   const name = `e2e 반짝 ${testInfo.project.name}`.slice(0, 16);
   await input.fill(name);
-  await page.getByRole('button', { name: '이름 저장' }).click();
+  await page.getByRole('button', { name: '트리 이름 저장' }).click();
   await expect(page.getByTestId('tree-name')).toHaveText(name);
 
   await page.goto('/#/trees');
@@ -29,6 +29,6 @@ test('트리 이름을 랜덤으로 넣고 고쳐 저장하면 구경·완성 �
 
   await page.goto('/#/tree');
   await input.fill('');
-  await page.getByRole('button', { name: '이름 저장' }).click();
+  await page.getByRole('button', { name: '트리 이름 저장' }).click();
   await expect(page.getByTestId('tree-name')).toHaveText('e2e이름의 트리');
 });

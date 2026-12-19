@@ -4,7 +4,7 @@ import { api } from '../../api.js';
 import Asset from '../../ui/Asset.jsx';
 import Badge from '../../components/Badge/Badge.jsx';
 import Button from '../../components/Button/Button.jsx';
-import { clearPlayer, getPendingScore, getPlayerId, setPlayer, submitPendingScore } from '../../ui/player.js';
+import { clearPlayer, getPendingScore, getPlayerId, nextScreen, setPlayer, submitPendingScore } from '../../ui/player.js';
 import '../../ui/ui.css';
 import SoloCheck from './SoloCheck.jsx';
 import './board.css';
@@ -202,5 +202,13 @@ export default function BoardScreen() {
     setPlayerId(null);
   }
 
-  return playerId ? <Board playerId={playerId} onLeave={leave} /> : <Entry onEnter={setPlayerId} />;
+  // 다른 화면에서 입장하러 왔으면(#/board?next=tree) 입장 뒤 그 화면으로 돌아간다.
+  // 입장 전에 끝낸 판 점수가 있으면 게임판이 그 점수를 먼저 기록하고 결과 화면으로 간다.
+  function enter(id) {
+    setPlayerId(id);
+    const next = nextScreen();
+    if (next && !getPendingScore()) window.location.hash = `#/${next}`;
+  }
+
+  return playerId ? <Board playerId={playerId} onLeave={leave} /> : <Entry onEnter={enter} />;
 }
