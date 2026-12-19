@@ -5,6 +5,13 @@
 
 <!-- 새 블록은 이 줄 바로 아래에 넣는다 -->
 
+## 2026-12-19 14:42 [Claude→Claude] T43 산타 배달지 지도 조작 (#13 닫음)
+- **Branch/Worktree**: ~/playground/hackathon-starter-mvp (feature/mvp → main)
+- **Changed**: santa-map index.jsx·zoom.js·map-data.js·game.js·css, test/santa-map.test.js, e2e/games.spec.js — 시도 바로 가기·핀치·손가락 고르고 확정
+- **Verified**: 단위 66 · e2e 56/56 · CDP 터치 핀치 3배 · 폰 스크린숏(고를 때 지도 y 고정)
+- **Next**: 사용자가 써 보고 뺄지 결정 — 빼면 `git revert adbf772`
+- **Blocker/Note**: 확정은 pointerType touch·pen 만. dispatchEvent click(challenge.spec)은 바로 시도라 그대로 통과
+
 ## 2026-12-19 14:38 동현 — T42 DESIGN.md 적용: 트리 꾸미기 · 상점 · 트리 구경 · 랭킹
 - **Branch/Worktree**: `main`
 - **Changed**: `features/tree` · `shop` · `trees`(+`trees.css`) · `rankings`(+`rankings.css`) — 인라인 스타일·예전 토큰을 토큰 클래스로, `<button>` 을 `components/Button` 으로, 목록·표를 `card u-px-box` 로. 공용 `ui/ui.css`(클래스 추가: `screen-title` · `section-title` · `row-wrap` · `list-plain` · `field` · `button.is-selected` 등) · `ui/JoinLine.jsx`(입력창·버튼 모양) · `ui/TreeView.jsx`(선택 테두리 색 한 줄)
