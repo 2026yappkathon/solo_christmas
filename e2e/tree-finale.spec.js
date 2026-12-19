@@ -8,7 +8,7 @@ async function playerWithPoints(request, nickname) {
   const join = await request.post('/api/players', { data: { nickname } });
   const { playerId, token } = await join.json();
   tokens.set(playerId, token);
-  const score = await request.post('/api/scores', { headers: { 'X-Player-Token': token }, data: { playerId, gameId: 'xmas-word', score: 6 } });
+  const score = await request.post('/api/scores', { headers: { 'X-Player-Token': token }, data: { playerId, gameId: 'couple-split', score: 6 } });
   expect(score.ok()).toBeTruthy();
   return playerId;
 }
@@ -31,7 +31,7 @@ test('상점 → 트리 달기·떼기 → 새로고침해도 남는다 → 완�
   await expect(available).toHaveText(String(before - 40));
   await expect(page.getByText('보관함 2')).toBeVisible();
 
-  await page.getByRole('link', { name: /꾸미러 가기/ }).click();
+  await page.getByRole('tab', { name: '꾸미기' }).click(); // 상점·꾸미기는 트리 화면 안 전환
   await page.getByRole('button', { name: '오너먼트 ×2' }).click();
   const tree = page.getByLabel('내 트리');
   let placed = treeChanged(page, 'POST');

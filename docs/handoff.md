@@ -74,6 +74,19 @@
 - **Verified**: `npm run build` · 화면 테스트 66/66 · 미리보기와 로컬 게임판 화면에서 모서리·테두리 확인
 - **Next**: 모두 — 화면에서 면을 칠하는 박스가 아웃라인 테두리를 쓰려면 `background: var(--px-fill)` + `--px-fill: <면 토큰>` + `u-px-box--outline` 을 붙인다(DESIGN.md 6.5.1). 새 공용 컴포넌트는 아직 어느 화면에도 안 끼웠다 — 쓰고 싶으면 가져다 쓰면 된다
 - **Blocker/Note**: 그림자 토큰을 비워서 게임판 카드·결과 점수 카드의 회색 그림자가 사라진다(의도). `.u-px-box` 귀퉁이 칸은 `background-image`(!important)로 칠한다 — 박스에 배경 그림을 넣으면 안 보인다
+## 2026-12-19 15:37 동현 — T50 G5 를 커플 번개 배달지 찾기로
+- **Branch/Worktree**: `main`
+- **Changed**: `features/santa-map` — 문제를 시군구 이름 대신 커플 명소 이름으로(`spots.js` 52곳, 시·도는 힌트), 맞히면 지도 번쩍임·번개 줄기·효과음·진동(`Strike.jsx` · `thunder.js`)과 "커플 N쌍이 놀라서 뿔뿔이 흩어졌어요"(N = 1~30, 점수와 무관), 끝 화면을 지도 아래로. 게임 설명·화면 제목을 새 이름으로. `docs/contract.md` · `docs/spec.md` G5 이름. e2e `games` · `challenge` 는 정답을 `.sm-question` 의 `data-answer` 에서 읽게 바꿈(굵은 글씨가 명소 이름이 돼서)
+- **Verified**: `npm run verify` 통과(단위 71). 빌드된 화면(8081)으로 e2e games · challenge · howto · responsive 20개 통과. 폰 폭 브라우저로 한 판 확인. 효과음은 귀로 확인 못 함
+- **Next**: 민석 — ① `server/.../game/Catalog.kt` 20번째 줄 제목 `"산타 배달지 찾기"` → `"커플 번개 배달지 찾기"` (게임판 카드·랭킹 탭·결과 제목이 여기서 나온다. id `santa-map` 은 그대로) ② 같이 `e2e/rankings.spec.js` 13·14줄, `e2e/friends.spec.js` 45줄의 탭 이름. 서버 테스트는 제목을 보지 않는다
+- **Blocker/Note**: 서버 제목을 바꾸기 전까지 게임판·랭킹에는 옛 이름, 게임 안에는 새 이름이 보인다. 명소의 시군구는 지도에 있는 이름인지만 테스트하고 실제 위치는 따로 검증 안 함. 표현은 DESIGN.md 5.2 를 의식해 "번개를 맞았다"가 아니라 "놀라서 흩어졌다"로 둠
+
+## 2026-12-19 15:29 [Claude→Claude] 산타 지도 도트 격자·옹진군 제외·시도 기록 접기 (#13 후속)
+- **Branch/Worktree**: ~/playground/hackathon-starter-mvp (feature/mvp → main)
+- **Changed**: santa-map map-data.js(격자 변환·옹진군 제외)·index.jsx·css, test/santa-map.test.js, e2e/games.spec.js
+- **Verified**: 단위 67 · e2e 74/74 · 폰 스크린숏(지도 89% 보임, 서울 확대 도트 확인), 변환 38ms
+- **Next**: 사용자가 폰에서 써 보고 도트 칸 크기(CELL)·확정 단계 유지 여부 결정
+- **Blocker/Note**: e2e 에서 path 가운데를 누르면 모양이 오목한 구는 이웃 구가 잡힌다 — 테스트는 dispatchEvent 나 볼록한 구를 쓴다
 
 ## 2026-12-19 14:42 [Claude→Claude] T43 산타 배달지 지도 조작 (#13 닫음)
 - **Branch/Worktree**: ~/playground/hackathon-starter-mvp (feature/mvp → main)

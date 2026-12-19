@@ -21,6 +21,7 @@ data class Record(
     val totalPoints: Int,
     val bestRank: BestRank?,
     val ornaments: Int,
+    val couplesSent: Long = 0,
 )
 
 data class AwardsResponse(val titles: List<Title>, val record: Record, val aiTitle: AiTitle?)
@@ -58,6 +59,7 @@ class AwardsController(private val store: GameStore, private val titleWriter: Ti
             bestRank = standings.minByOrNull { (_, s) -> s.rank }?.let { (game, s) -> BestRank(game.gameId, s.rank) },
             // 완성 기준과 같은 셈: 자유 장식 + 꼭대기 + 아래. 별만 끼워 완성한 사람의 기록증이 "0개"가 되지 않게.
             ornaments = store.decorations(playerId),
+            couplesSent = store.couplesSentBy(playerId),
         )
         val facts = buildString {
             appendLine("참여한 게임: ${standings.size}/${GAMES.size}개, 총 ${record.plays}판")

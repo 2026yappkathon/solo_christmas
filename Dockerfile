@@ -24,8 +24,9 @@ FROM eclipse-temurin:21-jre
 WORKDIR /app/server
 COPY --from=server /app/server/build/libs/app.jar ./app.jar
 COPY --from=client /app/client/dist /app/client/dist
-# 무료 플랜 메모리(512MB)에 맞춰 힙을 컨테이너 메모리 비율로 잡는다
-ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=75"
+# 무료 플랜(메모리 512MB·CPU 0.1개)에 맞춘다. 힙은 60% — 75% 였을 때 150명 부하에서 컨테이너가 507MB 까지 차 강제 종료 직전이었다.
+# SerialGC·C1 컴파일만 쓰면 CPU 0.1개에서 GC·JIT 가 요청 처리와 덜 다툰다. 스레드 스택도 줄인다.
+ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=60 -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -Xss512k"
 ENV PORT=8080
 EXPOSE 8080
 CMD ["java", "-jar", "app.jar"]

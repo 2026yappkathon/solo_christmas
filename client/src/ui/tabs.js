@@ -2,10 +2,10 @@
 // screens: 이 탭에 속한 화면 이름. 그 화면에 있으면 탭이 켜지고, 첫 번째가 탭을 눌렀을 때 가는 화면이다.
 // glyph: 탭 아이콘 SVG(DESIGN.md 8.5)가 오기 전까지 보여 줄 글자.
 export const TABS = [
-  { label: '게임판', glyph: '🎮', screens: ['board', 'couple-catch', 'couple-slice', 'solo-find', 'xmas-word', 'santa-map', 'result'] },
+  { label: '게임판', glyph: '🎮', screens: ['board', 'couple-catch', 'couple-slice', 'solo-find', 'couple-split', 'santa-map', 'result'] },
   { label: '트리', glyph: '🎄', screens: ['tree', 'shop', 'finale'] },
   { label: '구경', glyph: '👀', screens: ['trees', 'certificate'] },
-  { label: '랭킹', glyph: '🏆', screens: ['rankings'] },
+  { label: '랭킹', glyph: '🏆', screens: ['rankings', 'friends'] },
   { label: '내 정보', glyph: '👤', screens: ['me'] },
 ];
 

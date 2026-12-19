@@ -21,7 +21,7 @@ class TreeClosingTest {
     fun `끝난 뒤에는 사기·달기·옮기기·떼기·끼우기·이름 짓기가 모두 막힌다`() {
         val store = storeAt(demoMode = false, offset = Duration.ofMinutes(-1))
         val id = store.join("마감직전").playerId
-        store.submit(id, store.game("xmas-word"), 6)
+        store.submit(id, store.game("couple-split"), 6)
         store.buy(id, "bow")
         store.addOrnament(id, "snow", 0.5, 0.5)
 

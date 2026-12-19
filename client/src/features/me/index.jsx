@@ -68,6 +68,7 @@ function Profile({ playerId, onGone }) {
     <section className="stack">
       <h1>내 정보</h1>
       <p className="card" data-testid="my-name"><strong><Name nickname={me.nickname} tag={me.tag} /></strong></p>
+      <a className="button button--secondary button--block u-px-box" href="#/friends">친구 · 초대 링크</a>
 
       <form className="stack" onSubmit={rename}>
         <label htmlFor="me-nickname"><strong>닉네임 바꾸기</strong></label>

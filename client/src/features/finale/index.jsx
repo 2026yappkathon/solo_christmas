@@ -11,6 +11,7 @@ import ShareButton from '../../ui/ShareButton.jsx';
 import { shareUrl } from '../../ui/share.js';
 import Mascot, { MASCOT_LINES } from '../../ui/Mascot.jsx';
 import Recap from './Recap.jsx';
+import { OperationEnding } from '../../ui/Operation.jsx';
 import Button from '../../components/Button/Button.jsx';
 
 // 결산 카드는 한 번 보면 다음부터 건너뛴다 (플레이어별, 이 브라우저 안에서만).
@@ -75,7 +76,7 @@ export default function Finale() {
         <Mascot line={MASCOT_LINES.emptyTree} />
         <p>장식을 하나만 달아도 칭호와 기록증을 받아요.</p>
         <p>
-          <a href="#/shop">상점</a> · <a href="#/tree">트리 꾸미기</a>
+          <a href="#/tree?view=shop">상점</a> · <a href="#/tree">트리 꾸미기</a>
         </p>
       </section>
     );
@@ -99,6 +100,7 @@ export default function Finale() {
       <h1>메리 크리스마스, {me.nickname}</h1>
 
       <Certificate awards={awards} tree={tree} games={games} />
+      <OperationEnding />
 
       {hero && (
         <div style={{ display: 'grid', justifyItems: 'center', gap: 8, margin: '16px 0' }}>

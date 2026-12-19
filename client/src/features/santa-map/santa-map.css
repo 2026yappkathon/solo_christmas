@@ -11,11 +11,12 @@
 .sm-end { display: grid; justify-items: start; gap: var(--space-4); margin: var(--space-4) 0 var(--space-6); }
 .sm-end p { margin: 0; }
 
-.sm-layout { display: grid; gap: var(--space-6); }
+.sm-layout { display: grid; gap: var(--space-4); }
 .sm-map-col { min-width: 0; }
-/* .u-px-box 사이는 최소 16px (6.3) */
-.sm-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); margin: var(--space-1) 0 var(--space-4); }
-.sm-hint { color: var(--color-text-muted); margin-left: auto; }
+/* 확대·축소는 지도 오른쪽 위에 띄운다 — 버튼 줄만큼 지도가 내려가지 않게. .u-px-box 사이는 최소 16px (6.3) */
+.sm-map-wrap { position: relative; }
+.sm-zoom { position: absolute; top: var(--space-2); right: var(--space-2); display: grid; gap: var(--space-4); z-index: 1; }
+.sm-hint { color: var(--color-text-muted); }
 /* 확정 줄 높이를 버튼 높이로 잡아 두어 버튼이 생겨도 지도가 움직이지 않는다 */
 .sm-confirm { min-height: calc(var(--touch-min) + var(--space-1)); display: flex; align-items: center; margin-bottom: var(--space-4); }
 .sm-confirm .sm-hint { margin: 0; }
@@ -37,13 +38,9 @@
 }
 .sm-map:active { cursor: grabbing; }
 
-.sm-region {
-  fill: var(--px-gray-800);
-  stroke: var(--px-gray-900);
-  stroke-width: 1;
-  stroke-linejoin: round;
-  vector-effect: non-scaling-stroke;
-}
+/* 지도는 CELL 격자 도트로 그린다(map-data.js). 칸 경계가 흐려지지 않게 안티앨리어싱을 끈다. */
+.sm-map path, .sm-map rect { shape-rendering: crispEdges; }
+.sm-region { fill: var(--px-gray-800); }
 .sm-region.sm-open { cursor: pointer; }
 .sm-region.sm-open:hover { fill: var(--px-gray-600); }
 
@@ -54,24 +51,26 @@
   pointer-events: none;
   vector-effect: non-scaling-stroke;
 }
-.sm-province { stroke: var(--px-gray-400); stroke-width: 1; stroke-linejoin: round; stroke-linecap: round; }
+.sm-district { fill: none; stroke: var(--px-gray-900); stroke-width: 1; pointer-events: none; vector-effect: non-scaling-stroke; }
+.sm-province { stroke: var(--px-gray-400); stroke-width: 1; stroke-linecap: square; }
 .sm-inset { fill: transparent; stroke: var(--px-gray-400); stroke-width: 1; stroke-dasharray: 4 4; vector-effect: non-scaling-stroke; }
 .sm-inset.sm-open { cursor: pointer; }
-.sm-hover { stroke: var(--px-white-100); stroke-width: 2; stroke-linejoin: round; }
+.sm-hover { stroke: var(--px-white-100); stroke-width: 2; stroke-linecap: square; }
 /* 정답 테두리 깜빡임 — 게임 안 피드백. M2 px-blink 를 같은 박자(steps)로 쓴다. 동작 줄이기면 base.css 가 멈춘다. */
-.sm-answer-ring { stroke: var(--px-white-100); stroke-width: 4; stroke-linejoin: round; animation: px-blink var(--dur-blink) var(--ease-step-1) infinite; }
+.sm-answer-ring { stroke: var(--px-white-100); stroke-width: 4; stroke-linecap: square; animation: px-blink var(--dur-blink) var(--ease-step-1) infinite; }
 
 .sm-credit { display: block; margin-top: var(--space-1); color: var(--color-text-muted); font-size: var(--font-body); line-height: var(--lh-body); }
 .sm-giveup { margin-top: var(--space-4); }
 
-.sm-log-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); flex-wrap: wrap; margin-bottom: var(--space-2); }
+.sm-log-head { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; margin-bottom: var(--space-1); }
+.sm-log-head h2 { margin-right: auto; }
 .sm-order { display: flex; gap: var(--space-1); }
 .sm-order button {
   font: inherit; font-size: var(--font-body); padding: var(--space-1) var(--space-2);
   color: var(--color-text-muted); background: transparent; border: 2px solid var(--color-border); cursor: pointer;
 }
 .sm-order button[aria-pressed='true'] { color: var(--color-text); background: var(--color-surface); border-color: var(--color-primary); }
-.sm-log h2 { margin: 0; font-size: var(--font-title-s); line-height: var(--lh-title-s); }
+.sm-log h2 { margin: 0; font-size: var(--font-body); line-height: var(--lh-body); }
 .sm-empty { margin: 0; color: var(--color-text-muted); max-inline-size: var(--measure); }
 .sm-log ol { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-1); }
 .sm-log li {
@@ -79,9 +78,32 @@
   grid-template-columns: var(--space-4) minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--space-2);
-  padding: var(--space-1) var(--space-2);
+  padding: 0 var(--space-2);
 }
 .sm-log li:hover { background: var(--color-surface); }
+.sm-log-toggle {
+  font: inherit; font-size: var(--font-body); padding: var(--space-1) var(--space-2);
+  color: var(--color-text-muted); background: transparent; border: 2px solid var(--color-border); cursor: pointer;
+}
 .sm-chip { width: var(--space-4); height: var(--space-4); }
 .sm-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sm-km { color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+
+/* T50 문제 아래 시·도 힌트 */
+.sm-where { color: var(--color-text-muted); }
+
+/* T50 맞혔을 때 번개 연출. 움직임은 계단식(steps), opacity 는 0 과 1 만 쓴다 (DESIGN.md 11장). */
+/* 지도 전체가 세 번 번쩍인다 */
+.sm-flash { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: var(--px-white-100); opacity: 0; animation: sm-flash 0.6s var(--ease-step-1); }
+/* 번개 줄기: 노란 굵은 선 위에 흰 심. 꽂힌 뒤 한 번 더 번쩍이고 사라진다 */
+.sm-bolt { fill: none; stroke-linejoin: miter; stroke-linecap: square; vector-effect: non-scaling-stroke; pointer-events: none; opacity: 0; animation: sm-bolt 0.9s var(--ease-step-1); }
+.sm-bolt-glow { stroke: var(--px-yellow-400); stroke-width: 12; }
+.sm-bolt-branch { stroke-width: 6; }
+.sm-bolt-core { stroke: var(--px-white-100); stroke-width: 4; }
+/* 맞은 지역이 노랗게 번쩍이다가 흰색(정답 칸)으로 남는다 */
+.sm-struck { fill: var(--px-yellow-400); pointer-events: none; opacity: 0; animation: sm-struck 1.2s var(--ease-step-1); }
+.sm-scattered { display: grid; gap: var(--space-2); }
+.sm-couples { color: var(--color-accent); font-size: var(--font-title-m); line-height: var(--lh-title-m); font-variant-numeric: tabular-nums; }
+@keyframes sm-flash { 0% { opacity: 1; } 17% { opacity: 0; } 34% { opacity: 1; } 50% { opacity: 0; } 67% { opacity: 1; } 84% { opacity: 0; } }
+@keyframes sm-bolt { 0% { opacity: 1; } 22% { opacity: 0; } 34% { opacity: 1; } 56% { opacity: 0; } 67% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes sm-struck { 0% { opacity: 1; } 15% { opacity: 0; } 30% { opacity: 1; } 45% { opacity: 0; } 60% { opacity: 1; } 75% { opacity: 0; } 90% { opacity: 1; } 100% { opacity: 0; } }

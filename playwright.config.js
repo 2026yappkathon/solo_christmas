@@ -3,7 +3,7 @@
 import { defineConfig } from '@playwright/test';
 
 const baseURL = process.env.E2E_URL ?? 'http://localhost:8090';
-const GAME_IDS = ['couple-catch', 'couple-slice', 'solo-find', 'xmas-word', 'santa-map'];
+const GAME_IDS = ['couple-catch', 'couple-slice', 'solo-find', 'couple-split', 'santa-map'];
 const PHONE_VIEWPORT = { width: 390, height: 844 };
 
 // 게임 설명 창(ui/HowToPlay)은 이미 본 것으로 두고 시작한다. 설명 창 자체는 e2e/howto.spec.js 가 따로 본다.

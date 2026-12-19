@@ -37,7 +37,7 @@ class TokenAuthTest(@Value("\${local.server.port}") private val port: Int) {
     fun `토큰이 없거나 남의 토큰이면 쓰기는 401, 내 토큰이면 된다`() {
         val (me, myToken) = join("토큰주인")
         val (_, otherToken) = join("토큰남")
-        val score = """{"playerId":"$me","gameId":"xmas-word","score":3}"""
+        val score = """{"playerId":"$me","gameId":"couple-split","score":3}"""
         assertEquals(401, send("POST", "/api/scores", score).statusCode())
         assertEquals(401, send("POST", "/api/scores", score, otherToken).statusCode())
         assertEquals(401, send("PUT", "/api/players/$me/pin", """{"pin":"1111"}""", otherToken).statusCode())
