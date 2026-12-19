@@ -58,3 +58,21 @@
 .board-cat__line { flex: 1; margin: 0; font-size: var(--font-note); line-height: var(--lh-note); word-break: keep-all; }
 .mission-line { font-size: var(--font-note); line-height: var(--lh-note); }
 .game-status { flex: none; white-space: nowrap; }
+
+/* 입국 심사 화면도 하단 탭 없이 — 위 왼쪽 뒤로 버튼으로 바로 전 화면(랜딩·솔로냥 이야기)으로 */
+body:has(.entry) { --bottom-tabs-h: 0px; }
+body:has(.entry) .bottom-tabs { display: none; }
+.entry { padding-top: 0; }
+.entry .header { margin-bottom: 0; }
+
+/* 글자 버튼 — 솔로냥 이야기의 "건너뛰기" 처럼 상자 없이 글자만 */
+.text-button {
+  min-block-size: var(--touch-min);
+  padding: 0 var(--space-2);
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+.text-button:active { color: var(--color-text); }

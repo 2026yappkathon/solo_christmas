@@ -2,6 +2,7 @@
 // 처음 온 사람에게 한 번만 보여 준다. 건너뛰기·끝까지 보기 모두 본 것으로 친다.
 import { useEffect, useState } from 'react';
 import Button from '../../components/Button/Button.jsx';
+import Header from '../../components/Header/Header.jsx';
 import SoloCat from '../../ui/SoloCat.jsx';
 import './prologue.css';
 
@@ -19,9 +20,10 @@ export function prologueSeen() {
   return localStorage.getItem(SEEN_KEY) === '1';
 }
 
-export default function Prologue({ onDone }) {
-  const [index, setIndex] = useState(0);
-  const [shown, setShown] = useState(0); // 지금 줄에서 보여 준 글자 수
+// onBack: 첫 장에서 뒤로를 누르면 부른다(랜딩으로). startAt: 입국 심사에서 뒤로 왔을 때 마지막 장부터.
+export default function Prologue({ onDone, onBack, startAt = 0 }) {
+  const [index, setIndex] = useState(startAt);
+  const [shown, setShown] = useState(startAt > 0 ? LINES[startAt].text.length : 0); // 지금 줄에서 보여 준 글자 수
   const line = LINES[index];
   const typing = shown < line.text.length;
   const last = index === LINES.length - 1;
@@ -37,6 +39,13 @@ export default function Prologue({ onDone }) {
     onDone();
   }
 
+  // 뒤로: 앞 장으로(글자는 다 보인 채로). 첫 장이면 랜딩으로.
+  function back() {
+    if (index === 0) return onBack();
+    setIndex(index - 1);
+    setShown(LINES[index - 1].text.length);
+  }
+
   // 말풍선을 누르면 타자 중엔 문장을 끝까지, 다 나왔으면 다음 줄로.
   function next() {
     if (typing) return setShown(line.text.length);
@@ -47,7 +56,11 @@ export default function Prologue({ onDone }) {
 
   return (
     <section className="prologue" data-testid="prologue">
-      <span className="prologue__count muted">{index + 1} / {LINES.length}</span>
+      <Header
+        title={`${index + 1} / ${LINES.length}`}
+        onBack={back}
+        right={!last && <button type="button" className="text-button" onClick={finish}>건너뛰기</button>}
+      />
       <div className="prologue__stage">
         <SoloCat mood={line.mood} size={8} />
       </div>
@@ -58,10 +71,7 @@ export default function Prologue({ onDone }) {
           <span className="prologue__rest" aria-hidden="true">{line.text.slice(shown)}</span>
         </span>
       </button>
-      <div className="prologue__actions">
-        {!last && <Button variant="secondary" onClick={finish}>건너뛰기</Button>}
-        <Button onClick={last ? finish : next}>{last ? '입국 심사 받기' : '다음'}</Button>
-      </div>
+      <Button block onClick={last ? finish : next}>{last ? '입국 심사 받기' : '다음'}</Button>
     </section>
   );
 }

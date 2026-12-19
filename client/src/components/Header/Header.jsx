@@ -9,7 +9,7 @@ export default function Header({ title, onBack, right }) {
       <div className="header__slot">
         {onBack && <Button variant="icon" glyph="<" onClick={onBack}>뒤로</Button>}
       </div>
-      <h1 className="header__title">{title}</h1>
+      {title ? <h1 className="header__title">{title}</h1> : <span className="header__title" />}
       <div className="header__slot header__slot--right">{right}</div>
     </header>
   );
