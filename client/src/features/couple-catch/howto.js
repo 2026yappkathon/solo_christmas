@@ -1,6 +1,9 @@
 export const HOWTO = {
   gameId: 'couple-catch',
   title: '커플 잡기',
+  // 시작 전 화면 — 한 줄 안내와 HUD 처음 시간 (ui/HowToPlay.jsx)
+  tagline: '커플만 잡고, 산타·솔로 친구는 피하세요.',
+  ready: { seconds: 30, timeKind: 'left' },
   steps: [
     '굴뚝에서 튀어나오는 커플을 눌러 잡으세요. 잡히면 커플이 절규해요.',
     '산타와 솔로 친구는 치면 감점이에요. 우리 편은 건드리지 마세요.',

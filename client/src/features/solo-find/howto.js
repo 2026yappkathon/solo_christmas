@@ -1,6 +1,9 @@
 export const HOWTO = {
   gameId: 'solo-find',
   title: '솔로 찾기',
+  // 시작 전 화면 — 한 줄 안내와 HUD 처음 시간 (ui/HowToPlay.jsx)
+  tagline: '커플 사이에 숨은 솔로 5명을 찾으세요.',
+  ready: { seconds: 0, timeKind: 'elapsed' },
   steps: [
     '커플로 가득한 장면에서 혼자인 사람 5명을 찾아 누르세요.',
     '시간·기회 제한은 없어요. 5명을 다 찾을 때까지 계속해요.',

@@ -1,6 +1,9 @@
 export const HOWTO = {
   gameId: 'xmas-word',
   title: '크리스마스 단어 맞추기',
+  // 시작 전 화면 — 한 줄 안내와 HUD 처음 시간 (ui/HowToPlay.jsx)
+  tagline: '크리스마스 단어를 자모로 맞혀 보세요.',
+  ready: { seconds: 0, timeKind: 'elapsed' },
   steps: [
     '크리스마스와 관련된 단어를 맞히세요. 횟수 제한은 없어요.',
     '단어를 자모로 풀어 칸을 채우고 입력을 누르세요. 예: 산타 → ㅅ ㅏ ㄴ ㅌ ㅏ',
