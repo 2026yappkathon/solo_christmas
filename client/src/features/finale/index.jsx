@@ -83,7 +83,7 @@ export default function Finale() {
           ))}
         </dl>
         <div style={{ marginTop: 16 }}>
-          <TreeView ornaments={tree.ornaments} maxWidth={240} />
+          <TreeView slots={tree.slots} ornaments={tree.ornaments} maxWidth={240} label="내 트리" />
         </div>
       </article>
 

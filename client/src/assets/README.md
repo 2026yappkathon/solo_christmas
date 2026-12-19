@@ -71,5 +71,9 @@
 
 | 파일 | 용도 | 자리표시 |
 |---|---|---|
-| `tree.png` | 빈 트리 | 🎄 |
-| `star.png` · `light.png` · `ball.png` · `gift.png` · `snow.png` | 장식 (itemId 와 같은 이름) | ⭐ 💡 🔴 🎁 ❄️ |
+| `fir.png` · `snowy.png` · `golden.png` | 나무 3종 (기본 전나무 · 눈 덮인 전나무 · 금빛 트리), 3:4 비율 투명 PNG. 꼭대기 끝이 위 7%, 밑동이 아래 92% 쯤 오게 | SVG 나무 |
+| `star.png` · `bow.png` | 꼭대기 (별 · 리본), 52px 자리 | ⭐ 🎀 |
+| `gift.png` · `skirt.png` | 나무 아래 (선물 더미 · 트리 스커트), 72px 자리 | 🎁 🧣 |
+| `ball.png` · `light.png` · `snow.png` · `bell.png` · `candy.png` | 자유 장식 (오너먼트 · 전구 · 눈송이 · 종 · 지팡이 사탕), 32px 자리 | 🔴 💡 ❄️ 🔔 🍭 |
+
+파일 이름 = 상점 itemId. 상점·꾸미기·트리 구경·완성 화면이 모두 같은 파일을 쓴다.

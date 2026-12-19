@@ -40,7 +40,7 @@ export default function Trees() {
           const mine = tree.playerId === playerId;
           return (
             <li key={tree.playerId} aria-label={`${tree.nickname} 트리`}>
-              <TreeView ornaments={tree.ornaments} maxWidth={180} />
+              <TreeView slots={tree.slots} ornaments={tree.ornaments} maxWidth={180} />
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginTop: 4 }}>
                 <span>{tree.nickname}{mine ? ' (나)' : ''}</span>
                 <button type="button" disabled={!playerId || mine} aria-pressed={tree.likedByMe} onClick={() => toggle(tree)}>

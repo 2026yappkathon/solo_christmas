@@ -1,29 +1,65 @@
 // 트리 한 그루. 트리 꾸미기(T8)·완성 화면(T9)·트리 구경(T15)이 같이 쓴다.
-// 그림은 assets/tree/tree.png · assets/tree/<itemId>.png 가 있으면 그것을, 없으면 SVG 트리와 이모지를 쓴다.
+// 나무(slots.tree) · 꼭대기(slots.topper) · 아래(slots.base) 는 고정 자리, ornaments 는 자유 배치 (T17).
+// 그림은 assets/tree/<itemId>.png 가 있으면 그것을, 없으면 SVG 나무와 이모지를 쓴다.
 import { useRef, useState } from 'react';
 import Asset, { assetUrl } from './Asset.jsx';
 import { toRatio } from './tree-ratio.js';
 
-export const ORNAMENT_FALLBACK = { star: '⭐', light: '💡', ball: '🔴', gift: '🎁', snow: '❄️' };
+export const ORNAMENT_FALLBACK = {
+  fir: '🌲', snowy: '🌨️', golden: '🌟',
+  star: '⭐', bow: '🎀',
+  gift: '🎁', skirt: '🧣',
+  ball: '🔴', light: '💡', snow: '❄️', bell: '🔔', candy: '🍭',
+};
 const ORNAMENT_SIZE = 32;
+const TOPPER_SIZE = 52;
+const BASE_SIZE = 72;
+// 고정 자리 위치 (트리 상자 안 비율)
+const TOPPER_AT = { x: 0.5, y: 0.07 };
+const BASE_AT = { x: 0.5, y: 0.92 };
+const DEFAULT_SLOTS = { tree: 'fir', topper: null, base: null };
+
+// 그림이 없을 때 나무별 색
+const TREE_COLORS = {
+  fir: ['#2f8f4e', '#2a7f45', '#24703c'],
+  snowy: ['#3d8f63', '#357f58', '#2d704d'],
+  golden: ['#e0b43a', '#d4a52c', '#c4931f'],
+};
 // 이만큼 움직여야 "끌기"로 본다. 그보다 작으면 "누르기"(선택).
 const DRAG_THRESHOLD_PX = 6;
 
-function FallbackTree() {
+function FallbackTree({ treeId }) {
+  const [top, middle, bottom] = TREE_COLORS[treeId] ?? TREE_COLORS.fir;
   return (
     <svg viewBox="0 0 300 400" width="100%" height="100%" aria-hidden="true">
-      <rect x="130" y="330" width="40" height="55" fill="#7a4a2a" />
-      <polygon points="150,30 60,170 240,170" fill="#2f8f4e" />
-      <polygon points="150,100 40,260 260,260" fill="#2a7f45" />
-      <polygon points="150,170 20,340 280,340" fill="#24703c" />
+      <rect x="130" y="330" width="40" height="45" fill="#7a4a2a" />
+      <polygon points="150,30 60,170 240,170" fill={top} />
+      <polygon points="150,100 40,260 260,260" fill={middle} />
+      <polygon points="150,170 20,340 280,340" fill={bottom} />
+      {treeId === 'snowy' && (
+        <g fill="#f4f8ff">
+          <polygon points="150,30 128,64 172,64" />
+          <polygon points="60,170 80,160 100,170" /><polygon points="200,170 220,160 240,170" />
+          <polygon points="40,260 62,250 84,260" /><polygon points="216,260 238,250 260,260" />
+          <polygon points="20,340 44,330 68,340" /><polygon points="232,340 256,330 280,340" />
+        </g>
+      )}
     </svg>
+  );
+}
+
+function SlotItem({ itemId, at, size, testId }) {
+  return (
+    <span data-testid={testId} style={{ position: 'absolute', left: `${at.x * 100}%`, top: `${at.y * 100}%`, transform: 'translate(-50%, -50%)', pointerEvents: 'none', lineHeight: 0 }}>
+      <Asset name={`tree/${itemId}`} fallback={ORNAMENT_FALLBACK[itemId] ?? '✨'} size={size} alt={itemId} />
+    </span>
   );
 }
 
 // onPlace(x, y): 빈 곳을 누르면 · onMove(index, x, y): 단 장식을 끌어 놓으면(Promise 를 돌려주면 끝날 때까지 그 자리에 둔다) · onSelect(index): 단 장식을 누르면.
 // 셋 다 없으면 구경만 한다.
-export default function TreeView({ ornaments, onPlace, onMove, onSelect, selectedIndex = null, maxWidth = 360 }) {
-  const treeUrl = assetUrl('tree/tree');
+export default function TreeView({ slots = DEFAULT_SLOTS, ornaments, onPlace, onMove, onSelect, selectedIndex = null, maxWidth = 360, label = '트리' }) {
+  const treeUrl = assetUrl(`tree/${slots.tree}`);
   const boxRef = useRef(null);
   const pressRef = useRef(null);
   const [drag, setDrag] = useState(null);
@@ -69,14 +105,15 @@ export default function TreeView({ ornaments, onPlace, onMove, onSelect, selecte
     <div
       ref={boxRef}
       onClick={click}
-      aria-label="내 트리"
+      aria-label={label}
       style={{
         position: 'relative', width: '100%', maxWidth, aspectRatio: '3 / 4', margin: '0 auto',
         cursor: onPlace ? 'crosshair' : 'default', userSelect: 'none',
         background: treeUrl ? `center / contain no-repeat url(${treeUrl})` : undefined,
       }}
     >
-      {!treeUrl && <FallbackTree />}
+      {!treeUrl && <FallbackTree treeId={slots.tree} />}
+      {slots.base && <SlotItem itemId={slots.base} at={BASE_AT} size={BASE_SIZE} testId="base" />}
       {ornaments.map((o, i) => {
         const at = drag?.index === i ? drag : o;
         const selected = selectedIndex === i;
@@ -101,6 +138,7 @@ export default function TreeView({ ornaments, onPlace, onMove, onSelect, selecte
           </span>
         );
       })}
+      {slots.topper && <SlotItem itemId={slots.topper} at={TOPPER_AT} size={TOPPER_SIZE} testId="topper" />}
     </div>
   );
 }

@@ -1,11 +1,12 @@
-// T14 상점: 포인트로 장식을 사서 보관함에 담는다. 다는 것은 트리 화면에서 한다.
-// 디자인 전이라 기능만 둔다. 그림은 assets/tree/<itemId>.png (없으면 이모지).
+// T14·T17 상점: 포인트로 사기만 한다. 나무·꼭대기·아래는 한 번 사면 계속 갖고, 장식은 보관함에 개수로 쌓인다.
+// 끼우고 다는 것은 꾸미기(#/tree)에서 한다. 디자인 전이라 기능만 둔다. 그림은 assets/tree/<itemId>.png (없으면 이모지).
 import { useEffect, useState } from 'react';
 import { api } from '../../api.js';
 import { forgetIfPlayerGone } from '../../player.js';
 import Asset from '../../ui/Asset.jsx';
 import JoinLine from '../../ui/JoinLine.jsx';
 import { ORNAMENT_FALLBACK } from '../../ui/TreeView.jsx';
+import { SECTIONS, isKeepsake } from '../../ui/tree-items.js';
 
 export const meta = { title: '상점', order: 55 };
 
@@ -55,20 +56,32 @@ export default function Shop() {
       <h1>상점</h1>
       <p>남은 포인트 <strong data-testid="available">{available}</strong></p>
       {!treeOpen && <p style={{ color: 'var(--muted)' }}>상점은 트리와 같이 22:00 에 열려요.</p>}
-      <ul style={{ listStyle: 'none', padding: 0, display: 'grid', gap: 8 }}>
-        {items.map((item) => (
-          <li key={item.itemId} style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            <Asset name={`tree/${item.itemId}`} fallback={ORNAMENT_FALLBACK[item.itemId] ?? '✨'} size={40} alt={item.name} />
-            <span style={{ flex: 1 }}>{item.name} · {item.price}P</span>
-            <span style={{ color: 'var(--muted)' }}>보관함 {tree.inventory[item.itemId] ?? 0}</span>
-            <button type="button" aria-label={`${item.name} 사기`} disabled={!treeOpen || item.price > available} onClick={() => buy(item.itemId)}>
-              사기
-            </button>
-          </li>
-        ))}
-      </ul>
+      {SECTIONS.map((section) => (
+        <div key={section.kind} aria-label={`${section.title} 상품`}>
+          <h2 style={{ fontSize: 18 }}>{section.title}</h2>
+          <ul style={{ listStyle: 'none', padding: 0, display: 'grid', gap: 8 }}>
+            {items.filter((item) => item.kind === section.kind).map((item) => {
+              const owned = isKeepsake(item.kind) && tree.owned.includes(item.itemId);
+              return (
+                <li key={item.itemId} style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                  <Asset name={`tree/${item.itemId}`} fallback={ORNAMENT_FALLBACK[item.itemId] ?? '✨'} size={40} alt={item.name} />
+                  <span style={{ flex: 1 }}>{item.name} · {item.price}P</span>
+                  {!isKeepsake(item.kind) && <span style={{ color: 'var(--muted)' }}>보관함 {tree.inventory[item.itemId] ?? 0}</span>}
+                  {owned ? (
+                    <span style={{ color: 'var(--muted)' }}>가지고 있음</span>
+                  ) : (
+                    <button type="button" aria-label={`${item.name} 사기`} disabled={!treeOpen || item.price > available} onClick={() => buy(item.itemId)}>
+                      사기
+                    </button>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ))}
       {error && <p className="error">{error}</p>}
-      <p><a href="#/tree">트리에 달러 가기 →</a></p>
+      <p><a href="#/tree">꾸미러 가기 →</a></p>
     </section>
   );
 }
