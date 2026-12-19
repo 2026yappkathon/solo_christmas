@@ -105,10 +105,7 @@ export default function SoloCheck({ onDone }) {
 
   return (
     <div className="card check-card u-px-box stack">
-      <div className="check-prompt">
-        <div className="muted">커플이 아님을 증명하세요</div>
-        <strong>{question.prompt}{question.suffix ?? '에 해당하는 칸을 모두 고르세요'}</strong>
-      </div>
+      <p className="check-prompt">{question.prompt}{question.suffix ?? '에 해당하는 칸을 모두 고르세요'}</p>
       <div className="check-grid">
         {question.tiles.map((tile) => (
           <button
