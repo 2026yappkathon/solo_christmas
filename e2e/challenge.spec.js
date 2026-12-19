@@ -43,4 +43,8 @@ test('도전장: 포기하면 모자란 점수를 알려 주고 0점은 도전�
   await page.getByRole('button', { name: '포기하기' }).click();
   await expect(page.getByText('눈사람 님까지 100점 모자라요.')).toBeVisible();
   await expect(page.getByRole('button', { name: '도전장 보내기' })).toHaveCount(0);
+
+  // 결과 화면: 데모 참가자가 위에 있으니 한 칸 위까지 몇 점인지 보인다.
+  await page.getByRole('button', { name: '결과 보기' }).click();
+  await expect(page.getByTestId('result-next')).toHaveText(/^\d+점 더 받으면 .+ 님을 넘어 \d+위예요\.$/);
 });

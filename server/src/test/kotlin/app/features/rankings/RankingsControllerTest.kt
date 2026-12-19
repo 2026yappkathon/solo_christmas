@@ -48,6 +48,23 @@ class RankingsControllerTest(@Value("\${local.server.port}") private val port: I
     }
 
     @Test
+    fun `above 는 내 바로 위 한 사람, 내가 1위면 null`() {
+        val low = join("위아래A")
+        val high = join("위아래B")
+        post("/api/scores", """{"playerId":"$low","gameId":"solo-find","score":3}""")
+        post("/api/scores", """{"playerId":"$high","gameId":"solo-find","score":100}""")
+
+        val lowBody = get("/api/rankings/solo-find?playerId=$low").body()
+        val lowRank = Regex("\"me\":\\{\"rank\":(\\d+)").find(lowBody)!!.groupValues[1].toInt()
+        assertContains(lowBody, Regex("\"above\":\\{\"rank\":${lowRank - 1},"))
+
+        // 100 점 만점을 먼저 낸 다른 테스트 참가자가 없으면 1위 → above 는 null
+        val highBody = get("/api/rankings/solo-find?playerId=$high").body()
+        if (highBody.contains("\"me\":{\"rank\":1,")) assertContains(highBody, "\"above\":null")
+        assertContains(get("/api/rankings/solo-find").body(), "\"above\":null")
+    }
+
+    @Test
     fun `없는 게임 순위는 400`() {
         assertEquals(400, get("/api/rankings/nope").statusCode())
     }

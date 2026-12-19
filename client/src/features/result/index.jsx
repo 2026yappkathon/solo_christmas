@@ -9,6 +9,7 @@ import './result.css';
 import Name from '../../ui/Name.jsx';
 import ShareButton from '../../ui/ShareButton.jsx';
 import { shareUrl } from '../../ui/share.js';
+import { challengeUrl } from '../../ui/challenge.js';
 import { playCheer, prefersReducedMotion, setSoundOn, soundOn } from '../../ui/cheer.js';
 import Celebration from './Celebration.jsx';
 
@@ -108,6 +109,13 @@ export default function Result() {
         </div>
       </div>
       <p className="muted">지금 쓸 수 있는 포인트 {result.points.available}</p>
+      {me && (
+        <p className="result-next" data-testid="result-next">
+          {data.ranking.above
+            ? <>{data.ranking.above.best - me.best + 1}점 더 받으면 <Name nickname={data.ranking.above.nickname} tag={data.ranking.above.tag} /> 님을 넘어 {data.ranking.above.rank}위예요.</>
+            : '지금 1위예요. 자리를 지켜 보세요.'}
+        </p>
+      )}
 
       {error && <p className="error">{error}</p>}
       {data && (
@@ -142,7 +150,7 @@ export default function Result() {
       <ShareButton block makeData={() => ({
         title: '솔로 크리스마스',
         text: `${title} ${result.score}점, ${result.rank}위예요. 한 판 같이 해요.`,
-        url: shareUrl(result.gameId),
+        url: result.best >= 1 ? challengeUrl(result.gameId, localStorage.getItem('nickname') || '솔로', result.best) : shareUrl(result.gameId),
       })}>결과 공유하기</ShareButton>
       <a className="button button--secondary button--block u-px-box" href="#/board">
         게임판으로
