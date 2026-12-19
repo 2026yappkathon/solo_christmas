@@ -55,6 +55,15 @@ class AwardsControllerTest(@Value("\${local.server.port}") private val port: Int
     }
 
     @Test
+    fun `커플 헌터 자격증 — 낸 점수를 모두 더한 만큼 지옥 보낸 커플 수가 쌓인다`() {
+        val id = join("헌터")
+        assertContains(get("/api/awards/$id").body(), "\"couplesSent\":0")
+        post("/api/scores", """{"playerId":"$id","gameId":"solo-find","score":30}""")
+        post("/api/scores", """{"playerId":"$id","gameId":"solo-find","score":20}""")
+        assertContains(get("/api/awards/$id").body(), "\"couplesSent\":50")
+    }
+
+    @Test
     fun `없는 플레이어는 404`() {
         assertEquals(404, get("/api/awards/p_00000000").statusCode())
     }
