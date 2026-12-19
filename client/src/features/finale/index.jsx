@@ -6,10 +6,11 @@ import { api } from '../../api.js';
 import { forgetIfPlayerGone } from '../../player.js';
 import JoinLine from '../../ui/JoinLine.jsx';
 import TreeView from '../../ui/TreeView.jsx';
+import Emblem, { glyphFor } from '../../ui/Emblem.jsx';
 
 export const meta = { title: '완성', order: 70 };
 
-const EVENT_DATE = '2026.12.24';
+const EVENT_DATE = '2026년 12월 24일';
 
 export default function Finale() {
   const [playerId, setPlayerId] = useState(() => localStorage.getItem('playerId'));
@@ -73,43 +74,57 @@ export default function Finale() {
     ['단 장식', `${record.ornaments}개`],
   ];
 
+  // 큰 메달은 AI 가 지은 나만의 칭호. AI 가 실패하면 받은 칭호 첫 번째를 쓴다.
+  const hero = aiTitle ? { name: aiTitle.name, glyph: '★' } : titles[0] && { name: titles[0].name, glyph: glyphFor(titles[0].id) };
+
   return (
     <section>
       <h1>메리 크리스마스, {record.nickname}</h1>
 
-      {aiTitle && (
-        <div aria-label="나만의 칭호" style={{ textAlign: 'center', margin: '16px 0' }}>
-          <p style={{ fontSize: 28, fontWeight: 700, margin: 0 }}>{aiTitle.name}</p>
-          <p style={{ color: 'var(--muted)', margin: '4px 0 0' }}>{aiTitle.line}</p>
-        </div>
-      )}
+      <article aria-label="기록증" className="certificate">
+        <h2>기록증</h2>
 
-      <ul aria-label="받은 칭호" style={{ listStyle: 'none', padding: 0, display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'center' }}>
-        {titles.map((t) => (
-          <li key={t.id} title={t.reason} style={{ border: '1px solid var(--accent)', borderRadius: 'var(--radius)', padding: '6px 12px' }}>
-            🏅 {t.name} <small style={{ color: 'var(--muted)' }}>{t.reason}</small>
-          </li>
-        ))}
-      </ul>
+        {hero && (
+          <div aria-label={aiTitle ? '나만의 칭호' : undefined}>
+            <Emblem name={hero.name} glyph={hero.glyph} size="large" shine />
+            {aiTitle && <p className="certificate__line">{aiTitle.line}</p>}
+          </div>
+        )}
 
-      <article aria-label="기록증" style={{ border: '1px solid var(--muted)', borderRadius: 'var(--radius)', padding: 16, maxWidth: 420, margin: '16px auto' }}>
-        <h2 style={{ marginTop: 0, textAlign: 'center' }}>기록증</h2>
-        <p style={{ textAlign: 'center', color: 'var(--muted)', marginTop: 0 }}>{record.nickname} · {EVENT_DATE}</p>
-        <dl style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '6px 16px', margin: 0 }}>
+        <p className="certificate__name">{record.nickname}</p>
+        <p className="certificate__text">위 사람은 2026년 솔로 크리스마스 밤을 끝까지 지켜 냈기에 이 증서를 드립니다.</p>
+
+        <ul aria-label="받은 칭호" className="certificate__titles">
+          {titles.map((t) => (
+            <li key={t.id}>
+              <Emblem glyph={glyphFor(t.id)} metal={t.id.startsWith('champion-') ? 'gold' : 'silver'} />
+              <strong>{t.name}</strong>
+              <small>{t.reason}</small>
+            </li>
+          ))}
+        </ul>
+
+        <dl>
           {rows.map(([k, v]) => (
             <div key={k} style={{ display: 'contents' }}>
-              <dt style={{ color: 'var(--muted)' }}>{k}</dt>
-              <dd style={{ margin: 0 }}>{v}</dd>
+              <dt>{k}</dt>
+              <dd>{v}</dd>
             </div>
           ))}
         </dl>
-        <div style={{ marginTop: 16 }}>
-          <p style={{ textAlign: 'center', fontWeight: 'bold', margin: '0 0 8px' }} data-testid="tree-name">{tree.name}</p>
+
+        <div className="certificate__tree">
+          <p className="certificate__tree-name" data-testid="tree-name">{tree.name}</p>
           <TreeView slots={tree.slots} ornaments={tree.ornaments} maxWidth={240} label="내 트리" />
+        </div>
+
+        <div className="certificate__footer">
+          <p className="certificate__date">{EVENT_DATE}</p>
+          <span className="certificate__stamp" aria-label="솔로 인증 도장">솔로<br />인증</span>
         </div>
       </article>
 
-      <p style={{ textAlign: 'center' }}><a href="#/tree">← 트리 더 꾸미기</a></p>
+      <p style={{ textAlign: 'center' }}><a href="#/tree" style={{ color: 'var(--accent)' }}>← 트리 더 꾸미기</a></p>
     </section>
   );
 }
