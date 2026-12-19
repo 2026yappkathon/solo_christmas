@@ -1,6 +1,8 @@
 // 입장 한 줄. 닉네임으로 POST /api/players 후 localStorage `playerId` 에 저장한다 (docs/contract.md).
 import { useState } from 'react';
 import { api } from '../api.js';
+import Button from '../components/Button/Button.jsx';
+import './ui.css';
 
 export default function JoinLine({ onJoined, label = '먼저 입장하세요' }) {
   const [nickname, setNickname] = useState('');
@@ -16,10 +18,10 @@ export default function JoinLine({ onJoined, label = '먼저 입장하세요' })
   }
 
   return (
-    <form onSubmit={join} style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-      <span style={{ color: 'var(--muted)' }}>{label}</span>
-      <input value={nickname} onChange={(e) => setNickname(e.target.value)} placeholder="닉네임" maxLength={12} required />
-      <button type="submit">입장</button>
+    <form onSubmit={join} className="row-wrap">
+      <span className="muted">{label}</span>
+      <input className="field u-px-box grow" value={nickname} onChange={(e) => setNickname(e.target.value)} placeholder="닉네임" maxLength={12} required />
+      <Button type="submit">입장</Button>
       {error && <span className="error">{error}</span>}
     </form>
   );

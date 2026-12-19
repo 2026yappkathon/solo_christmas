@@ -1,0 +1,6 @@
+/* 랭킹 표. 색·간격은 토큰만 쓴다 (DESIGN.md). */
+.rank-table { width: 100%; border-collapse: collapse; }
+.rank-table th { text-align: left; color: var(--color-text-muted); font-weight: var(--font-weight-regular); padding-bottom: var(--space-2); }
+.rank-table td { padding: var(--space-1) 0; }
+.rank-table .rank-score { text-align: right; font-variant-numeric: tabular-nums; }
+.rank-mine { color: var(--color-accent); font-weight: var(--font-weight-bold); }

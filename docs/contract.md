@@ -7,6 +7,8 @@
 
 - 모든 API 는 `/api/<기능>` 아래. 기능 하나 = `server/src/main/kotlin/app/features/<기능>/` 폴더 하나 (`@RequestMapping("/api/<기능>")`).
 - 성공은 2xx + JSON. 실패는 4xx·5xx + `{ "error": "사람이 읽는 메시지" }`.
+- 요청 모양이 틀리면(본문 없음·깨진 JSON·숫자 자리에 글자·필수 파라미터 없음) 400 "요청 형식이 올바르지 않습니다", 없는 요청 방식은 405. 500 은 고정 문구만 내보낸다(내부 메시지 노출 없음).
+- 닉네임·트리 이름에 제어·방향 문자(`\p{C}`, 예: U+202E)가 있으면 400. 참가자가 5000명이면 입장은 503 "지금은 입장이 몰려 있어요".
 - 시각은 ISO 8601 문자열. id 는 문자열.
 
 ## GET /api/health
@@ -180,7 +182,7 @@
 
 ## GET /api/trees — 트리 구경 (T15)
 
-`?playerId=p_8f3a` 를 주면 `likedByMe` 가 내 기준으로 채워진다. 장식이 1개 이상인 트리만, 좋아요 많은 순, 최대 50개.
+`?playerId=p_8f3a` 를 주면 `likedByMe` 가 내 기준으로 채워진다. 장식이 1개 이상인 트리만(자유 장식 + 꼭대기 + 아래를 센다 — 완성 기준과 같다), 좋아요 많은 순, 최대 50개.
 
 ```json
 { "trees": [ { "playerId": "p_1a2b", "nickname": "루돌프", "tag": "0917", "name": "루돌프의 트리", "slots": { "tree": "golden", "topper": "star", "base": "gift" }, "ornaments": [ { "itemId": "ball", "x": 0.6, "y": 0.55 } ], "likes": 3, "likedByMe": false } ] }
@@ -216,7 +218,7 @@ POST 요청 `{ "playerId": "p_8f3a" }` → `{ "likes": 4, "likedByMe": true }`. 
 }
 ```
 
-`aiTitle` 은 Claude(Haiku 5.5)가 기록을 보고 쓴 그 사람만의 칭호 + 한마디다. 서버에 키가 없거나 생성이 실패하면 `null` — 화면은 `null` 이면 그 칸을 숨기고 `titles` 만 보여준다. 첫 호출은 1~3초 걸릴 수 있다(같은 기록이면 두 번째부터 바로).
+`record.ornaments` 는 완성 기준과 같은 셈(자유 장식 + 꼭대기 + 아래)이다. `aiTitle` 은 Claude(Haiku 5.5)가 기록을 보고 쓴 그 사람만의 칭호 + 한마디다. 한 사람당 최대 3번 새로 쓰고, 그 뒤나 실패·5초 초과 때는 그 사람이 마지막으로 받은 칭호를 준다. 받은 적이 없으면 `null` — 화면은 `null` 이면 그 칸을 숨기고 `titles` 만 보여준다. 첫 호출은 1~3초 걸릴 수 있다(같은 기록이면 두 번째부터 바로).
 
 `titles` 는 최소 1개 (없으면 `survivor` "솔로 크리스마스 생존자"). 칭호 기준은 `docs/spec.md` 시상식 표. `bestRank` 는 한 게임이 없으면 `null`.
 

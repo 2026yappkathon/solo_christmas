@@ -15,3 +15,15 @@ a.button { text-decoration: none; }
 .muted { color: var(--color-text-muted); }
 .stack { display: grid; gap: var(--space-4); }
 .between { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+
+/* 트리 꾸미기·상점·트리 구경·랭킹이 같이 쓰는 것 (T42). */
+.screen-title { font-size: var(--font-title-s); line-height: var(--lh-title-s); }
+.section-title { font-size: var(--font-body); line-height: var(--lh-body); font-weight: var(--font-weight-bold); color: var(--color-accent); }
+.row-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.row-center { justify-content: center; }
+.list-plain { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
+.field { min-width: 0; padding: var(--space-2) var(--space-3); background: var(--color-bg); color: var(--color-text); }
+.field::placeholder { color: var(--color-text-muted); }
+.button.is-selected { background: var(--color-primary); color: var(--color-on-primary); --px-bc: var(--color-accent); }
+.text-center { text-align: center; }
+.grow { flex: 1; min-width: 0; }

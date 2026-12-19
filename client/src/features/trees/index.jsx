@@ -1,11 +1,13 @@
 // T15 트리 구경: 다른 사람 트리를 보고 좋아요를 누른다. 좋아요 최다는 "트리 인기상".
-// 디자인 전이라 기능만 둔다. 트리 그림은 ui/TreeView.jsx 공용.
+// 모양은 DESIGN.md 토큰·공통 버튼 (T42). 트리 그림은 ui/TreeView.jsx 공용.
 import { useEffect, useState } from 'react';
 import { api } from '../../api.js';
 import { getPlayerId } from '../../ui/player.js';
 import TreeView from '../../ui/TreeView.jsx';
 import Name from '../../ui/Name.jsx';
 import Button from '../../components/Button/Button.jsx';
+import '../../ui/ui.css';
+import './trees.css';
 
 export const meta = { title: '트리 구경', order: 65 };
 
@@ -37,22 +39,22 @@ export default function Trees() {
   }
 
   return (
-    <section>
-      <h1>트리 구경</h1>
-      {!playerId && <p style={{ color: 'var(--muted)' }}>입장하면 좋아요를 누를 수 있어요.</p>}
+    <section className="stack">
+      <h1 className="screen-title">트리 구경</h1>
+      {!playerId && <p className="muted">입장하면 좋아요를 누를 수 있어요.</p>}
       {error && <p className="error">{error}</p>}
-      {!trees && !error && <p>불러오는 중...</p>}
-      {trees?.length === 0 && <p style={{ color: 'var(--muted)' }}>아직 꾸민 트리가 없어요.</p>}
-      {focusId && trees && !trees.some((t) => t.playerId === focusId) && <p style={{ color: 'var(--muted)' }}>공유받은 트리는 아직 장식이 없어서 목록에 없어요.</p>}
-      <ul style={{ listStyle: 'none', padding: 0, display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: 16 }}>
+      {!trees && !error && <p className="muted">불러오는 중...</p>}
+      {trees?.length === 0 && <p className="muted">아직 꾸민 트리가 없어요.</p>}
+      {focusId && trees && !trees.some((t) => t.playerId === focusId) && <p className="muted">공유받은 트리는 아직 장식이 없어서 목록에 없어요.</p>}
+      <ul className="trees-grid">
         {trees && [...trees].sort((a, b) => (b.playerId === focusId) - (a.playerId === focusId)).map((tree) => {
           const mine = tree.playerId === playerId;
           const shared = tree.playerId === focusId;
           return (
-            <li key={tree.playerId} aria-label={tree.name} aria-current={shared || undefined} style={shared ? { outline: '4px solid var(--color-accent)', outlineOffset: 4 } : undefined}>
+            <li key={tree.playerId} aria-label={tree.name} aria-current={shared || undefined} className="trees-card card u-px-box">
               <TreeView slots={tree.slots} ornaments={tree.ornaments} maxWidth={180} />
-              <div style={{ display: 'grid', gap: 8, marginTop: 4 }}>
-                <span><strong>{tree.name}</strong><br /><small style={{ color: 'var(--muted)' }}><Name nickname={tree.nickname} tag={tree.tag} />{mine ? ' (나)' : ''}</small></span>
+              <div className="trees-card__info">
+                <span><strong>{tree.name}</strong><br /><small className="muted"><Name nickname={tree.nickname} tag={tree.tag} />{mine ? ' (나)' : ''}</small></span>
                 <Button variant={tree.likedByMe ? 'primary' : 'secondary'} block disabled={!playerId || mine} aria-pressed={tree.likedByMe} onClick={() => toggle(tree)}>
                   좋아요 {tree.likes}
                 </Button>

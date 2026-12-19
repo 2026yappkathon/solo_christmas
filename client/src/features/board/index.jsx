@@ -4,11 +4,13 @@ import { api } from '../../api.js';
 import Asset from '../../ui/Asset.jsx';
 import Badge from '../../components/Badge/Badge.jsx';
 import Button from '../../components/Button/Button.jsx';
-import { clearPlayer, getPlayerId, setPlayer } from '../../ui/player.js';
+import { clearPlayer, getPendingScore, getPlayerId, setPlayer, submitPendingScore } from '../../ui/player.js';
 import '../../ui/ui.css';
 import SoloCheck from './SoloCheck.jsx';
 import './board.css';
 import Name from '../../ui/Name.jsx';
+
+const PLAYER_GONE = 404;
 
 export const meta = { title: '게임판', order: -1 };
 
@@ -47,6 +49,9 @@ function Entry({ onEnter }) {
       <h1>커플이 아님을 증명하세요</h1>
       <p className="muted">커플이 데이트하는 그 시간, 솔로들은 다 같이 게임해요. 미니게임 5판으로 포인트를 모아 오늘의 내 트리를 완성해요.</p>
       <a href="#/me">다른 기기에서 하던 거 이어 하기</a>
+      {getPendingScore() && (
+        <p className="card" role="status" data-testid="pending-score">방금 한 판 {getPendingScore().score}점 — 입장하면 이 점수가 기록돼요.</p>
+      )}
       {isSolo === null ? (
         <SoloCheck onDone={setIsSolo} />
       ) : (
@@ -78,20 +83,38 @@ function Entry({ onEnter }) {
 function Board({ playerId, onLeave }) {
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
+  const [attempt, setAttempt] = useState(0); // "다시 시도"를 누를 때마다 올려 다시 불러온다
 
+  // 입장 전에 끝낸 판이 있으면 먼저 기록하고 결과 화면으로 간다 (공유 링크로 게임부터 온 사람).
   useEffect(() => {
-    Promise.all([api('/schedule'), api(`/players/${playerId}`), api(`/tree/${playerId}`)]).then(
-      ([schedule, me, tree]) => setData({ schedule, me, tree }),
-      (e) => setError(e.message),
-    );
+    submitPendingScore().catch((e) => setError(e));
   }, [playerId]);
 
+  useEffect(() => {
+    setError(null);
+    Promise.all([api('/schedule'), api(`/players/${playerId}`), api(`/tree/${playerId}`)]).then(
+      ([schedule, me, tree]) => setData({ schedule, me, tree }),
+      setError,
+    );
+  }, [playerId, attempt]);
+
+  // 404(서버가 플레이어를 잃음)일 때만 입장 정보를 지운다. 깨어나는 중(502)·네트워크 오류는 다시 불러오기만 한다.
+  if (error && error.status === PLAYER_GONE) {
+    return (
+      <section className="stack">
+        <p className="error">서버에서 내 기록을 찾지 못했어요. 다시 입장해 주세요.</p>
+        <Button block onClick={onLeave}>
+          다시 입장하기
+        </Button>
+      </section>
+    );
+  }
   if (error) {
     return (
       <section className="stack">
-        <p className="error">{error}</p>
-        <Button block onClick={onLeave}>
-          다시 입장하기
+        <p className="error">게임판을 불러오지 못했어요. 서버가 깨어나는 중일 수 있어요. ({error.message})</p>
+        <Button block onClick={() => setAttempt((n) => n + 1)}>
+          다시 시도
         </Button>
       </section>
     );

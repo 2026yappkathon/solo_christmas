@@ -26,22 +26,24 @@ data class Standing(val player: Player, val best: Int, val rank: Int)
 data class SubmitResult(val best: Int, val isNewBest: Boolean)
 
 // 스냅숏 모양 (T33). 화면 계약이 아니라 서버끼리 주고받는 내부 형식이다.
-data class BestState(val score: Int, val reachedOrder: Long)
+// 규칙: 모든 필드에 기본값을 둔다. 새 필드를 더해도 옛 사본(그 필드가 없음)을 읽을 수 있어야 한다 —
+// 못 읽으면 복원이 기동을 멈춘다 (SnapshotRestorer).
+data class BestState(val score: Int = 0, val reachedOrder: Long = 0)
 
 data class PlayerState(
-    val playerId: String,
-    val nickname: String,
-    val tag: String,
-    val demo: Boolean,
-    val bests: Map<String, BestState>,
-    val plays: Map<String, Int>,
-    val ornaments: List<Ornament>,
-    val purchases: List<String>,
-    val equipped: Map<String, String>,
-    val treeName: String?,
+    val playerId: String = "",
+    val nickname: String = "",
+    val tag: String = "",
+    val demo: Boolean = false,
+    val bests: Map<String, BestState> = emptyMap(),
+    val plays: Map<String, Int> = emptyMap(),
+    val ornaments: List<Ornament> = emptyList(),
+    val purchases: List<String> = emptyList(),
+    val equipped: Map<String, String> = emptyMap(),
+    val treeName: String? = null,
 )
 
-data class GameState(val order: Long, val players: List<PlayerState>)
+data class GameState(val order: Long = 0, val players: List<PlayerState> = emptyList())
 
 private const val NICKNAME_MAX_LENGTH = 12
 private const val TREE_NAME_MAX_LENGTH = 16
@@ -52,6 +54,9 @@ private val PODIUM_BONUS = mapOf(1 to 50, 2 to 30, 3 to 20)
 // 한 게임에 실제 참가자가 이만큼 기록을 남기면 그 게임 순위에서 데모 참가자가 빠진다.
 private const val REAL_PLAYERS_TO_HIDE_DEMO = 10
 private const val TAG_DIGITS = 4
+private val TAG_COUNT = Math.pow(10.0, TAG_DIGITS.toDouble()).toInt()
+// 서버 메모리(무료 512MB)와 5분마다 저장하는 사본 크기를 지키는 상한. 데모 씨앗도 센다 — 8명이라 차이가 없고 셈이 단순하다.
+const val MAX_PLAYERS = 5000
 
 // 서버 메모리가 유일한 저장소다. 재시작하면 사라진다 (해커톤 데모 범위).
 // 포인트는 쌓지 않고 게임별 최고 점수·등수·단 장식에서 매번 계산한다 (contract 포인트 규칙).
@@ -109,16 +114,18 @@ class GameStore(@Value("\${DEMO_MODE:true}") val demoMode: Boolean) {
         val length = nickname.codePointCount(0, nickname.length)
         require(length in 1..NICKNAME_MAX_LENGTH) { "닉네임은 1~${NICKNAME_MAX_LENGTH}자로 입력해 주세요" }
         require(!containsBlockedWord(nickname)) { "쓸 수 없는 말이 들어 있어요. 다른 닉네임을 써 주세요" }
+        require(!containsControlChar(nickname)) { "보이지 않는 특수 문자는 쓸 수 없어요" }
+        if (players.size >= MAX_PLAYERS) throw ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "지금은 입장이 몰려 있어요. 잠시 뒤 다시 와 주세요")
         val player = Player("p_" + UUID.randomUUID().toString().take(8), nickname, newTag(nickname), demo)
         players[player.playerId] = player
         return player
     }
 
-    // 같은 닉네임 안에서 겹치지 않는 번호. 한 닉네임이 1만 명을 넘을 일은 없다고 본다.
+    // 같은 닉네임 안에서 겹치지 않는 번호. 번호가 다 찼으면 400 — 빈 번호를 찾는 무한 루프가 락을 쥔 채 서버를 멈추지 않게.
     private fun newTag(nickname: String): String {
         val taken = players.values.filter { it.nickname == nickname }.map { it.tag }.toSet()
-        val bound = Math.pow(10.0, TAG_DIGITS.toDouble()).toInt()
-        return generateSequence { Random.nextInt(bound).toString().padStart(TAG_DIGITS, '0') }.first { it !in taken }
+        require(taken.size < TAG_COUNT) { "이 닉네임은 번호가 다 찼어요. 다른 닉네임을 써 주세요" }
+        return generateSequence { Random.nextInt(TAG_COUNT).toString().padStart(TAG_DIGITS, '0') }.first { it !in taken }
     }
 
     fun player(playerId: String): Player =
@@ -131,6 +138,7 @@ class GameStore(@Value("\${DEMO_MODE:true}") val demoMode: Boolean) {
         val nickname = rawNickname?.trim().orEmpty()
         require(nickname.codePointCount(0, nickname.length) in 1..NICKNAME_MAX_LENGTH) { "닉네임은 1~${NICKNAME_MAX_LENGTH}자로 입력해 주세요" }
         require(!containsBlockedWord(nickname)) { "쓸 수 없는 말이 들어 있어요. 다른 닉네임을 써 주세요" }
+        require(!containsControlChar(nickname)) { "보이지 않는 특수 문자는 쓸 수 없어요" }
         if (nickname == current.nickname) return current
         val renamed = current.copy(nickname = nickname, tag = newTag(nickname))
         players[playerId] = renamed
@@ -177,6 +185,20 @@ class GameStore(@Value("\${DEMO_MODE:true}") val demoMode: Boolean) {
 
     fun points(playerId: String): Points {
         val total = GAMES.sumOf { game -> standing(game.gameId, playerId)?.let { gamePoints(game, it.best, it.rank) } ?: 0 }
+        return pointsOf(playerId, total)
+    }
+
+    // 모든 참가자의 포인트를 게임별 순위를 한 번씩만 계산해서 구한다 (칭호의 "가장 많이 남겼다" 비교용).
+    // points(id) 를 사람마다 부르면 사람 수의 제곱만큼 순위를 다시 계산한다.
+    fun allPoints(): Map<String, Points> {
+        val totals = HashMap<String, Int>()
+        for (game in GAMES) {
+            for (s in standings(game.gameId)) totals.merge(s.player.playerId, gamePoints(game, s.best, s.rank), Int::plus)
+        }
+        return players.keys.associateWith { pointsOf(it, totals[it] ?: 0) }
+    }
+
+    private fun pointsOf(playerId: String, total: Int): Points {
         val spent = purchases[playerId].orEmpty().sumOf { itemId -> SHOP_ITEMS.first { it.itemId == itemId }.price }
         return Points(total, spent, max(0, total - spent))
     }
@@ -204,6 +226,12 @@ class GameStore(@Value("\${DEMO_MODE:true}") val demoMode: Boolean) {
         return Slots(mine[KIND_TREE] ?: DEFAULT_TREE, mine[KIND_TOPPER], mine[KIND_BASE])
     }
 
+    // 완성 기준의 "장식": 자유 장식 + 꼭대기 + 아래 (spec 완성 기준 · 화면 board·finale 와 같은 셈).
+    fun decorations(playerId: String): Int {
+        val slots = slots(playerId)
+        return ornaments(playerId).size + listOfNotNull(slots.topper, slots.base).size
+    }
+
     fun treeName(playerId: String): String = treeNames[playerId] ?: "${player(playerId).nickname}의 트리"
 
     // 앞뒤 공백은 지우고, 비우면 기본 이름으로 돌아간다.
@@ -213,6 +241,7 @@ class GameStore(@Value("\${DEMO_MODE:true}") val demoMode: Boolean) {
         val name = rawName?.trim().orEmpty()
         require(name.codePointCount(0, name.length) <= TREE_NAME_MAX_LENGTH) { "트리 이름은 ${TREE_NAME_MAX_LENGTH}자까지입니다" }
         require(!containsBlockedWord(name)) { "쓸 수 없는 말이 들어 있어요. 다른 이름을 써 주세요" }
+        require(!containsControlChar(name)) { "보이지 않는 특수 문자는 쓸 수 없어요" }
         if (name.isEmpty()) treeNames.remove(playerId) else treeNames[playerId] = name
     }
 

@@ -43,8 +43,9 @@ class AwardsController(private val store: GameStore, private val titleWriter: Ti
         if (standings.size == GAMES.size) titles += Title("all-clear", "완주상", "${GAMES.size}개 게임을 모두 했다")
         if (plays.values.any { it >= PERSISTENT_PLAYS }) titles += Title("persistent", "오뚝이상", "한 게임을 ${PERSISTENT_PLAYS}판 이상 도전했다")
         if (isTopOf(playerId) { store.plays(it).values.sum() }) titles += Title("steady", "꾸준상", "가장 많은 판을 했다")
-        if (isTopOf(playerId) { store.ornaments(it).size }) titles += Title("tree-master", "트리 장인상", "장식을 가장 많이 달았다")
-        if (isTopOf(playerId) { store.points(it).available }) titles += Title("thrifty", "알뜰살뜰상", "포인트를 가장 많이 남겼다")
+        if (isTopOf(playerId) { store.decorations(it) }) titles += Title("tree-master", "트리 장인상", "장식을 가장 많이 달았다")
+        val allPoints = store.allPoints()
+        if (isTopOf(playerId) { allPoints[it]?.available ?: 0 }) titles += Title("thrifty", "알뜰살뜰상", "포인트를 가장 많이 남겼다")
         if (isTopOf(playerId) { likes.count(it) }) titles += Title("tree-popular", "트리 인기상", "트리 좋아요를 가장 많이 받았다")
         if (titles.isEmpty()) titles += SURVIVOR
 
@@ -55,7 +56,8 @@ class AwardsController(private val store: GameStore, private val titleWriter: Ti
             plays = plays.values.sum(),
             totalPoints = store.points(playerId).total,
             bestRank = standings.minByOrNull { (_, s) -> s.rank }?.let { (game, s) -> BestRank(game.gameId, s.rank) },
-            ornaments = store.ornaments(playerId).size,
+            // 완성 기준과 같은 셈: 자유 장식 + 꼭대기 + 아래. 별만 끼워 완성한 사람의 기록증이 "0개"가 되지 않게.
+            ornaments = store.decorations(playerId),
         )
         val facts = buildString {
             appendLine("참여한 게임: ${standings.size}/${GAMES.size}개, 총 ${record.plays}판")

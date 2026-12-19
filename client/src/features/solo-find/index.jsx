@@ -43,6 +43,12 @@ export default function SoloFind() {
   );
 }
 
+// 좌표 찍기는 디자이너 도구라 운영 화면에는 숨긴다. 개발 서버이거나 주소가 #/solo-find?edit 일 때만 보인다.
+// (운영에서 게임 중에 누르면 판이 초기화됐다 — 위험 스캔)
+function showEditor() {
+  return import.meta.env.DEV || new URLSearchParams(window.location.hash.split('?')[1] ?? '').has('edit');
+}
+
 function SoloFindGame() {
   const [game, setGame] = useState(() => ({ round: 0, scene: pickScene(SCENES.length, -1) }));
   const [editing, setEditing] = useState(false);
@@ -52,11 +58,13 @@ function SoloFindGame() {
   return (
     <section className="sf">
       {editing ? <EditMode /> : <Round key={game.round} scene={SCENES[game.scene]} onRestart={restart} />}
-      <div className="sf-edit-toggle">
-        <Button variant="secondary" onClick={() => setEditing((e) => !e)}>
-          {editing ? '게임으로 돌아가기' : '좌표 찍기 (디자이너용)'}
-        </Button>
-      </div>
+      {showEditor() && (
+        <div className="sf-edit-toggle">
+          <Button variant="secondary" onClick={() => setEditing((e) => !e)}>
+            {editing ? '게임으로 돌아가기' : '좌표 찍기 (디자이너용)'}
+          </Button>
+        </div>
+      )}
     </section>
   );
 }

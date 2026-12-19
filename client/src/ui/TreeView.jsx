@@ -127,7 +127,7 @@ export default function TreeView({ slots = DEFAULT_SLOTS, ornaments, onPlace, on
               position: 'absolute', left: `${at.x * 100}%`, top: `${at.y * 100}%`, transform: 'translate(-50%, -50%)',
               pointerEvents: editable ? 'auto' : 'none', cursor: editable ? 'grab' : 'default', lineHeight: 0,
               touchAction: editable ? 'none' : undefined,
-              outline: selected ? '2px solid var(--accent)' : undefined, borderRadius: '50%',
+              outline: selected ? '4px solid var(--color-accent)' : undefined, borderRadius: '50%',
             }}
           >
             <Asset name={`tree/${o.itemId}`} fallback={ORNAMENT_FALLBACK[o.itemId] ?? '✨'} size={Math.round(ORNAMENT_SIZE * scale)} alt={o.itemId} />

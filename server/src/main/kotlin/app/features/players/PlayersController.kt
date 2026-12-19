@@ -72,7 +72,7 @@ class PlayersController(private val store: GameStore, private val pins: PinStore
         when (pins.check(player.playerId, request.pin)) {
             PinCheck.OK -> return JoinResponse(player.playerId, player.nickname, player.tag)
             PinCheck.WRONG -> throw ResponseStatusException(HttpStatus.UNAUTHORIZED, RESUME_FAILED)
-            PinCheck.NOT_SET -> throw ResponseStatusException(HttpStatus.UNAUTHORIZED, "이어 하기 비밀번호를 정하지 않은 닉네임이에요. 처음 기기의 내 정보에서 먼저 정해 주세요")
+            PinCheck.NOT_SET -> throw ResponseStatusException(HttpStatus.UNAUTHORIZED, "비밀번호가 없어요. 서버가 다시 시작되면 비밀번호가 지워져요 — 처음 기기의 내 정보에서 다시 정해 주세요")
             PinCheck.LOCKED -> throw ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "비밀번호를 여러 번 틀렸어요. ${LOCK_DURATION.toMinutes()}분 뒤에 다시 해 주세요")
         }
     }

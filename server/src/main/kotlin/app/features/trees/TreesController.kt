@@ -30,7 +30,7 @@ class TreesController(private val store: GameStore, private val likes: LikeStore
     @GetMapping
     fun trees(@RequestParam(required = false) playerId: String?): TreesResponse {
         val cards = store.allPlayerIds()
-            .filter { store.ornaments(it).isNotEmpty() }
+            .filter { store.decorations(it) > 0 } // 완성 기준과 같은 셈(자유 장식 + 꼭대기 + 아래)
             .map { id -> TreeCard(id, store.player(id).nickname, store.player(id).tag, store.treeName(id), store.slots(id), store.ornaments(id), likes.count(id), likes.likedBy(id, playerId)) }
             .sortedWith(compareByDescending<TreeCard> { it.likes }.thenByDescending { it.ornaments.size })
             .take(MAX_TREES)
