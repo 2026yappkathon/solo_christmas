@@ -10,7 +10,7 @@
 | T1 | 서버 | 공통 API — 입장·내 상태·게임판·점수·순위·트리 (메모리 저장 + 켜질 때 데모 데이터) | `docs/contract.md` 전 API 가 계약 예시 모양으로 응답, 서버 테스트 통과 | 민석(Claude) | 완료 | 계약 정본 · 서버 테스트 13개 |
 | T2 | 화면 | 공통 껍데기 — 입장(닉네임) → 게임판(시간표·데모 배지·내 포인트) → 게임 끝 결과(점수·포인트·순위) | 닉네임 넣고 게임판에서 게임 5개 카드가 보이고, 결과 화면이 `POST /api/scores` 응답을 보여준다 | 동현 | 완료 | 입장 인증 포함 · 브라우저(폰 폭) 확인, 실제 폰은 미확인 |
 | T3 | 화면 | G1 커플 잡기 `client/src/features/couple-catch/` | 30초 한 판 → `POST /api/scores` (gameId `couple-catch`) | 성주 | 진행 | 에셋: 소현 |
-| T4 | 화면 | G2 커플템 부수기 `client/src/features/couple-slice/` | 30초 한 판 → 점수 전송 | | 대기 | |
+| T4 | 화면 | G2 커플템 부수기 `client/src/features/couple-slice/` | 30초 한 판 → 점수 전송 | 동현 | 진행 | |
 | T5 | 화면 | G3 솔로 찾기 `client/src/features/solo-find/` | 5명 찾거나 60초 끝 → 남은 초 전송 | | 대기 | 큰 그림 1장 + 정답 좌표 필요 |
 | T6 | 화면 | G4 크리스마스 단어 맞추기 `client/src/features/xmas-word/` | 6번 안에 맞히면 (남은 시도+1), 못 맞히면 0 전송 | 민석(Claude) | 완료 | 단어 46개 · API curl 확인, 폰 폭은 미확인 |
 | T7 | 화면 | G5 산타 배달지 찾기 `client/src/features/santa-map/` | 17개 시·도 점 지도에서 맞히면 (11−시도 수) 전송 | 민석(Claude) | 완료 | 빌드·테스트 통과, 브라우저 한 판은 미확인 |
