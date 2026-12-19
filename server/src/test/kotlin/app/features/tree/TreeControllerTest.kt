@@ -92,4 +92,24 @@ class TreeControllerTest(@Value("\${local.server.port}") private val port: Int) 
         assertEquals(400, broke.statusCode())
         assertContains(broke.body(), "포인트가 부족")
     }
+
+    private fun patch(path: String, json: String): HttpResponse<String> =
+        http.send(
+            HttpRequest.newBuilder(URI("http://localhost:$port$path")).header("Content-Type", "application/json")
+                .method("PATCH", HttpRequest.BodyPublishers.ofString(json)).build(),
+            HttpResponse.BodyHandlers.ofString(),
+        )
+
+    @Test
+    fun `단 장식은 위치만 옮긴다, 포인트는 그대로`() {
+        val id = join("옮기기손님")
+        post("/api/scores", """{"playerId":"$id","gameId":"xmas-word","score":0}""")
+        post("/api/tree/$id/ornaments", """{"itemId":"snow","x":0.5,"y":0.5}""")
+        val moved = patch("/api/tree/$id/ornaments/0", """{"x":0.25,"y":0.75}""")
+        assertEquals(200, moved.statusCode())
+        assertContains(moved.body(), "\"ornaments\":[{\"itemId\":\"snow\",\"x\":0.25,\"y\":0.75}]")
+        assertContains(moved.body(), "\"spent\":10")
+        assertEquals(400, patch("/api/tree/$id/ornaments/0", """{"x":1.5,"y":0.5}""").statusCode())
+        assertEquals(400, patch("/api/tree/$id/ornaments/9", """{"x":0.5,"y":0.5}""").statusCode())
+    }
 }

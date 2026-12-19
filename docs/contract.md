@@ -122,6 +122,10 @@
 요청 `{ "itemId": "ball" }` → 응답 200 은 `GET /api/tree/{playerId}` 와 같은 모양 (`inventory` 에 담긴다).
 에러: 400 포인트 부족 · 없는 itemId · 트리 시간이 아님.
 
+## PATCH /api/tree/{playerId}/ornaments/{index} — 장식 옮기기 (T16)
+
+요청 `{ "x": 0.25, "y": 0.75 }` → 응답 200 은 `GET /api/tree/{playerId}` 와 같은 모양. 위치만 바뀌고 포인트는 그대로. 에러: 400 없는 번호 · 0~1 밖 좌표.
+
 ## DELETE /api/tree/{playerId}/ornaments/{index} — 장식 떼기 (T14)
 
 `index` 는 `ornaments` 배열의 순번(0부터). 뗀 장식은 `inventory` 로 돌아간다. 응답 200 은 `GET /api/tree/{playerId}` 와 같은 모양. 에러: 400 없는 번호.

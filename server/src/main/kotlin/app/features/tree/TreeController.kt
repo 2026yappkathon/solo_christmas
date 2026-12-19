@@ -7,6 +7,7 @@ import app.features.game.SHOP_ITEMS
 import app.features.game.ShopItem
 import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PatchMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
@@ -18,6 +19,8 @@ data class ShopResponse(val items: List<ShopItem>)
 data class TreeResponse(val ornaments: List<Ornament>, val inventory: Map<String, Int>, val points: Points)
 
 data class PurchaseRequest(val itemId: String? = null)
+
+data class MoveRequest(val x: Double? = null, val y: Double? = null)
 
 data class OrnamentRequest(val itemId: String? = null, val x: Double? = null, val y: Double? = null)
 
@@ -44,6 +47,13 @@ class TreeController(private val store: GameStore) {
     fun buy(@PathVariable playerId: String, @RequestBody request: PurchaseRequest): TreeResponse {
         store.player(playerId)
         store.buy(playerId, request.itemId)
+        return tree(playerId)
+    }
+
+    @PatchMapping("/{playerId}/ornaments/{index}")
+    fun moveOrnament(@PathVariable playerId: String, @PathVariable index: Int, @RequestBody request: MoveRequest): TreeResponse {
+        store.player(playerId)
+        store.moveOrnament(playerId, index, request.x, request.y)
         return tree(playerId)
     }
 

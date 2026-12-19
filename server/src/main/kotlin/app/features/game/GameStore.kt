@@ -135,6 +135,14 @@ class GameStore(@Value("\${DEMO_MODE:true}") val demoMode: Boolean) {
         ornaments.getOrPut(playerId) { CopyOnWriteArrayList() }.add(Ornament(item.itemId, x, y))
     }
 
+    @Synchronized
+    fun moveOrnament(playerId: String, index: Int, x: Double?, y: Double?) {
+        val placed = ornaments[playerId]
+        require(placed != null && index in placed.indices) { "없는 장식 번호: $index" }
+        require(x != null && y != null && x in 0.0..1.0 && y in 0.0..1.0) { "x, y 는 0~1 사이여야 합니다" }
+        placed[index] = placed[index].copy(x = x, y = y)
+    }
+
     // 뗀 장식은 보관함으로 돌아간다.
     @Synchronized
     fun removeOrnament(playerId: String, index: Int) {
