@@ -3,6 +3,7 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { assetUrl } from '../../ui/Asset.jsx';
 import SaveScoreButton from '../../ui/SaveScoreButton.jsx';
+import { ChallengeEnd } from '../../ui/Challenge.jsx';
 import Button from '../../components/Button/Button.jsx';
 import Badge from '../../components/Badge/Badge.jsx';
 import Hud, { mmss } from '../../components/Hud/Hud.jsx';
@@ -193,6 +194,7 @@ function Round({ scene, onRestart }) {
           <p className="sf-end-stats">{endMessage(status, score, found.size, missCount, seconds)}</p>
           <div className="sf-end-actions">
             <SaveScoreButton gameId={GAME_ID} score={score} />
+            <ChallengeEnd gameId={GAME_ID} title={HOWTO.title} score={score} />
             <Button variant="secondary" block onClick={onRestart}>
               다른 장면으로 다시
             </Button>

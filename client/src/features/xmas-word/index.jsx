@@ -9,6 +9,7 @@ import { KEY_ROWS, splitJamo } from './jamo.js';
 import { judge, keyStates, scoreFor } from './judge.js';
 import { WORDS } from './words.js';
 import SaveScoreButton from '../../ui/SaveScoreButton.jsx';
+import { ChallengeEnd } from '../../ui/Challenge.jsx';
 import './xmas-word.css';
 import HowToPlay from '../../ui/HowToPlay.jsx';
 import { HOWTO } from './howto.js';
@@ -160,6 +161,7 @@ function XmasWordGame() {
             정답 <strong>{word}</strong> · 받은 점수 <strong className="xw-num">{score}점</strong>
           </p>
           <SaveScoreButton gameId="xmas-word" score={score} />
+          <ChallengeEnd gameId="xmas-word" title={HOWTO.title} score={score} />
         </div>
       ) : (
         <div className="xw-keyboard">

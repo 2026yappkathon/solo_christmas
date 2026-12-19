@@ -5,6 +5,7 @@ import Badge from '../../components/Badge/Badge.jsx';
 import Button from '../../components/Button/Button.jsx';
 import Hud from '../../components/Hud/Hud.jsx';
 import SaveScoreButton from '../../ui/SaveScoreButton.jsx';
+import { ChallengeEnd } from '../../ui/Challenge.jsx';
 import { LOG_ORDERS, distanceColor, formatElapsed, scoreFor, sortGuesses } from './game.js';
 import { buildMap, distanceKm } from './map-data.js';
 import { INITIAL_VIEW, MAX_ZOOM, MIN_ZOOM, clampView, zoomAt } from './zoom.js';
@@ -198,6 +199,7 @@ function Game({ map }) {
             </>
           )}
           <SaveScoreButton gameId={GAME_ID} score={score} />
+          <ChallengeEnd gameId={GAME_ID} title={HOWTO.title} score={score} />
         </div>
       )}
       <div className="sm-layout">

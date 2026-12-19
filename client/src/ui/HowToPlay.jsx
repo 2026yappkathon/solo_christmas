@@ -12,6 +12,7 @@
 import { createContext, useCallback, useContext, useState } from 'react';
 import Button from '../components/Button/Button.jsx';
 import BottomSheet from '../components/BottomSheet/BottomSheet.jsx';
+import { ChallengeBanner } from './Challenge.jsx';
 import './howto.css';
 
 const seenKey = (gameId) => `howto-seen:${gameId}`;
@@ -40,6 +41,7 @@ export default function HowToPlay({ gameId, title, steps, scoring, children }) {
       <div className="howto-open">
         <Button variant="icon" glyph="?" onClick={() => setOpen(true)}>게임 방법</Button>
       </div>
+      <ChallengeBanner />
       <StartedFromSheet.Provider value={fromSheet}>{started && children}</StartedFromSheet.Provider>
       {open && (
         <BottomSheet
