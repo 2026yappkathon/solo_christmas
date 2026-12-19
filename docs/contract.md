@@ -61,6 +61,7 @@
   "playerId": "p_8f3a",
   "nickname": "솔로산타",
   "tag": "4821",
+  "hasPin": false,
   "points": { "total": 310, "spent": 120, "available": 190 },
   "games": [
     { "gameId": "couple-catch", "best": 28, "rank": 4, "points": 130 }
@@ -69,6 +70,26 @@
 ```
 
 하지 않은 게임은 `games` 에 없다. 에러: 404 없는 플레이어.
+
+## PUT /api/players/{playerId}/nickname — 닉네임 바꾸기 (T32)
+
+| 상태 | 구현됨 |
+
+요청 `{ "nickname": "새이름" }` → 200 `{ "playerId", "nickname", "tag" }`. 닉네임이 바뀌면 `tag` 도 새 닉네임 안에서 다시 받는다(같은 닉네임이면 그대로). 에러: 400 1~12자 아님 · 금칙어, 404 없는 플레이어.
+
+## PUT /api/players/{playerId}/pin — 이어 하기 비밀번호 (T32)
+
+| 상태 | 구현됨 |
+
+요청 `{ "pin": "2412" }` (숫자 4자리) → 200 `{ "hasPin": true }`. 서버는 사람마다 다른 솔트를 붙인 SHA-256 만 메모리에 둔다. 평문은 어디에도 남지 않고 응답에도 나오지 않는다. `/api/snapshot` 에도 넣지 않으므로 서버가 다시 뜨면 비밀번호는 사라진다(닉네임·`tag` 는 스냅숏으로 남는다). 에러: 400 숫자 4자리 아님, 404 없는 플레이어.
+
+## POST /api/players/resume — 다른 기기에서 이어 하기 (T32)
+
+| 상태 | 구현됨 |
+
+요청 `{ "nickname": "솔로산타", "tag": "4821", "pin": "2412" }` (`tag` 앞의 `#` 은 있어도 된다) → 200 `{ "playerId", "nickname", "tag" }`. 화면은 받은 `playerId` 를 localStorage 에 저장한다.
+
+에러: 401 닉네임#번호가 없거나 비밀번호가 틀림(같은 말로 거절) · 비밀번호를 정하지 않은 사람 · 데모 참가자, 429 한 사람에게 5번 틀려 10분 잠김(맞는 번호도 거절).
 
 ## GET /api/schedule — 게임판
 

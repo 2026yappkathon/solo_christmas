@@ -9,6 +9,7 @@ import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 
 // 공유 메모리 상태라 테스트끼리 서로 다른 게임·아주 큰 점수를 써서 순위가 겹치지 않게 한다.
@@ -67,6 +68,65 @@ class PlayersControllerTest(@Value("\${local.server.port}") private val port: In
         assertEquals(400, post("/api/players", """{"nickname":"씨 발"}""").statusCode())
         assertEquals(400, post("/api/players", """{"nickname":"운영자"}""").statusCode())
         assertEquals(400, post("/api/players", """{"nickname":"F.U.C.K"}""").statusCode())
+    }
+
+    private fun put(path: String, json: String): HttpResponse<String> =
+        http.send(
+            HttpRequest.newBuilder(URI("http://localhost:$port$path"))
+                .header("Content-Type", "application/json")
+                .PUT(HttpRequest.BodyPublishers.ofString(json)).build(),
+            HttpResponse.BodyHandlers.ofString(),
+        )
+
+    private fun tagOf(body: String) = Regex("\"tag\":\"(\\d{4})\"").find(body)!!.groupValues[1]
+
+    @Test
+    fun `비밀번호를 정하면 닉네임#번호와 비밀번호로 같은 playerId 로 이어 한다`() {
+        val id = join("이어하기")
+        val tag = tagOf(get("/api/players/$id").body())
+        assertContains(get("/api/players/$id").body(), "\"hasPin\":false")
+        assertEquals(401, post("/api/players/resume", """{"nickname":"이어하기","tag":"$tag","pin":"1234"}""").statusCode(), "비밀번호를 정하기 전에는 이어 할 수 없다")
+
+        assertEquals(400, put("/api/players/$id/pin", """{"pin":"12"}""").statusCode())
+        assertEquals(200, put("/api/players/$id/pin", """{"pin":"1234"}""").statusCode())
+        assertContains(get("/api/players/$id").body(), "\"hasPin\":true")
+        assertFalse(get("/api/players/$id").body().contains("1234"), "비밀번호는 응답에 나오지 않는다")
+
+        val resumed = post("/api/players/resume", """{"nickname":"이어하기","tag":"#$tag","pin":"1234"}""")
+        assertEquals(200, resumed.statusCode())
+        assertContains(resumed.body(), "\"playerId\":\"$id\"")
+        assertEquals(401, post("/api/players/resume", """{"nickname":"이어하기","tag":"$tag","pin":"9999"}""").statusCode())
+    }
+
+    @Test
+    fun `5번 틀리면 맞는 비밀번호도 429`() {
+        val id = join("잠금확인")
+        val tag = tagOf(get("/api/players/$id").body())
+        put("/api/players/$id/pin", """{"pin":"5678"}""")
+        repeat(4) { assertEquals(401, post("/api/players/resume", """{"nickname":"잠금확인","tag":"$tag","pin":"0000"}""").statusCode()) }
+        assertEquals(429, post("/api/players/resume", """{"nickname":"잠금확인","tag":"$tag","pin":"0000"}""").statusCode())
+        assertEquals(429, post("/api/players/resume", """{"nickname":"잠금확인","tag":"$tag","pin":"5678"}""").statusCode())
+    }
+
+    @Test
+    fun `닉네임을 바꾸면 새 닉네임과 번호로 보이고 금칙어는 400`() {
+        val id = join("옛이름")
+        val renamed = put("/api/players/$id/nickname", """{"nickname":"  새이름 "}""")
+        assertEquals(200, renamed.statusCode())
+        assertContains(renamed.body(), "\"nickname\":\"새이름\"")
+        assertContains(get("/api/players/$id").body(), "\"tag\":\"${tagOf(renamed.body())}\"")
+        assertEquals(400, put("/api/players/$id/nickname", """{"nickname":"관리자"}""").statusCode())
+        assertEquals(404, put("/api/players/p_00000000/nickname", """{"nickname":"누구"}""").statusCode())
+    }
+
+    @Test
+    fun `스냅숏(공개 저장)에는 바뀐 닉네임·번호는 들어가고 비밀번호 흔적은 없다`() {
+        val id = join("스냅숏전")
+        val renamed = put("/api/players/$id/nickname", """{"nickname":"스냅숏후"}""").body()
+        put("/api/players/$id/pin", """{"pin":"7391"}""")
+        val snapshot = get("/api/snapshot").body().lowercase()
+        assertContains(snapshot, "\"nickname\":\"스냅숏후\",\"tag\":\"${tagOf(renamed)}\"")
+        listOf("pin", "salt", "hash", "7391").forEach { assertFalse(snapshot.contains(it), "스냅숏에 $it 가 있으면 안 된다") }
     }
 
     @Test

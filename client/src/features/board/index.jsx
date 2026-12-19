@@ -46,6 +46,7 @@ function Entry({ onEnter }) {
       <Asset name="common/logo" fallback="🎄" size={72} alt="솔로마스" />
       <h1>커플이 아님을 증명하세요</h1>
       <p className="muted">커플이 데이트하는 그 시간, 솔로들은 다 같이 게임해요. 미니게임 5판으로 포인트를 모아 오늘의 내 트리를 완성해요.</p>
+      <a href="#/me">다른 기기에서 하던 거 이어 하기</a>
       {isSolo === null ? (
         <SoloCheck onDone={setIsSolo} />
       ) : (

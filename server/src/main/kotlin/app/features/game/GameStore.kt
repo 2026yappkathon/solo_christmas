@@ -124,6 +124,23 @@ class GameStore(@Value("\${DEMO_MODE:true}") val demoMode: Boolean) {
     fun player(playerId: String): Player =
         players[playerId] ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "없는 플레이어: $playerId")
 
+    // 닉네임을 바꾸면 번호도 새 닉네임 안에서 다시 받는다. 같은 닉네임이면 그대로 둔다.
+    @Synchronized
+    fun rename(playerId: String, rawNickname: String?): Player {
+        val current = player(playerId)
+        val nickname = rawNickname?.trim().orEmpty()
+        require(nickname.codePointCount(0, nickname.length) in 1..NICKNAME_MAX_LENGTH) { "닉네임은 1~${NICKNAME_MAX_LENGTH}자로 입력해 주세요" }
+        require(!containsBlockedWord(nickname)) { "쓸 수 없는 말이 들어 있어요. 다른 닉네임을 써 주세요" }
+        if (nickname == current.nickname) return current
+        val renamed = current.copy(nickname = nickname, tag = newTag(nickname))
+        players[playerId] = renamed
+        return renamed
+    }
+
+    // 이어 하기: 닉네임#번호로 사람을 찾는다. 데모 참가자는 이어 할 수 없다.
+    fun findByTag(nickname: String, tag: String): Player? =
+        players.values.find { it.nickname == nickname && it.tag == tag && !it.demo }
+
     fun game(gameId: String?): GameInfo =
         GAMES.find { it.gameId == gameId } ?: throw IllegalArgumentException("없는 게임: $gameId")
 
