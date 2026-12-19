@@ -1,18 +1,27 @@
-.entry { padding-top: 24px; }
-.entry input { width: 100%; font: inherit; }
-.points { justify-content: flex-end; gap: 4px; font-weight: 700; }
+/* 입장 인증(DESIGN.md 9.7) · 게임판. 색·간격은 토큰만 쓴다. */
+.entry { padding-top: var(--space-6); }
+.entry h1 { font-size: var(--font-title-s); line-height: var(--lh-title-s); }
+.entry input { width: 100%; padding: var(--space-3) var(--space-4); background: var(--color-bg); color: var(--color-text); }
+.entry input::placeholder { color: var(--color-text-muted); }
+.points { justify-content: flex-end; gap: var(--space-1); font-weight: var(--font-weight-bold); }
+.board-title { font-size: var(--font-title-s); line-height: var(--lh-title-s); }
 
-.check-box { display: flex; align-items: center; gap: 12px; width: 100%; font: inherit; text-align: left; cursor: pointer; }
-.check-square { width: 28px; height: 28px; border: 2px solid var(--muted); border-radius: 4px; flex: none; }
-.check-brand { margin-left: auto; font-size: 0.75rem; }
-.check-prompt { padding: 12px; border-radius: var(--radius); background: var(--accent); color: var(--bg); }
-.check-prompt strong { display: block; font-size: 1.4rem; }
-.check-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+/* 입장 인증 위젯 */
+.solo-check { display: grid; grid-template-columns: 32px 1fr; gap: var(--space-4); padding: var(--space-4); background: var(--color-surface); width: 100%; text-align: left; }
+.solo-check__box { width: 32px; height: 32px; background: var(--color-bg); display: grid; place-items: center; }
+.solo-check__label { font-weight: var(--font-weight-bold); }
+.solo-check__note { grid-column: 1 / -1; color: var(--color-text-muted); }
+
+/* 9칸 그림 문제 */
+.check-prompt { padding: var(--space-3); background: var(--color-accent); color: var(--color-on-accent); --px-bc: var(--color-accent); }
+.check-prompt strong { display: block; font-size: var(--font-title-s); line-height: var(--lh-title-s); }
+.check-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-3); }
 .check-tile {
-  display: grid; justify-items: center; gap: 4px; padding: 8px 4px;
-  border: 2px solid transparent; border-radius: var(--radius);
-  background: color-mix(in srgb, var(--fg) 8%, transparent);
-  color: var(--fg); font: inherit; font-size: 0.8rem; cursor: pointer;
+  display: grid; justify-items: center; align-content: start; gap: var(--space-1); padding: var(--space-2) var(--space-1);
+  background: var(--color-bg); color: var(--color-text); word-break: keep-all; text-align: center;
 }
-.check-tile[aria-pressed='true'] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 25%, transparent); }
-.check-confirm { width: auto; padding: 10px 24px; }
+.check-tile[aria-pressed='true'] { --px-bc: var(--color-accent); background: var(--color-primary); color: var(--color-on-primary); }
+
+/* 게임판 카드: 열린 게임은 노란 테두리, 한 판이라도 한 게임은 흰 테두리 */
+.game-card { --px-bc: var(--color-state-open); }
+.game-card[data-played='true'] { --px-bc: var(--color-state-done); }

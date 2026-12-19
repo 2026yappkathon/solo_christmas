@@ -1,6 +1,10 @@
+/* 결과 화면. 색·간격은 토큰만 쓴다 (DESIGN.md). */
+.result-title { font-size: var(--font-title-s); line-height: var(--lh-title-s); }
 .result-score { text-align: center; }
-.result-score strong { font-size: 3rem; }
-.result-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; text-align: center; }
+.result-score strong { display: block; font-size: var(--font-title-l); line-height: var(--lh-title-l); font-variant-numeric: tabular-nums; }
+.result-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-3); text-align: center; }
+.result-stats .card { padding: var(--space-3) var(--space-1); }
+.result-stats strong { display: block; font-size: var(--font-title-s); line-height: var(--lh-title-s); }
 .ranking { margin: 0; list-style: none; }
-.ranking li { padding: 6px 0; }
-.ranking li[aria-current='true'] { color: var(--accent); font-weight: 700; }
+.ranking li { padding: var(--space-1) 0; }
+.ranking li[aria-current='true'] { color: var(--color-accent); font-weight: var(--font-weight-bold); }

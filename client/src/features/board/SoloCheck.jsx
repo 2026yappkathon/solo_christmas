@@ -2,6 +2,7 @@
 // 솔로 판정이면 입장권, 커플 판정이어도 막지 않고 "관람객" 이름표로 입장한다. 판정은 저장하지 않는다.
 import { useState } from 'react';
 import Asset from '../../ui/Asset.jsx';
+import Button from '../../components/Button/Button.jsx';
 
 // solo: true 인 칸이 솔로의 답. 그림은 assets/entry/<id>.png 가 있으면 그걸 쓴다.
 const QUESTIONS = [
@@ -58,11 +59,24 @@ export default function SoloCheck({ onDone }) {
 
   if (!started) {
     return (
-      <button type="button" className="card check-box" onClick={() => setStarted(true)}>
-        <span className="check-square" aria-hidden="true" />
-        <strong>커플이 아닙니다</strong>
-        <span className="muted check-brand">soloCAPTCHA</span>
-      </button>
+      // DESIGN.md 9.7 — 실제 인증 서비스의 이름·로고·모양은 쓰지 않고, 장난 안내를 항상 보인다 (D10).
+      <div className="solo-check u-px-box">
+        <button
+          type="button"
+          role="checkbox"
+          aria-checked="false"
+          aria-label="저는 커플이 아닙니다"
+          aria-describedby="solo-note"
+          className="solo-check__box u-px-box"
+          onClick={() => setStarted(true)}
+        />
+        <div className="solo-check__text" onClick={() => setStarted(true)}>
+          <p className="solo-check__label">저는 커플이 아닙니다</p>
+        </div>
+        <p id="solo-note" className="solo-check__note">
+          ※ 장난 인증이에요. 진짜 보안 검사가 아니에요.
+        </p>
+      </div>
     );
   }
 
@@ -88,8 +102,8 @@ export default function SoloCheck({ onDone }) {
   }
 
   return (
-    <div className="card stack">
-      <div className="check-prompt">
+    <div className="card u-px-box stack">
+      <div className="check-prompt u-px-box">
         <div>커플이 아님을 증명하세요</div>
         <strong>{question.prompt}</strong>
         <div>에 해당하는 칸을 모두 고르세요</div>
@@ -99,7 +113,7 @@ export default function SoloCheck({ onDone }) {
           <button
             key={tile.id}
             type="button"
-            className="check-tile"
+            className="check-tile u-px-box"
             aria-pressed={picked.includes(tile.id)}
             onClick={() => toggle(tile.id)}
           >
@@ -108,13 +122,14 @@ export default function SoloCheck({ onDone }) {
           </button>
         ))}
       </div>
+      <p className="muted">※ 장난 인증이에요. 진짜 보안 검사가 아니에요.</p>
       <div className="between">
         <span className="muted">
           {index + 1} / {QUESTIONS.length}
         </span>
-        <button type="button" className="btn check-confirm" disabled={picked.length === 0} onClick={confirm}>
+        <Button disabled={picked.length === 0} onClick={confirm}>
           확인
-        </button>
+        </Button>
       </div>
     </div>
   );

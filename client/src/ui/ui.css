@@ -1,47 +1,17 @@
-/* 화면들이 같이 쓰는 클래스. 색은 style.css 토큰에서만 가져온다 (값을 직접 쓰지 않는다). */
+/* 입장·게임판·결과·커플템 부수기가 같이 쓰는 배치 클래스 (DESIGN.md).
+   색·간격은 styles/tokens.css 토큰만 쓴다. 버튼·배지는 components/Button · Badge 를 쓰고, 테두리는 u-px-box 를 같이 붙인다. */
 .card {
   display: block;
-  padding: 16px;
-  border-radius: var(--radius);
-  background: color-mix(in srgb, var(--fg) 6%, transparent);
-  border: 1px solid color-mix(in srgb, var(--fg) 12%, transparent);
-  color: var(--fg);
+  padding: var(--space-4);
+  background: var(--color-surface);
+  color: var(--color-text);
   text-decoration: none;
 }
-.card[aria-disabled='true'] { opacity: 0.45; }
+.card[aria-disabled='true'] { --px-bc: var(--color-state-locked); background: var(--color-bg); color: var(--color-disabled); }
 
-.btn {
-  display: block;
-  width: 100%;
-  padding: 14px 16px;
-  border: 0;
-  border-radius: var(--radius);
-  background: var(--accent);
-  color: var(--bg);
-  font: inherit;
-  font-weight: 700;
-  text-align: center;
-  text-decoration: none;
-  cursor: pointer;
-}
-.btn:disabled { opacity: 0.45; cursor: default; }
-.btn-ghost {
-  background: transparent;
-  color: var(--muted);
-  font-weight: 400;
-}
+/* 버튼 모양의 링크 (<a className="button button--primary button--block u-px-box">) */
+a.button { text-decoration: none; }
 
-.badge {
-  display: inline-block;
-  padding: 2px 8px;
-  border-radius: var(--radius);
-  background: color-mix(in srgb, var(--accent) 20%, transparent);
-  color: var(--accent);
-  font-size: 0.8rem;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.muted { color: var(--muted); }
-.stack { display: grid; gap: 12px; }
-.between { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.muted { color: var(--color-text-muted); }
+.stack { display: grid; gap: var(--space-4); }
+.between { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }

@@ -1,6 +1,8 @@
 // G2 커플템 부수기 — 아래에서 튀어 오르는 커플템을 스와이프로 자른다. 1분, 뒤로 갈수록 빨리 나온다. 트리·산타를 자르면 감점 + 남은 시간 1초 감소.
 import { useEffect, useRef, useState } from 'react';
 import Asset from '../../ui/Asset.jsx';
+import Button from '../../components/Button/Button.jsx';
+import Hud from '../../components/Hud/Hud.jsx';
 import HowToPlay from '../../ui/HowToPlay.jsx';
 import JoinLine from '../../ui/JoinLine.jsx';
 import { getPlayerId, submitScore } from '../../ui/player.js';
@@ -39,7 +41,6 @@ function newGame() {
     spawned: 0,
     hits: 0,
     penalties: 0,
-    lastChange: null,
   };
 }
 
@@ -122,7 +123,6 @@ function CoupleSliceGame() {
       if (!isHit(item, previous, point)) continue;
       item.slicedFor = 0;
       item.angle = (Math.atan2((point.y - previous.y) * STAGE_RATIO, point.x - previous.x) * 180) / Math.PI;
-      g.lastChange = item.penalty ? 'loss' : 'gain';
       if (item.penalty) {
         g.penalties += 1;
         g.timeLeft = Math.max(0, g.timeLeft - PENALTY_SECONDS); // 0 이 되면 다음 프레임에 판이 끝난다
@@ -138,39 +138,25 @@ function CoupleSliceGame() {
 
   return (
     <section className="stack">
-      <div className="between">
-        <h1>커플템 부수기</h1>
-        <a className="muted" href="#/board">
-          게임판
-        </a>
-      </div>
-      <div className="between">
-        {/* 시간 막대. 남은 시간만큼 줄어든다 */}
-        <span className="slice-time">
-          <span className="slice-bar" data-low={g.timeLeft < LOW_SECONDS}>
-            <span className="slice-bar-fill" style={{ width: `${(g.timeLeft / GAME_SECONDS) * 100}%` }} />
-          </span>
-          {/* 감점될 때마다 남은 시간 숫자가 빨갛게 흔들리고, 그 위로 "−1초" 가 떠올랐다 사라진다 */}
-          <span className="slice-seconds">
-            <span key={g.penalties} data-hurt={g.penalties > 0}>
-              {Math.ceil(g.timeLeft)}초
-            </span>
-            {g.penalties > 0 && (
-              <strong key={`lost-${g.penalties}`} className="slice-lost">
-                −{PENALTY_SECONDS}초
-              </strong>
-            )}
-          </span>
+      {/* DESIGN.md 9.10 — 위쪽 HUD. SOLO 칸은 쓰지 않아 자리를 비워 둔다. 10초 이하면 TIME 이 빨갛게 깜빡인다 */}
+      <Hud score={score} seconds={Math.ceil(g.timeLeft)} hide={{ solo: true }} />
+      {/* 시간 막대. 남은 시간만큼 줄어든다. 감점되면 막대 옆에 "−1초" 가 떴다 사라진다 */}
+      <div className="slice-time">
+        <span className="slice-bar u-px-box" data-low={g.timeLeft < LOW_SECONDS}>
+          <span className="slice-bar-fill" style={{ width: `${(g.timeLeft / GAME_SECONDS) * 100}%` }} />
         </span>
-        {/* key 가 바뀔 때마다 다시 그려져 점수가 오르내릴 때마다 강조 애니메이션이 처음부터 돈다 */}
-        <strong key={`${g.hits}-${g.penalties}`} className="slice-score" data-change={g.lastChange}>
-          점수 {score}
-        </strong>
+        <span className="slice-lost-slot">
+          {g.penalties > 0 && (
+            <strong key={g.penalties} className="slice-lost">
+              −{PENALTY_SECONDS}초
+            </strong>
+          )}
+        </span>
       </div>
 
       <div
         ref={stage}
-        className="card slice-stage"
+        className="slice-stage u-px-box"
         onPointerDown={slice}
         onPointerMove={slice}
         onPointerUp={liftBlade}
@@ -219,9 +205,7 @@ function CoupleSliceGame() {
         {status === 'ready' && (
           <div className="slice-cover stack">
             <p>커플템만 자르고, 트리·산타는 피하세요.</p>
-            <button className="btn" onClick={start}>
-              시작
-            </button>
+            <Button onClick={start}>시작</Button>
           </div>
         )}
         {status === 'done' && (
@@ -232,9 +216,7 @@ function CoupleSliceGame() {
             </span>
             {!getPlayerId() && <JoinLine onJoined={send} label="입장하면 이 점수가 저장돼요" />}
             {error && <p className="error">{error}</p>}
-            <button className="btn" onClick={start}>
-              한 판 더
-            </button>
+            <Button onClick={start}>한 판 더</Button>
           </div>
         )}
       </div>
