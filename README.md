@@ -1,4 +1,7 @@
-# hackathon-starter
+# solo_christmas
+
+2026 얍커톤 9조 · 주제: 크리스마스 + 솔로
+
 
 해커톤 당일 **빨리 만들고, 여럿이 동시에 밀어도 안 깨지게** 하는 기본 레포.
 Vite React + Express 5 (JS) 위에 Claude Code 명령·에이전트·가드 훅을 얹었다.
