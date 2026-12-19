@@ -1,6 +1,7 @@
 // G2 커플템 부수기 — 아래에서 튀어 오르는 커플템을 스와이프로 자른다. 1분, 뒤로 갈수록 빨리 나온다. 트리·산타를 자르면 감점 + 남은 시간 1초 감소.
 import { useEffect, useRef, useState } from 'react';
 import Asset from '../../ui/Asset.jsx';
+import HowToPlay from '../../ui/HowToPlay.jsx';
 import JoinLine from '../../ui/JoinLine.jsx';
 import { getPlayerId, submitScore } from '../../ui/player.js';
 import '../../ui/ui.css';
@@ -19,6 +20,7 @@ import {
   spawnItem,
   stepItem,
 } from './game.js';
+import { HOWTO } from './howto.js';
 
 export const meta = { title: '커플템 부수기', order: 20 };
 
@@ -41,7 +43,16 @@ function newGame() {
   };
 }
 
+// 처음 들어오면 설명(howto.js)이 먼저 뜬다. 오른쪽 위 ? 로 다시 본다.
 export default function CoupleSlice() {
+  return (
+    <HowToPlay {...HOWTO}>
+      <CoupleSliceGame />
+    </HowToPlay>
+  );
+}
+
+function CoupleSliceGame() {
   const [status, setStatus] = useState('ready'); // ready · playing · done
   const [, setFrame] = useState(0);
   const [error, setError] = useState(null);
@@ -207,13 +218,7 @@ export default function CoupleSlice() {
 
         {status === 'ready' && (
           <div className="slice-cover stack">
-            <p>
-              화면을 문질러 커플템(💍 💌 💝 💐 💑)을 자른다.
-              <br />
-              가끔 나오는 트리·산타(🎄 🎅)를 자르면 감점, 시간도 {PENALTY_SECONDS}초 줄어든다.
-              <br />
-              {GAME_SECONDS}초. 뒤로 갈수록 빨리 나온다.
-            </p>
+            <p>커플템만 자르고, 트리·산타는 피하세요.</p>
             <button className="btn" onClick={start}>
               시작
             </button>
