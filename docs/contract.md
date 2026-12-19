@@ -114,15 +114,20 @@
 ## GET /api/tree/{playerId} — 내 트리
 
 ```json
-{ "slots": { "tree": "fir", "topper": "star", "base": null }, "ornaments": [ { "itemId": "ball", "x": 0.5, "y": 0.4 } ], "inventory": { "ball": 2 }, "owned": [ "fir", "star" ], "points": { "total": 310, "spent": 160, "available": 150 } }
+{ "name": "솔로산타의 트리", "slots": { "tree": "fir", "topper": "star", "base": null }, "ornaments": [ { "itemId": "ball", "x": 0.5, "y": 0.4 } ], "inventory": { "ball": 2 }, "owned": [ "fir", "star" ], "points": { "total": 310, "spent": 160, "available": 150 } }
 ```
 
-`slots` 는 고정 자리에 끼운 것(나무는 늘 있다, 처음엔 `fir`). `owned` 는 가진 나무·꼭대기·아래 품목. `x`·`y` 는 자유 장식의 트리 그림 안 비율 좌표(0~1). `inventory` 는 사 놓고 아직 안 단 자유 장식 개수(0개는 빠짐). `spent` 는 산 장식 값의 합이다 — 떼어도 돌려받지 않는다.
+`name` 은 트리 이름(안 지었으면 `"<닉네임>의 트리"`). `slots` 는 고정 자리에 끼운 것(나무는 늘 있다, 처음엔 `fir`). `owned` 는 가진 나무·꼭대기·아래 품목. `x`·`y` 는 자유 장식의 트리 그림 안 비율 좌표(0~1). `inventory` 는 사 놓고 아직 안 단 자유 장식 개수(0개는 빠짐). `spent` 는 산 장식 값의 합이다 — 떼어도 돌려받지 않는다.
 
 ## POST /api/tree/{playerId}/purchases — 상점에서 사기 (T14)
 
 요청 `{ "itemId": "ball" }` → 응답 200 은 `GET /api/tree/{playerId}` 와 같은 모양 (`inventory` 에 담긴다).
 에러: 400 포인트 부족 · 없는 itemId · 트리 시간이 아님.
+
+## PUT /api/tree/{playerId}/name — 트리 이름 짓기 (T23)
+
+요청 `{ "name": "혼자서도 반짝이는 트리" }` (앞뒤 공백 지움, 16자까지, 비우면 기본 이름) → 응답 200 은 `GET /api/tree/{playerId}` 와 같은 모양. 트리 시간과 상관없이 지을 수 있다.
+에러: 400 16자 초과.
 
 ## PUT /api/tree/{playerId}/slots/{tree|topper|base} — 고정 자리 끼우기 (T17)
 
@@ -147,7 +152,7 @@
 `?playerId=p_8f3a` 를 주면 `likedByMe` 가 내 기준으로 채워진다. 장식이 1개 이상인 트리만, 좋아요 많은 순, 최대 50개.
 
 ```json
-{ "trees": [ { "playerId": "p_1a2b", "nickname": "루돌프", "slots": { "tree": "golden", "topper": "star", "base": "gift" }, "ornaments": [ { "itemId": "ball", "x": 0.6, "y": 0.55 } ], "likes": 3, "likedByMe": false } ] }
+{ "trees": [ { "playerId": "p_1a2b", "nickname": "루돌프", "name": "루돌프의 트리", "slots": { "tree": "golden", "topper": "star", "base": "gift" }, "ornaments": [ { "itemId": "ball", "x": 0.6, "y": 0.55 } ], "likes": 3, "likedByMe": false } ] }
 ```
 
 ## POST /api/trees/{ownerId}/likes · DELETE /api/trees/{ownerId}/likes?playerId= — 좋아요 · 취소 (T15)

@@ -164,4 +164,26 @@ class TreeControllerTest(@Value("\${local.server.port}") private val port: Int) 
         post("/api/tree/$id/purchases", """{"itemId":"snowy"}""")
         assertContains(put("/api/tree/$id/slots/tree", """{"itemId":"snowy"}""").body(), "\"tree\":\"snowy\"")
     }
+
+    @Test
+    fun `트리 이름은 처음엔 닉네임의 트리, 지으면 바뀌고 비우면 돌아간다`() {
+        val id = join("이름짓기")
+        assertContains(get("/api/tree/$id").body(), "\"name\":\"이름짓기의 트리\"")
+
+        val named = put("/api/tree/$id/name", """{"name":"  혼자서도 반짝  "}""")
+        assertEquals(200, named.statusCode())
+        assertContains(named.body(), "\"name\":\"혼자서도 반짝\"")
+        assertContains(get("/api/tree/$id").body(), "\"name\":\"혼자서도 반짝\"")
+
+        assertContains(put("/api/tree/$id/name", """{"name":"   "}""").body(), "\"name\":\"이름짓기의 트리\"")
+    }
+
+    @Test
+    fun `트리 이름은 16자까지, 넘으면 400`() {
+        val id = join("긴이름")
+        assertEquals(200, put("/api/tree/$id/name", """{"name":"${"가".repeat(16)}"}""").statusCode())
+        val tooLong = put("/api/tree/$id/name", """{"name":"${"가".repeat(17)}"}""")
+        assertEquals(400, tooLong.statusCode())
+        assertContains(tooLong.body(), "16자")
+    }
 }

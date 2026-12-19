@@ -24,6 +24,7 @@ data class Standing(val player: Player, val best: Int, val rank: Int)
 data class SubmitResult(val best: Int, val isNewBest: Boolean)
 
 private const val NICKNAME_MAX_LENGTH = 12
+private const val TREE_NAME_MAX_LENGTH = 16
 private const val PARTICIPATION_POINTS = 50
 private const val SCORE_POINTS = 100
 private const val TOP_TEN_BONUS = 10
@@ -59,6 +60,8 @@ class GameStore(@Value("\${DEMO_MODE:true}") val demoMode: Boolean) {
     private val purchases = ConcurrentHashMap<String, CopyOnWriteArrayList<String>>()
     // playerId → 고정 자리(tree·topper·base) → 끼운 itemId. 나무가 없으면 기본 전나무.
     private val equipped = ConcurrentHashMap<String, ConcurrentHashMap<String, String>>()
+    // playerId → 지은 트리 이름. 없으면 "<닉네임>의 트리".
+    private val treeNames = ConcurrentHashMap<String, String>()
     // playerId → gameId → 판 수. 칭호(오뚝이상·꾸준상)와 기록증에 쓴다.
     private val plays = ConcurrentHashMap<String, ConcurrentHashMap<String, Int>>()
     private val order = AtomicLong()
@@ -139,6 +142,16 @@ class GameStore(@Value("\${DEMO_MODE:true}") val demoMode: Boolean) {
     fun slots(playerId: String): Slots {
         val mine = equipped[playerId].orEmpty()
         return Slots(mine[KIND_TREE] ?: DEFAULT_TREE, mine[KIND_TOPPER], mine[KIND_BASE])
+    }
+
+    fun treeName(playerId: String): String = treeNames[playerId] ?: "${player(playerId).nickname}의 트리"
+
+    // 앞뒤 공백은 지우고, 비우면 기본 이름으로 돌아간다.
+    @Synchronized
+    fun renameTree(playerId: String, rawName: String?) {
+        val name = rawName?.trim().orEmpty()
+        require(name.codePointCount(0, name.length) <= TREE_NAME_MAX_LENGTH) { "트리 이름은 ${TREE_NAME_MAX_LENGTH}자까지입니다" }
+        if (name.isEmpty()) treeNames.remove(playerId) else treeNames[playerId] = name
     }
 
     private fun item(itemId: String?): ShopItem =

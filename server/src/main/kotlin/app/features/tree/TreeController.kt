@@ -19,12 +19,15 @@ import org.springframework.web.bind.annotation.RestController
 data class ShopResponse(val items: List<ShopItem>)
 
 data class TreeResponse(
+    val name: String,
     val slots: Slots,
     val ornaments: List<Ornament>,
     val inventory: Map<String, Int>,
     val owned: List<String>,
     val points: Points,
 )
+
+data class NameRequest(val name: String? = null)
 
 data class SlotRequest(val itemId: String? = null)
 
@@ -43,7 +46,7 @@ class TreeController(private val store: GameStore) {
     @GetMapping("/{playerId}")
     fun tree(@PathVariable playerId: String): TreeResponse {
         store.player(playerId)
-        return TreeResponse(store.slots(playerId), store.ornaments(playerId), store.inventory(playerId), store.owned(playerId), store.points(playerId))
+        return TreeResponse(store.treeName(playerId), store.slots(playerId), store.ornaments(playerId), store.inventory(playerId), store.owned(playerId), store.points(playerId))
     }
 
     @PostMapping("/{playerId}/ornaments")
@@ -57,6 +60,13 @@ class TreeController(private val store: GameStore) {
     fun buy(@PathVariable playerId: String, @RequestBody request: PurchaseRequest): TreeResponse {
         store.player(playerId)
         store.buy(playerId, request.itemId)
+        return tree(playerId)
+    }
+
+    @PutMapping("/{playerId}/name")
+    fun rename(@PathVariable playerId: String, @RequestBody request: NameRequest): TreeResponse {
+        store.player(playerId)
+        store.renameTree(playerId, request.name)
         return tree(playerId)
     }
 

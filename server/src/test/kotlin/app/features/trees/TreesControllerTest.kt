@@ -40,6 +40,7 @@ class TreesControllerTest(@Value("\${local.server.port}") private val port: Int)
         join("빈트리")
         val list = send("GET", "/api/trees").body()
         assertContains(list, "\"nickname\":\"구경트리\"")
+        assertContains(list, "\"name\":\"구경트리의 트리\"")
         assertFalse(list.contains("\"nickname\":\"빈트리\""))
     }
 
@@ -49,7 +50,7 @@ class TreesControllerTest(@Value("\${local.server.port}") private val port: Int)
         val fan = join("좋아요팬")
         assertContains(send("POST", "/api/trees/$owner/likes", """{"playerId":"$fan"}""").body(), "\"likes\":1,\"likedByMe\":true")
         assertContains(send("POST", "/api/trees/$owner/likes", """{"playerId":"$fan"}""").body(), "\"likes\":1")
-        assertContains(send("GET", "/api/trees?playerId=$fan").body(), "\"nickname\":\"좋아요주인\",\"slots\":{\"tree\":\"fir\",\"topper\":null,\"base\":null},\"ornaments\":[{\"itemId\":\"snow\",\"x\":0.5,\"y\":0.5}],\"likes\":1,\"likedByMe\":true")
+        assertContains(send("GET", "/api/trees?playerId=$fan").body(), "\"nickname\":\"좋아요주인\",\"name\":\"좋아요주인의 트리\",\"slots\":{\"tree\":\"fir\",\"topper\":null,\"base\":null},\"ornaments\":[{\"itemId\":\"snow\",\"x\":0.5,\"y\":0.5}],\"likes\":1,\"likedByMe\":true")
         assertContains(send("DELETE", "/api/trees/$owner/likes?playerId=$fan").body(), "\"likes\":0,\"likedByMe\":false")
     }
 
