@@ -79,3 +79,35 @@ test('산타 배달지: 몇 곳 고르다 포기하면 0점이 저장되고 칭�
   expect(awards.titles.length).toBeGreaterThan(0);
   expect(awards.record.plays).toBe(1);
 });
+
+// T43 산타 배달지: 시도 바로 가기 · 손가락은 고르고 "여기로 배달"로 확정
+test('산타 배달지: 시도 버튼으로 확대하고, 손가락으로 누르면 고르기만 했다가 확정해야 시도가 는다', async ({ page, request }, info) => {
+  const playerId = await join(request, 'e2e산타2');
+  await enterAs(page, playerId);
+  await page.goto('/#/santa-map');
+  const map = page.locator('svg[aria-label="대한민국 시군구 지도"]');
+  const zoomLayer = map.locator('g').first();
+  await expect(zoomLayer).toHaveAttribute('transform', /scale\(1\)/);
+
+  const provinces = page.getByRole('group', { name: '시도로 바로 가기' });
+  await provinces.getByRole('button', { name: '강원' }).click();
+  await expect(provinces.getByRole('button', { name: '강원' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(zoomLayer).not.toHaveAttribute('transform', /scale\(1\)/);
+  await provinces.getByRole('button', { name: '전국' }).click();
+  await expect(zoomLayer).toHaveAttribute('transform', /scale\(1\)/);
+
+  const answer = await page.locator('.sm-question strong').textContent();
+  const pick = SANTA_PICKS.find((label) => label !== answer);
+  if (info.project.name === 'phone') {
+    await map.locator(`path[aria-label="${pick}"]`).tap();
+    await expect(page.getByText('시도 0')).toBeVisible();
+    await expect(page.locator('.sm-pointed')).toHaveText(pick);
+    await page.getByRole('button', { name: '여기로 배달' }).click();
+    await expect(page.getByText('시도 1')).toBeVisible();
+    await expect(page.getByRole('button', { name: '여기로 배달' })).toHaveCount(0);
+  } else {
+    // 마우스는 올리면 이름이 보이므로 누르면 바로 시도
+    await map.locator(`path[aria-label="${pick}"]`).click();
+    await expect(page.getByText('시도 1')).toBeVisible();
+  }
+});

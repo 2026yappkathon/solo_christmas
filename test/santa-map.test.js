@@ -111,3 +111,43 @@ test('경계 단순화(Douglas-Peucker) — 허용오차 안의 점은 지우고
   assert.equal(simplified.length, 5);
   assert.deepEqual(simplified[0], simplified.at(-1));
 });
+
+// T43 시도 바로 가기 · 핀치 확대
+import { MAX_ZOOM, fitBounds, pinchView } from '../client/src/features/santa-map/zoom.js';
+import { PROVINCE_ORDER, PROVINCE_SHORT } from '../client/src/features/santa-map/game.js';
+
+test('시도 바로 가기 — 17개 시도가 짧은 이름과 지도 안의 범위를 가진다', () => {
+  assert.equal(map.provinces.length, 17);
+  assert.deepEqual(map.provinces.map((p) => p.code), PROVINCE_ORDER);
+  for (const p of map.provinces) {
+    assert.ok(PROVINCE_SHORT[p.code], p.code);
+    const [[x0, y0], [x1, y1]] = p.bounds;
+    assert.ok(x0 >= 0 && y0 >= 0 && x1 <= map.width && y1 <= map.height, `${p.name} 범위가 지도 밖`);
+  }
+  // 경북 범위에 울릉군(오른쪽 아래 상자로 옮긴 섬)을 넣지 않는다 — 넣으면 경북이 지도 절반을 차지한다.
+  const gb = map.provinces.find((p) => p.code === '37');
+  assert.ok(gb.bounds[1][1] < map.inset.y, '경북 범위가 아래쪽 울릉 상자까지 내려오면 안 된다');
+});
+
+test('fitBounds — 범위 가운데가 화면 가운데에 오고, 작은 시도는 최대 배율에서 멈춘다', () => {
+  const { width: w, height: h } = map;
+  const gg = map.provinces.find((p) => p.code === '31').bounds;
+  const v = fitBounds(gg, w, h);
+  assert.ok(v.k > 1 && v.k <= MAX_ZOOM);
+  const cx = (gg[0][0] + gg[1][0]) / 2;
+  assert.ok(Math.abs(v.x + v.k * cx - w / 2) < 1 || v.x === 0 || v.x === w - v.k * w, '가로 가운데(가장자리면 막힘)');
+  const seoul = map.provinces.find((p) => p.code === '11').bounds;
+  assert.equal(fitBounds(seoul, w, h).k, MAX_ZOOM);
+});
+
+test('pinchView — 두 손가락 거리가 두 배면 두 배 확대, 손가락 가운데 아래 땅은 그대로', () => {
+  const from = { k: 1, x: 0, y: 0 };
+  const v = pinchView(from, [[100, 100], [140, 100]], [[80, 100], [160, 100]], 400, 600);
+  assert.equal(v.k, 2);
+  // 가운데(120,100) 지도 좌표는 확대 뒤에도 같은 화면 위치
+  assert.equal(v.x + 2 * 120, 120);
+  assert.equal(v.y + 2 * 100, 100);
+  // 손가락을 같은 거리로 옮기기만 하면 이동
+  const moved = pinchView({ k: 2, x: -100, y: -100 }, [[100, 100], [140, 100]], [[90, 90], [130, 90]], 400, 600);
+  assert.deepEqual(moved, { k: 2, x: -110, y: -110 });
+});

@@ -4,7 +4,7 @@
 // 거리 계산은 옮긴 그림이 아니라 실제 경계(feature)로 하므로 위치를 옮겨도 km 는 그대로다.
 import { feature, mesh } from 'topojson-client';
 import { geoCentroid, geoMercator, geoPath } from 'd3-geo';
-import { haversineKm, provinceCode, regionLabel } from './game.js';
+import { PROVINCE_ORDER, PROVINCE_SHORT, haversineKm, provinceCode, regionLabel } from './game.js';
 
 export const OBJECT_NAME = 'skorea_municipalities_2018_geo';
 const ULLEUNG_CODE = '37430';
@@ -41,7 +41,14 @@ export function buildMap(topo) {
   }));
   const provinceBorders = path(mesh(topo, object, (a, b) => provinceCode(a.properties.code) !== provinceCode(b.properties.code)));
 
-  return { width: MAP_WIDTH, height, regions, provinceBorders, inset };
+  // 시도 바로 가기(T43)가 확대할 범위. 울릉군은 상자로 옮겨 그렸으므로 경북 범위에서 뺀다.
+  const provinces = PROVINCE_ORDER.map((code) => ({
+    code,
+    name: PROVINCE_SHORT[code],
+    bounds: path.bounds({ type: 'FeatureCollection', features: mainland.features.filter((f) => provinceCode(f.properties.code) === code) }),
+  }));
+
+  return { width: MAP_WIDTH, height, regions, provinceBorders, inset, provinces };
 }
 
 function centerOf(region) {

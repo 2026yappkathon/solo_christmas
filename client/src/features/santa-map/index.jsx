@@ -8,7 +8,7 @@ import SaveScoreButton from '../../ui/SaveScoreButton.jsx';
 import { ChallengeEnd } from '../../ui/Challenge.jsx';
 import { LOG_ORDERS, distanceColor, formatElapsed, scoreFor, sortGuesses } from './game.js';
 import { buildMap, distanceKm } from './map-data.js';
-import { INITIAL_VIEW, MAX_ZOOM, MIN_ZOOM, clampView, zoomAt } from './zoom.js';
+import { INITIAL_VIEW, MAX_ZOOM, MIN_ZOOM, clampView, fitBounds, pinchView, zoomAt } from './zoom.js';
 import './santa-map.css';
 import HowToPlay from '../../ui/HowToPlay.jsx';
 import { HOWTO } from './howto.js';
@@ -21,6 +21,7 @@ const WHEEL_ZOOM_STEP = 1.2;
 // 이만큼 넘게 움직이면 지도 이동으로 보고 클릭(시도)으로 치지 않는다.
 const DRAG_THRESHOLD_PX = 6;
 const TICK_MS = 1000;
+const FINGER_POINTERS = new Set(['touch', 'pen']);
 // 정답 칸 색. 거리 단계 색(DISTANCE_STEPS)과 겹치지 않는 팔레트 흰색.
 const ANSWER_COLOR = 'var(--px-white-100)';
 const HANGUL_START = 0xac00;
@@ -70,8 +71,16 @@ function Game({ map }) {
   const [endedAt, setEndedAt] = useState(null);
   const [hoverCode, setHoverCode] = useState(null);
   const [view, setView] = useState(INITIAL_VIEW);
+  // 손가락으로 누른 곳은 바로 시도로 치지 않고 먼저 고른다(T43). "여기로 배달"을 눌러야 시도가 된다.
+  // 마우스는 올리기만 해도 이름이 보이므로 지금처럼 누르면 바로 시도.
+  const [selectedCode, setSelectedCode] = useState(null);
+  // 손가락 화면이면 확정 버튼 줄을 처음부터 비워 둔다 — 고를 때 버튼이 생기며 지도가 밀려 내려가지 않게.
+  const [touchScreen] = useState(() => globalThis.matchMedia?.('(pointer: coarse)').matches ?? false);
+  const [jumpCode, setJumpCode] = useState(null); // 시도 바로 가기로 고른 시도. 직접 움직이면 지운다.
   const svgRef = useRef(null);
-  const drag = useRef(null); // { pointerId, startX, startY, from, moved, active }
+  const drag = useRef(null); // { pointerId, pointerType, startX, startY, from, moved, active }
+  const pointers = useRef(new Map()); // 지도 위 손가락들 pointerId → [x, y] (viewBox 단위)
+  const pinch = useRef(null); // { from, start: [[x,y],[x,y]] }
 
   const attempts = guesses.length;
   const seconds = Math.floor(((endedAt ?? now) - startedAt) / 1000);
@@ -85,6 +94,7 @@ function Game({ map }) {
 
   function guess(region) {
     if (status !== 'playing' || guessOf(region.code)) return;
+    setSelectedCode(null);
     const next = [...guesses, { code: region.code, label: region.label, km: distanceKm(region, answer) }];
     setGuesses(next);
     if (region.code === answer.code) finish('won');
@@ -106,11 +116,30 @@ function Game({ map }) {
     return width / svgRef.current.getBoundingClientRect().width;
   }
 
+  function toUnits(e) {
+    const rect = svgRef.current.getBoundingClientRect();
+    return [((e.clientX - rect.left) * width) / rect.width, ((e.clientY - rect.top) * height) / rect.height];
+  }
+
   function onPointerDown(e) {
-    drag.current = { pointerId: e.pointerId, startX: e.clientX, startY: e.clientY, from: view, moved: false, active: true };
+    pointers.current.set(e.pointerId, toUnits(e));
+    if (pointers.current.size === 2) {
+      // 두 번째 손가락이 닿으면 핀치. 끌기는 멈추고, 끝에 따라오는 click 도 시도로 치지 않는다.
+      pinch.current = { from: view, start: [...pointers.current.values()] };
+      for (const id of pointers.current.keys()) svgRef.current.setPointerCapture?.(id);
+      if (drag.current) Object.assign(drag.current, { active: false, moved: true });
+      return;
+    }
+    drag.current = { pointerId: e.pointerId, pointerType: e.pointerType, startX: e.clientX, startY: e.clientY, from: view, moved: false, active: true };
   }
 
   function onPointerMove(e) {
+    if (pointers.current.has(e.pointerId)) pointers.current.set(e.pointerId, toUnits(e));
+    if (pinch.current && pointers.current.size === 2) {
+      setJumpCode(null);
+      setView(pinchView(pinch.current.from, pinch.current.start, [...pointers.current.values()], width, height));
+      return;
+    }
     const d = drag.current;
     if (!d?.active || d.pointerId !== e.pointerId) return;
     const dx = e.clientX - d.startX;
@@ -121,19 +150,31 @@ function Game({ map }) {
       svgRef.current.setPointerCapture(e.pointerId);
     }
     const r = unitsPerPixel();
+    setJumpCode(null);
     setView(clampView({ k: d.from.k, x: d.from.x + dx * r, y: d.from.y + dy * r }, width, height));
   }
 
   function onPointerUp(e) {
+    pointers.current.delete(e.pointerId);
+    if (pointers.current.size < 2) pinch.current = null;
     if (drag.current?.pointerId === e.pointerId) drag.current.active = false;
   }
 
   function onRegionClick(region) {
-    if (drag.current?.moved) return; // 드래그 끝에 따라오는 click 은 무시
-    guess(region);
+    if (drag.current?.moved) return; // 드래그·핀치 끝에 따라오는 click 은 무시
+    if (status !== 'playing') return;
+    // 손가락·펜만 고르기. 마우스·키보드처럼 포인터 종류가 없는 click 은 지금처럼 바로 시도.
+    if (FINGER_POINTERS.has(drag.current?.pointerType)) setSelectedCode(region.code); // 이미 시도한 곳도 고를 수 있다 — 이름과 거리를 다시 보려고
+    else guess(region);
+  }
+
+  function jumpTo(province) {
+    setJumpCode(province?.code ?? null);
+    setView(province ? fitBounds(province.bounds, width, height) : INITIAL_VIEW);
   }
 
   function zoomButton(factor) {
+    setJumpCode(null);
     setView((v) => zoomAt(v, factor, width / 2, height / 2, width, height));
   }
 
@@ -146,6 +187,7 @@ function Game({ map }) {
       const cx = ((e.clientX - rect.left) * width) / rect.width;
       const cy = ((e.clientY - rect.top) * height) / rect.height;
       const factor = e.deltaY < 0 ? WHEEL_ZOOM_STEP : 1 / WHEEL_ZOOM_STEP;
+      setJumpCode(null);
       setView((v) => zoomAt(v, factor, cx, cy, width, height));
     }
     svg.addEventListener('wheel', onWheel, { passive: false });
@@ -159,8 +201,10 @@ function Game({ map }) {
   }
 
   const hovered = hoverCode ? regionByCode(hoverCode) : null;
+  const selected = selectedCode && status === 'playing' ? regionByCode(selectedCode) : null;
   const last = guesses[guesses.length - 1];
-  const pointed = hovered ? { label: hovered.label, tried: guessOf(hovered.code) } : last ? { label: last.label, tried: last } : null;
+  const focus = hovered ?? selected;
+  const pointed = focus ? { label: focus.label, tried: guessOf(focus.code) } : last ? { label: last.label, tried: last } : null;
 
   return (
     <section className="sm">
@@ -204,6 +248,16 @@ function Game({ map }) {
       )}
       <div className="sm-layout">
         <div className="sm-map-col">
+          <div className="sm-provinces" role="group" aria-label="시도로 바로 가기">
+            <button type="button" aria-pressed={jumpCode === null && view === INITIAL_VIEW} onClick={() => jumpTo(null)}>
+              전국
+            </button>
+            {map.provinces.map((p) => (
+              <button key={p.code} type="button" aria-pressed={jumpCode === p.code} onClick={() => jumpTo(p)}>
+                {p.name}
+              </button>
+            ))}
+          </div>
           <div className="sm-toolbar">
             <Button variant="icon" glyph="+" onClick={() => zoomButton(ZOOM_STEP)} disabled={view.k >= MAX_ZOOM}>
               확대
@@ -211,11 +265,22 @@ function Game({ map }) {
             <Button variant="icon" glyph="-" onClick={() => zoomButton(1 / ZOOM_STEP)} disabled={view.k <= MIN_ZOOM}>
               축소
             </Button>
-            <Button variant="secondary" onClick={() => setView(INITIAL_VIEW)} disabled={view === INITIAL_VIEW}>
+            <Button variant="secondary" onClick={() => jumpTo(null)} disabled={view === INITIAL_VIEW}>
               처음
             </Button>
-            <span className="sm-hint">드래그로 이동</span>
+            {!touchScreen && <span className="sm-hint">드래그로 이동</span>}
           </div>
+          {(touchScreen || selected) && status === 'playing' && (
+            <div className="sm-confirm">
+              {selected ? (
+                <Button block disabled={Boolean(guessOf(selected.code))} onClick={() => guess(selected)}>
+                  여기로 배달
+                </Button>
+              ) : (
+                <p className="sm-hint">두 손가락으로 벌리면 확대돼요</p>
+              )}
+            </div>
+          )}
           <svg
             ref={svgRef}
             className="sm-map"
@@ -252,6 +317,7 @@ function Game({ map }) {
                 onMouseLeave={() => setHoverCode((c) => (c === insetRegion.code ? null : c))}
               />
               {status !== 'playing' && <path d={answer.d} className="sm-answer-ring" />}
+              {selected && selected !== hovered && <path d={selected.d} className="sm-hover" />}
               {hovered && <path d={hovered.d} className="sm-hover" />}
             </g>
           </svg>
