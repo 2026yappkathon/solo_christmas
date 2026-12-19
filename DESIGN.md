@@ -75,11 +75,13 @@
   --font-title-s: 24px;   /* 12px × 2 */
   --font-title-xs: 12px;  /* 12px × 1 · 배지·장식 전용 */
   --font-body:    16px;   /* D5 예외: 본문·UI·입력창 고정 */
+  --font-label-l: 20px;   /* D5 예외 (v1.3.5): 강조 라벨 — 입장 인증 "저는 커플이 아닙니다" */
   --lh-title-l: 64px;
   --lh-title-m: 48px;
   --lh-title-s: 32px;
   --lh-title-xs: 16px;
   --lh-body:    24px;
+  --lh-label-l: 28px;
   --measure: 24em;        /* 한 줄 최대 24자(한글) */
 
   /* ── Pixel grid & spacing ── */
@@ -287,7 +289,7 @@ input { font-size: var(--font-body); border-radius: var(--radius-0); }
 
 | 항목 | 값 |
 |---|---|
-| 버전 | v1.3.4 |
+| 버전 | v1.3.5 |
 | 수정일 | 2026-12-19 |
 | 소유자 | 디자이너 (D12) |
 | 기준 | 문서와 코드가 다르면 이 문서가 기준 (D8) |
@@ -308,6 +310,7 @@ input { font-size: var(--font-body); border-radius: var(--radius-0); }
 | v1.0 | 2026-12-19 | 6.5 그래픽 아웃라인 추가(gray-900 #2D3239, 60%, 안쪽 1도트). 반투명 금지·외곽선 금지·SVG opacity 금지 규칙에 아웃라인 예외 추가, 아이콘 3:1 기준을 아웃라인 안쪽 도트로 변경 |  |  |
 | v1.1 | 2026-12-19 | 공용 컴포넌트 초안 추가: 9.13 카드 `Card`, 9.14 상태 문장 `StatusMessage`, 9.15 포인트 `Point`, 9.16 순위 줄 `RankRow`. 9.6 헤더 오른쪽 슬롯에 요소(포인트 등) 허용. 값은 미리보기(`/playground.html`)에서 디자이너가 확정 |  |  |
 | v1.2 | 2026-12-19 | 6.5.1 추가: 그래픽 아웃라인(면 색 + 진한 회색 60%)을 UI 박스에도 쓰는 방식. `--px-fill`·`--px-outline`·`.u-px-box--outline`, 버튼 `--btn-outline` |  |  |
+| v1.3.5 | 2026-12-19 | 강조 라벨 20px/28px(`--font-label-l`·`--lh-label-l`) 추가 — D5 예외, 입장 인증 "저는 커플이 아닙니다"에만 |  |  |
 | v1.3.4 | 2026-12-19 | 메인 카드 = 면 gray-900(`--color-surface-main`) + 테두리 검은색 60%(`--px-outline-main`). 게임판 "저는 커플이 아닙니다" 상자에 적용 |  |  |
 | v1.3.3 | 2026-12-19 | 메인(검정) 카드 테두리 = 면 위에 검은색 60% (`--card-outline-color`) |  |  |
 | v1.3.2 | 2026-12-19 | 카드 기본 모양을 검정 면(`bg`)으로, 진초록(`surface`)은 두 번째 모양 |  |  |
@@ -330,7 +333,7 @@ input { font-size: var(--font-body); border-radius: var(--radius-0); }
 | D2 | `image-rendering: pixelated`는 아이콘·픽셀 이미지에만 적용. 폰트 스무딩 속성 사용 안 함 |
 | D3 | [SHOULD]를 어기면 PR 설명에 이유. [MUST]·[NEVER]를 어기려면 먼저 문서를 개정 |
 | D4 | 폰트는 갈무리11 하나만, Regular 400·Bold 700, SIL OFL 1.1. 다른 폰트 추가 [NEVER] (fallback 스택 제외) |
-| D5 | 제목·배지·장식 = 24/36/48px. 본문·UI·입력창 = 16px 고정. 입력창 16px 미만 [NEVER], 12px 미만 텍스트 [NEVER] |
+| D5 | 제목·배지·장식 = 24/36/48px. 본문·UI·입력창 = 16px 고정. 강조 라벨 20px(`--font-label-l`, v1.3.5 예외 — 12 배수가 아니라 도트가 살짝 번질 수 있음, 입장 인증 라벨에만). 입력창 16px 미만 [NEVER], 12px 미만 텍스트 [NEVER] |
 | D6 | 공통 UI 아이콘은 SVG + `shape-rendering: crispEdges`, 정수 배율로만 확대 |
 | D7 | 전역 pixelated 금지, `.is-pixel` 클래스로만 적용 |
 | D8 | 문서와 코드가 다르면 DESIGN.md가 기준. 코드가 맞으면 문서를 먼저 고친다 |
@@ -607,6 +610,7 @@ input { font-size: var(--font-body); border-radius: var(--radius-0); }
 | 제목 M | `--font-title-m` | 36px | `--lh-title-m` | 48px |
 | 제목 S, 결과 배지, HUD 숫자 | `--font-title-s` | 24px | `--lh-title-s` | 32px |
 | 작은 배지·장식 (12px 설계 크기 1배) | `--font-title-xs` | 12px | `--lh-title-xs` | 16px |
+| 강조 라벨 (v1.3.5) | `--font-label-l` | 20px | `--lh-label-l` | 28px |
 | 본문·UI·입력창 | `--font-body` | 16px | `--lh-body` | 24px |
 
 - [MUST] 행간은 모두 4px 배수이고 제목은 크기 × 4/3로 정했다 (폰트 기본 행간 1400/1200 ≈ 1.17em보다 넉넉함).
