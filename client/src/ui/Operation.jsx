@@ -1,21 +1,72 @@
 // T51 크리스마스 탈환 작전. 모든 솔로의 한 판 점수 합 = 지옥 보낸 커플 수.
 // OperationGauge 는 게임판 위 게이지, OperationEnding 은 완성 화면의 마지막 한 줄.
-import { useEffect, useState } from 'react';
+// 서버 조회는 모듈 한 곳(store)에서 한 타이머로만 돈다. 화면 몇 개가 동시에 써도 요청은 하나다.
+// Breakthrough 가 앱 전체에 한 번 깔려 있어 어느 화면에서든 단계 돌파 연출이 뜬다 (T54).
+import { useSyncExternalStore } from 'react';
 import { api } from '../api.js';
 import './operation.css';
 
 const REFRESH_MS = 15000; // DESIGN.md 9.11: 숫자는 최소 10초 간격으로 갱신
 
-function useOperation() {
-  const [op, setOp] = useState(null);
-  useEffect(() => {
-    let alive = true;
-    const load = () => api('/operation').then((data) => alive && setOp(data), (e) => console.warn('작전 현황을 못 불러왔어요', e));
+const listeners = new Set();
+let snapshot = { op: null, breakthrough: null };
+let timer = null;
+let lastReached = null; // 이 브라우저에서 직전에 받은 달성 단계 수. 첫 조회는 비교하지 않는다.
+
+const reachedCount = (op) => op.stages.filter((s) => s.reached).length;
+
+function emit(next) {
+  snapshot = { ...snapshot, ...next };
+  listeners.forEach((listener) => listener());
+}
+
+// 단계 index(0부터)를 돌파 알림으로 만든다.
+function breakthroughOf(op, index) {
+  return { step: index + 1, title: op.stages[index].title, last: index === op.stages.length - 1, couples: op.couples };
+}
+
+function load() {
+  api('/operation').then((op) => {
+    const reached = reachedCount(op);
+    const next = { op };
+    if (lastReached !== null && reached > lastReached) next.breakthrough = breakthroughOf(op, reached - 1);
+    lastReached = reached;
+    emit(next);
+  }, (e) => console.warn('작전 현황을 못 불러왔어요', e));
+}
+
+function subscribe(listener) {
+  listeners.add(listener);
+  if (!timer) {
     load();
-    const timer = setInterval(load, REFRESH_MS);
-    return () => { alive = false; clearInterval(timer); };
-  }, []);
-  return op;
+    timer = setInterval(load, REFRESH_MS);
+  }
+  return () => {
+    listeners.delete(listener);
+    if (listeners.size === 0) {
+      clearInterval(timer);
+      timer = null;
+    }
+  };
+}
+
+const getSnapshot = () => snapshot;
+
+export function useOperationStore() {
+  return useSyncExternalStore(subscribe, getSnapshot);
+}
+
+function useOperation() {
+  return useOperationStore().op;
+}
+
+export function dismissBreakthrough() {
+  emit({ breakthrough: null });
+}
+
+// 발표·시험용: 주소에 breakthrough=1 이 있으면 지금 달성한 가장 높은 단계(없으면 1단계)로 연출을 한 번 띄운다.
+export function demoBreakthrough(op) {
+  emit({ breakthrough: breakthroughOf(op, Math.max(0, reachedCount(op) - 1)) });
 }
 
 const fmt = (n) => n.toLocaleString('ko-KR');

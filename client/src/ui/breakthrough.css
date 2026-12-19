@@ -1,0 +1,9 @@
+/* T54 단계 돌파 연출 — 화면 전체 겹층. 색종이(.celebration)는 판 끝 연출 CSS 를 그대로 쓴다. */
+.breakthrough { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: var(--space-6); background: color-mix(in srgb, var(--color-backdrop) 85%, transparent); cursor: pointer; }
+.breakthrough__box { position: relative; z-index: 11; display: grid; gap: var(--space-3); justify-items: center; text-align: center; max-inline-size: var(--measure); animation: breakthrough-pop 0.5s ease-out; }
+.breakthrough__title { font-size: var(--font-title-m); line-height: var(--lh-title-m); font-weight: var(--font-weight-bold); color: var(--color-accent); }
+.breakthrough__stage { font-size: var(--font-title-s); line-height: var(--lh-title-s); font-weight: var(--font-weight-bold); }
+.breakthrough__count { color: var(--color-accent); font-variant-numeric: tabular-nums; }
+.breakthrough__close { margin-top: var(--space-2); padding: var(--space-2) var(--space-4); background: var(--color-button-secondary); color: var(--color-text); border: 0; font: inherit; cursor: pointer; }
+@keyframes breakthrough-pop { 0% { transform: scale(0.6); } 70% { transform: scale(1.1); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .breakthrough__box { animation: none; } }
