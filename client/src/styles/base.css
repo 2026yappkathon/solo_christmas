@@ -1,0 +1,106 @@
+/* DESIGN.md B 블록 그대로. */
+/* 갈무리11 self-host (galmuri@2.40.3 패키지 dist 파일을 수정 없이 복사) */
+@font-face {
+  font-family: "Galmuri11";
+  src: url("/fonts/Galmuri11.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Galmuri11";
+  src: url("/fonts/Galmuri11-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  background: var(--color-bg);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-family);
+  font-size: var(--font-body);
+  line-height: var(--lh-body);
+  font-weight: var(--font-weight-regular);
+  letter-spacing: 0;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+h1, h2, h3, p, ul, ol, figure { margin: 0; }
+img, svg, canvas { display: block; }
+button, input, textarea { font: inherit; color: inherit; letter-spacing: 0; }
+button { background: none; border: 0; padding: 0; cursor: pointer; border-radius: var(--radius-0); }
+input { font-size: var(--font-body); border-radius: var(--radius-0); }
+
+/* 480px 가운데 정렬 앱 컨테이너 (D9) */
+.app {
+  width: 100%;
+  max-width: var(--layout-max);
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin-inline: auto;
+  padding-top: env(safe-area-inset-top);
+  padding-right: max(var(--layout-side), env(safe-area-inset-right));
+  padding-bottom: env(safe-area-inset-bottom);
+  padding-left: max(var(--layout-side), env(safe-area-inset-left));
+}
+
+/* D7: 픽셀 렌더링은 이 클래스로만 */
+.is-pixel { image-rendering: pixelated; }
+
+/* D1: 계단 모서리 + 포커스 링 공통 유틸리티 (box-shadow만 사용) */
+:where(.u-px-box) {
+  --px-bc: var(--color-border);
+  --px-ring: var(--shadow-none);
+  --px-drop: var(--shadow-none);
+}
+.u-px-box {
+  border: 0;
+  border-radius: var(--radius-0);
+  box-shadow:
+    0 calc(-1 * var(--border-width)) 0 0 var(--px-bc),
+    0 var(--border-width) 0 0 var(--px-bc),
+    calc(-1 * var(--border-width)) 0 0 0 var(--px-bc),
+    var(--border-width) 0 0 0 var(--px-bc),
+    var(--px-ring),
+    var(--px-drop);
+}
+.u-px-box:focus-visible {
+  outline: 4px solid transparent; /* 강제 색상 모드 대비용, 화면엔 안 보임 */
+  outline-offset: 4px;
+  --px-ring: var(--shadow-focus);
+}
+.u-px-box--raised { --px-drop: var(--shadow-pixel); }
+
+.u-visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0; border: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+
+/* 허용 애니메이션 (11장 목록 외 금지) */
+@keyframes px-hop   { 0% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes px-blink { 0% { opacity: 1; } 50% { opacity: 0; } }
+@keyframes px-rise  { from { transform: translateY(32px); } to { transform: translateY(0); } }
+@keyframes px-sheet { from { transform: translateY(100%); } to { transform: translateY(0); } }
+@keyframes px-toast { from { transform: translateY(16px); } to { transform: translateY(0); } }
+@keyframes px-dot   { 0% { opacity: 0; } 33.333% { opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0ms !important;
+  }
+}

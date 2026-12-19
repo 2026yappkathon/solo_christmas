@@ -1,0 +1,124 @@
+/* DESIGN.md A 블록 그대로. 토큰 정의는 이 파일에만 둔다 (13.1). */
+:root {
+  /* ── Primitive (Figma 팔레트, 3.5 절차로만 추가) ─ 컴포넌트에서 직접 사용 [NEVER] ── */
+  --px-black-900:#181818;
+  --px-white-100:#FFFFFF;
+  --px-gray-200:  #C3C8D0;
+  --px-gray-400: #98A1AE;
+  --px-gray-600:  #738091;
+  --px-gray-700:  #5A6472;
+  --px-gray-800:  #434B56;
+  --px-gray-900:  #2D3239;
+  --px-red-500:  #E13B3F;
+  --px-yellow-400:#FFD60B;
+  --px-green-400:#759A3B;
+  --px-green-600:#448108;
+  --px-green-800:#185F29;
+  --px-blue-500: #5F95D2;
+  --px-blue-200: #B7CFEA;
+  --px-tan-300:  #EAC47B;
+  --px-brown-500:#B17D45;
+  --px-brown-800:#6B3F36;
+
+  /* ── Semantic ── */
+  --color-bg:          var(--px-black-900);
+  --color-surface:     var(--px-green-800);
+  --color-text:        var(--px-white-100);
+  --color-text-muted:  var(--px-blue-200);
+  --color-primary:     var(--px-green-600);
+  --color-on-primary:  var(--px-white-100);
+  --color-accent:      var(--px-yellow-400);
+  --color-on-accent:   var(--px-black-900);
+  --color-border:      var(--px-white-100);
+  --color-focus:       var(--px-blue-200);
+  --color-danger:      var(--px-red-500);
+  --color-success:     var(--px-green-400);
+  --color-disabled:    var(--px-gray-400);
+  --color-on-disabled: var(--px-black-900);
+  --color-shadow:      var(--px-gray-400);
+  --color-backdrop:    var(--px-black-900);
+  --color-hud-score:   var(--px-blue-500);
+  --color-hud-time:    var(--px-yellow-400);
+  --color-hud-solo:    var(--px-green-400);
+
+  /* ── 그래픽 아웃라인 (6.5) ── */
+  --color-outline:       var(--px-gray-900);
+  --outline-opacity:     0.6;
+
+  /* ── 게임 상태 ── */
+  --color-state-locked:  var(--px-gray-400);
+  --color-state-open:    var(--px-yellow-400);
+  --color-state-playing: var(--px-green-400);
+  --color-state-done:    var(--px-white-100);
+
+  /* ── Typography ── */
+  --font-family: "Galmuri11", system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-weight-regular: 400;
+  --font-weight-bold: 700;
+  --font-title-l: 48px;   /* 12px × 4 */
+  --font-title-m: 36px;   /* 12px × 3 */
+  --font-title-s: 24px;   /* 12px × 2 */
+  --font-title-xs: 12px;  /* 12px × 1 · 배지·장식 전용 */
+  --font-body:    16px;   /* D5 예외: 본문·UI·입력창 고정 */
+  --lh-title-l: 64px;
+  --lh-title-m: 48px;
+  --lh-title-s: 32px;
+  --lh-title-xs: 16px;
+  --lh-body:    24px;
+  --measure: 24em;        /* 한 줄 최대 24자(한글) */
+
+  /* ── Pixel grid & spacing ── */
+  --dot: 4px;        /* UI 도트 */
+  --dot-art: 2px;    /* 게임 그래픽(배경·캐릭터·아이템) 도트 */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 32px;
+  --space-8: 40px;
+  --space-9: 48px;
+  --space-10: 64px;
+  --radius-0: 0;
+  --border-width: 4px;
+
+  /* ── Shadow (블러 0) ── */
+  --shadow-none: 0 0 0 0 transparent;
+  --shadow-pixel: 8px 8px 0 0 var(--color-shadow);
+  --shadow-focus:
+    0 -8px 0 0 var(--color-focus), 0 8px 0 0 var(--color-focus),
+    -8px 0 0 0 var(--color-focus), 8px 0 0 0 var(--color-focus),
+    -4px -4px 0 0 var(--color-focus), 4px -4px 0 0 var(--color-focus),
+    -4px 4px 0 0 var(--color-focus), 4px 4px 0 0 var(--color-focus);
+
+  /* ── Layout ── */
+  --layout-max: 480px;
+  --layout-side: 20px;
+  --header-h: 56px;
+  --hud-h: 72px;
+  --controls-h: 144px;
+  --touch-min: 48px;
+  --tile-w: 96px;
+  --tile-h: 104px;
+  --tile-gap: 16px;
+
+  /* ── z-index ── */
+  --z-base: 0;
+  --z-hud: 100;
+  --z-header: 200;
+  --z-modal: 300;
+  --z-toast: 400;
+
+  /* ── Motion ── */
+  --dur-0: 0ms;
+  --dur-1: 100ms;
+  --dur-2: 200ms;
+  --dur-3: 400ms;
+  --dur-blink: 1000ms;
+  --dur-toast: 3000ms;
+  --dur-verify: 1200ms;
+  --ease-step-1: steps(1, end);
+  --ease-step-2: steps(2, end);
+  --ease-step-4: steps(4, end);
+}
