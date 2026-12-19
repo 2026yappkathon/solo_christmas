@@ -1,13 +1,13 @@
-// G3 솔로 찾기 — 커플로 꽉 찬 장면에서 혼자인 사람 5명을 60초 안에 찾는다. 점수 = 다 찾았을 때 남은 초.
-// 장면은 판마다 무작위(scenes.js), 틀리게 누르면 기회 −1. 판정은 game.js 의 순수 함수.
+// G3 솔로 찾기 — 커플로 꽉 찬 장면에서 혼자인 사람 5명을 찾는다. 시간·기회 제한 없이 다 찾거나 포기할 때까지.
+// 점수는 틀린 횟수와 걸린 시간으로 깎는다. 장면은 판마다 무작위(scenes.js). 판정·점수는 game.js 의 순수 함수.
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { assetUrl } from '../../ui/Asset.jsx';
 import SaveScoreButton from '../../ui/SaveScoreButton.jsx';
 import Backdrop from './backdrops.jsx';
 import { SCENES } from './scenes.js';
 import {
-  GAME_SECONDS, TARGET_COUNT, LIVES, HINT_PENALTY_SECONDS,
-  hitTarget, toNormalized, gameStatus, scoreFor, pickScene, pickHintTarget,
+  TARGET_COUNT, HINT_PENALTY_SECONDS,
+  hitTarget, toNormalized, gameStatus, elapsedSeconds, scoreFor, pickScene, pickHintTarget,
 } from './game.js';
 import './solo-find.css';
 import HowToPlay from '../../ui/HowToPlay.jsx';
@@ -20,7 +20,7 @@ const TICK_MS = 1000;
 const SHAKE_MS = 400;
 const MISS_MARK_MS = 700;
 const HINT_SHOW_MS = 2000;
-const LOW_TIME_SECONDS = 10;
+const SECONDS_PER_MINUTE = 60;
 const FOUND_EMOJI = '👋';
 const EDIT_RADIUS = 0.05;
 const COORD_DIGITS = 3;
@@ -29,6 +29,7 @@ const SHAKE_FRAMES = [0, -10, 10, -7, 7, -3, 0].map((px) => ({ transform: `trans
 const pct = (ratio) => `${ratio * 100}%`;
 const spotStyle = (spot) => ({ left: pct(spot.x), top: pct(spot.y), width: pct(spot.r * 2) });
 const round = (value) => Number(value.toFixed(COORD_DIGITS));
+const clock = (seconds) => `${Math.floor(seconds / SECONDS_PER_MINUTE)}:${String(seconds % SECONDS_PER_MINUTE).padStart(2, '0')}`;
 
 export default function SoloFind() {
   return (
@@ -56,8 +57,11 @@ function SoloFindGame() {
 
 function Round({ scene, onRestart }) {
   const [found, setFound] = useState(() => new Set());
-  const [lives, setLives] = useState(LIVES);
-  const [secondsLeft, setSecondsLeft] = useState(GAME_SECONDS);
+  const [missCount, setMissCount] = useState(0);
+  const [gaveUp, setGaveUp] = useState(false);
+  // 시계는 이 판이 화면에 뜬 때부터. 설명 창은 "시작하기"를 눌러야 게임을 띄우므로 설명 읽는 시간은 안 센다.
+  const [startedAt] = useState(() => Date.now());
+  const [now, setNow] = useState(startedAt);
   const [misses, setMisses] = useState([]); // 틀린 자리 ✕ 표시 [{ id, x, y }]
   const [hint, setHint] = useState(null); // 깜박이는 정답 인덱스
   const [hintUsed, setHintUsed] = useState(false);
@@ -65,23 +69,26 @@ function Round({ scene, onRestart }) {
   const missId = useRef(0);
 
   const imageUrl = assetUrl(scene.image);
-  const status = gameStatus({ foundCount: found.size, lives, secondsLeft });
+  const status = gameStatus({ foundCount: found.size, gaveUp });
   const playing = status === 'playing';
-  const score = scoreFor(status, secondsLeft);
+  const seconds = elapsedSeconds(startedAt, now, hintUsed);
+  const score = scoreFor(status, missCount, seconds);
 
   useEffect(() => {
     if (!playing) return;
-    const timer = setInterval(() => setSecondsLeft((s) => s - 1), TICK_MS);
+    const timer = setInterval(() => setNow(Date.now()), TICK_MS);
     return () => clearInterval(timer);
   }, [playing]);
 
   function find(index) {
     if (!playing || found.has(index)) return;
+    // 마지막 한 명이면 시계를 그 순간에 멈춘다 (다음 틱까지 기다리지 않게).
+    if (found.size + 1 >= TARGET_COUNT) setNow(Date.now());
     setFound((prev) => new Set(prev).add(index));
   }
 
   function miss(point) {
-    setLives((l) => l - 1);
+    setMissCount((n) => n + 1);
     sceneRef.current.animate(SHAKE_FRAMES, { duration: SHAKE_MS });
     const id = missId.current++;
     setMisses((prev) => [...prev, { id, ...point }]);
@@ -106,13 +113,9 @@ function Round({ scene, onRestart }) {
     const index = pickHintTarget(found, TARGET_COUNT);
     if (index === null) return;
     setHintUsed(true);
-    setSecondsLeft((s) => s - HINT_PENALTY_SECONDS);
     setHint(index);
     setTimeout(() => setHint(null), HINT_SHOW_MS);
   }
-
-  const timeLeft = Math.max(secondsLeft, 0);
-  const hintDisabled = !playing || hintUsed || secondsLeft <= HINT_PENALTY_SECONDS;
 
   return (
     <>
@@ -121,31 +124,24 @@ function Round({ scene, onRestart }) {
       </p>
 
       <div className="sf-hud">
-        <span className="sf-lives" data-testid="lives" aria-label={`남은 기회 ${Math.max(lives, 0)}`}>
-          {Array.from({ length: LIVES }, (_, i) => (i < lives ? '❤️' : '🤍')).join('')}
+        <span data-testid="elapsed">
+          시간 <strong>{clock(seconds)}</strong>
+        </span>
+        <span data-testid="miss-count">
+          오답 <strong>{missCount}</strong>
         </span>
         <span data-testid="found-count">
           찾은 사람 <strong>{found.size}/{TARGET_COUNT}</strong>
         </span>
-        <button type="button" className="sf-hint-button" onClick={showHint} disabled={hintDisabled}>
-          {hintUsed ? '힌트 씀' : `힌트 (−${HINT_PENALTY_SECONDS}초)`}
-        </button>
       </div>
 
-      <div className="sf-time">
-        <div
-          className="sf-timebar"
-          role="progressbar"
-          aria-label="남은 시간"
-          aria-valuemin={0}
-          aria-valuemax={GAME_SECONDS}
-          aria-valuenow={timeLeft}
-        >
-          <div className={`sf-timefill${timeLeft <= LOW_TIME_SECONDS ? ' sf-low' : ''}`} style={{ width: pct(timeLeft / GAME_SECONDS) }} />
-        </div>
-        <span>
-          <span data-testid="seconds-left">{timeLeft}</span>초
-        </span>
+      <div className="sf-tools">
+        <button type="button" onClick={showHint} disabled={!playing || hintUsed}>
+          {hintUsed ? '힌트 씀' : `힌트 (+${HINT_PENALTY_SECONDS}초)`}
+        </button>
+        <button type="button" onClick={() => setGaveUp(true)} disabled={!playing}>
+          포기하기
+        </button>
       </div>
 
       <div
@@ -185,7 +181,7 @@ function Round({ scene, onRestart }) {
 
       {!playing && (
         <div className="sf-end">
-          <p className="sf-end-message">{endMessage(status, score, found.size)}</p>
+          <p className="sf-end-message">{endMessage(status, score, found.size, missCount, seconds)}</p>
           <div className="sf-end-actions">
             <SaveScoreButton gameId={GAME_ID} score={score} />
             <button type="button" onClick={onRestart}>
@@ -198,10 +194,9 @@ function Round({ scene, onRestart }) {
   );
 }
 
-function endMessage(status, score, foundCount) {
-  if (status === 'won') return `다 찾았어요! ${score}점`;
-  const reason = status === 'dead' ? '기회를 다 썼어요' : '시간 끝!';
-  return `${reason} ${foundCount}명 찾음 · 0점 — 못 찾은 사람은 점선 동그라미`;
+function endMessage(status, score, foundCount, missCount, seconds) {
+  if (status === 'won') return `다 찾았어요! ${clock(seconds)} · 오답 ${missCount}번 · ${score}점`;
+  return `포기했어요. ${foundCount}명 찾음 · 0점 — 못 찾은 사람은 점선 동그라미`;
 }
 
 // 배경 그림. 디자이너 그림이 있으면 그 그림(사람이 그려져 있다), 없으면 SVG 배경 + 커플 이모지.

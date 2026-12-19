@@ -3,8 +3,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import {
-  hitTarget, distance, toNormalized, gameStatus, scoreFor, pickScene, pickHintTarget,
-  TARGET_COUNT, LIVES, MAX_SCORE, GAME_SECONDS,
+  hitTarget, distance, toNormalized, gameStatus, elapsedSeconds, scoreFor, pickScene, pickHintTarget,
+  TARGET_COUNT, MAX_SCORE, MIN_WIN_SCORE, HINT_PENALTY_SECONDS,
 } from '../client/src/features/solo-find/game.js';
 import { SCENES } from '../client/src/features/solo-find/scenes.js';
 
@@ -76,22 +76,52 @@ test('모든 장면: 정답끼리 판정 원이 겹치지 않고, 그림 없는 
   }
 });
 
-test('상태: 다 찾음이 먼저, 그다음 기회 0, 그다음 시간 끝', () => {
-  assert.equal(gameStatus({ foundCount: 2, lives: LIVES, secondsLeft: 30 }), 'playing');
-  assert.equal(gameStatus({ foundCount: TARGET_COUNT, lives: 0, secondsLeft: 0 }), 'won');
-  assert.equal(gameStatus({ foundCount: 4, lives: 0, secondsLeft: 10 }), 'dead');
-  assert.equal(gameStatus({ foundCount: 4, lives: 1, secondsLeft: 0 }), 'timeout');
-  assert.equal(gameStatus({ foundCount: 4, lives: 1, secondsLeft: -3 }), 'timeout');
+test('상태: 다 찾음이 먼저, 그다음 포기, 아니면 계속 (시간·기회 제한 없음)', () => {
+  assert.equal(gameStatus({ foundCount: 0, gaveUp: false }), 'playing');
+  assert.equal(gameStatus({ foundCount: 4, gaveUp: false }), 'playing');
+  assert.equal(gameStatus({ foundCount: 4, gaveUp: true }), 'gaveUp');
+  assert.equal(gameStatus({ foundCount: TARGET_COUNT, gaveUp: false }), 'won');
+  assert.equal(gameStatus({ foundCount: TARGET_COUNT, gaveUp: true }), 'won');
 });
 
-test('점수: 다 찾으면 남은 초(정수, 0 ~ maxScore), 못 찾고 끝나면 0', () => {
-  assert.equal(scoreFor('won', GAME_SECONDS), MAX_SCORE);
-  assert.equal(scoreFor('won', 37), 37);
-  assert.equal(scoreFor('won', 12.9), 12);
-  assert.equal(scoreFor('won', -3), 0);
-  assert.equal(scoreFor('won', 999), MAX_SCORE);
-  assert.equal(scoreFor('dead', 40), 0);
-  assert.equal(scoreFor('timeout', 0), 0);
+test('걸린 시간: 시작부터 지난 초(내림), 힌트를 쓰면 +10초', () => {
+  const start = 1_000_000;
+  assert.equal(elapsedSeconds(start, start, false), 0);
+  assert.equal(elapsedSeconds(start, start + 42_999, false), 42);
+  assert.equal(elapsedSeconds(start, start + 42_999, true), 42 + HINT_PENALTY_SECONDS);
+  assert.equal(HINT_PENALTY_SECONDS, 10);
+  assert.equal(elapsedSeconds(start, start - 500, false), 0);
+});
+
+test('점수: 오답 0·0초면 만점, 오답 1번 −5 · 3초마다 −1', () => {
+  assert.equal(scoreFor('won', 0, 0), MAX_SCORE);
+  assert.equal(scoreFor('won', 0, 2), 100);
+  assert.equal(scoreFor('won', 0, 3), 99);
+  assert.equal(scoreFor('won', 1, 0), 95);
+  assert.equal(scoreFor('won', 2, 30), 80);
+  assert.equal(scoreFor('won', 3, 45), 70);
+});
+
+test('점수: 다 찾았으면 아무리 늦거나 많이 틀려도 하한 10점', () => {
+  assert.equal(MIN_WIN_SCORE, 10);
+  assert.equal(scoreFor('won', 0, 270), 10);
+  assert.equal(scoreFor('won', 18, 0), 10);
+  assert.equal(scoreFor('won', 30, 600), 10);
+});
+
+test('점수: 포기하면 0', () => {
+  assert.equal(scoreFor('gaveUp', 0, 0), 0);
+  assert.equal(scoreFor('gaveUp', 5, 100), 0);
+  assert.equal(scoreFor('playing', 0, 0), 0);
+});
+
+test('점수: 힌트는 걸린 시간에 10초를 더해 그만큼 깎인다', () => {
+  const start = 0;
+  const at = 30_000;
+  const without = scoreFor('won', 0, elapsedSeconds(start, at, false));
+  const withHint = scoreFor('won', 0, elapsedSeconds(start, at, true));
+  assert.equal(without, 90);
+  assert.equal(withHint, 87);
 });
 
 test('장면 고르기: 범위 안, 바로 전 장면은 피한다', () => {
@@ -113,10 +143,14 @@ test('힌트는 못 찾은 정답만, 다 찾았으면 null', () => {
   assert.equal(pickHintTarget(new Set([0, 1, 2, 3, 4]), TARGET_COUNT), null);
 });
 
-test('최고 점수가 계약의 solo-find maxScore 와 같다', () => {
+test('최고 점수 100 이 계약 표·서버 Catalog 의 solo-find maxScore 와 같다', () => {
+  assert.equal(MAX_SCORE, 100);
   const contract = readFileSync(new URL('../docs/contract.md', import.meta.url), 'utf8');
   const row = contract.split('\n').find((line) => line.includes('`solo-find`'));
   const maxScore = Number(row.split('|')[3].trim().split(' ')[0]);
   assert.equal(MAX_SCORE, maxScore);
-  assert.equal(GAME_SECONDS, MAX_SCORE);
+  const catalog = readFileSync(new URL('../server/src/main/kotlin/app/features/game/Catalog.kt', import.meta.url), 'utf8');
+  const entry = catalog.match(/GameInfo\("solo-find", "[^"]*", (\d+),/);
+  assert.ok(entry, 'Catalog.kt 에 solo-find 줄이 없다');
+  assert.equal(Number(entry[1]), MAX_SCORE);
 });

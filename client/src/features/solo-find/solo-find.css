@@ -1,14 +1,9 @@
 /* G3 솔로 찾기 화면 전용. 색은 style.css 토큰만 쓴다. 장면 안 크기는 cqw(장면 너비 비율)라 화면 폭과 함께 늘고 준다. */
 .sf-intro { margin: 8px 0; }
 
-.sf-hud { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 8px 0; }
-.sf-lives { font-size: 1.2rem; letter-spacing: 2px; }
-.sf-hint-button { font-size: 0.85rem; }
-
-.sf-time { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; color: var(--muted); font-variant-numeric: tabular-nums; }
-.sf-timebar { flex: 1; height: 8px; border: 1px solid var(--muted); border-radius: 999px; overflow: hidden; }
-.sf-timefill { height: 100%; background: var(--accent); transition: width 0.3s linear; }
-.sf-timefill.sf-low { background: var(--danger); }
+.sf-hud { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 8px 0; font-variant-numeric: tabular-nums; }
+.sf-tools { display: flex; justify-content: flex-end; gap: 8px; margin: 0 0 8px; }
+.sf-tools button { font-size: 0.85rem; }
 
 .sf-scene {
   position: relative;
