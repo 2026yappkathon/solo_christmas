@@ -62,4 +62,40 @@ class GameStoreTest {
         after.submit(late, game, game.maxScore)
         assertEquals(listOf(id, late), after.standings(game.gameId).filter { it.best == game.maxScore }.map { it.player.playerId }.take(2))
     }
+
+    @Test
+    fun `참가자가 상한에 차면 입장은 503`() {
+        val store = GameStore(demoMode = false)
+        repeat(MAX_PLAYERS) { store.join("p$it") }
+        val error = assertThrows<org.springframework.web.server.ResponseStatusException> { store.join("하나더") }
+        assertEquals(503, error.statusCode.value())
+    }
+
+    @Test
+    fun `제어·방향 문자가 든 닉네임과 트리 이름은 막는다`() {
+        val store = GameStore(demoMode = true)
+        assertThrows<IllegalArgumentException> { store.join("솔로\u202E1234#") }
+        val id = store.join("정상솔로").playerId
+        assertThrows<IllegalArgumentException> { store.rename(id, "솔로\u200B") }
+        assertThrows<IllegalArgumentException> { store.renameTree(id, "트리\u0007") }
+        assertEquals("정상솔로", store.player(id).nickname)
+    }
+
+    @Test
+    fun `꼭대기만 끼워도 장식 1개로 센다 (완성 기준과 같은 셈)`() {
+        val store = GameStore(demoMode = true)
+        val id = store.join("별만").playerId
+        GAMES.forEach { store.submit(id, it, it.maxScore) }
+        store.buy(id, "star")
+        store.equip(id, KIND_TOPPER, "star")
+        assertTrue(store.ornaments(id).isEmpty())
+        assertEquals(1, store.decorations(id))
+    }
+
+    @Test
+    fun `전체 포인트를 한 번에 구한 값은 사람별 포인트와 같다`() {
+        val store = GameStore(demoMode = true)
+        val all = store.allPoints()
+        store.allPlayerIds().forEach { assertEquals(store.points(it), all[it]) }
+    }
 }

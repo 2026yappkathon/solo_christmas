@@ -48,21 +48,32 @@ class SnapshotRestorer(
         log.info("스냅숏으로 복원: 참가자 {}명 ({})", newest.game.players.size, newest.takenAt)
     }
 
-    // 실패는 다음 출처로 넘어가기 위해 null 로 바꾸되, 왜 실패했는지는 로그에 남긴다.
-    private fun fetch(url: String): Snapshot? = try {
-        val request = HttpRequest.newBuilder(URI(url)).timeout(FETCH_TIMEOUT).GET().build()
-        val response = http.send(request, HttpResponse.BodyHandlers.ofString())
-        if (response.statusCode() != 200) {
-            log.warn("스냅숏 {} 응답 {}", url, response.statusCode())
-            null
-        } else {
-            mapper.readValue(response.body(), Snapshot::class.java)
+    // 받지 못한 것(네트워크 실패·200 아님)은 다음 출처로 넘어가기 위해 null 로 바꾸고 로그를 남긴다.
+    // 받았는데 못 읽는 것은 기동을 멈춘다: 빈 서버로 뜨면 접속한 사람마다 404 → 화면이 플레이어 id 를 지워
+    // 기록이 주인을 잃는다. 기동이 실패하면 헬스체크가 실패하고 Render 는 이전 서버를 그대로 둔다.
+    private fun fetch(url: String): Snapshot? {
+        val body = try {
+            val request = HttpRequest.newBuilder(URI(url)).timeout(FETCH_TIMEOUT).GET().build()
+            val response = http.send(request, HttpResponse.BodyHandlers.ofString())
+            if (response.statusCode() != 200) {
+                log.warn("스냅숏 {} 응답 {}", url, response.statusCode())
+                return null
+            }
+            response.body()
+        } catch (e: Exception) {
+            log.warn("스냅숏 {} 실패: {}", url, e.toString())
+            return null
         }
-    } catch (e: Exception) {
-        log.warn("스냅숏 {} 실패: {}", url, e.toString())
-        null
+        return parseSnapshot(mapper, url, body)
     }
 }
+
+internal fun parseSnapshot(mapper: JsonMapper, url: String, body: String): Snapshot =
+    try {
+        mapper.readValue(body, Snapshot::class.java)
+    } catch (e: Exception) {
+        throw IllegalStateException("스냅숏 $url 을(를) 받았지만 읽지 못했다. 빈 서버로 뜨지 않으려고 기동을 멈춘다", e)
+    }
 
 // 순번(order)은 점수를 낼 때마다 늘고 복원 뒤에도 이어지므로, 가장 큰 쪽이 가장 최근까지 쌓인 기록이다.
 // 막 다시 뜬 서버(데모 씨앗만 있음)의 스냅숏이 더 늦게 찍혔어도 순번이 작아서 고르지 않는다.

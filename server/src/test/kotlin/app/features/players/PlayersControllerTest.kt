@@ -129,6 +129,28 @@ class PlayersControllerTest(@Value("\${local.server.port}") private val port: In
         listOf("pin", "salt", "hash", "7391").forEach { assertFalse(snapshot.contains(it), "스냅숏에 $it 가 있으면 안 된다") }
     }
 
+    private fun send(method: String, path: String, json: String?): HttpResponse<String> =
+        http.send(
+            HttpRequest.newBuilder(URI("http://localhost:$port$path"))
+                .header("Content-Type", "application/json")
+                .method(method, json?.let { HttpRequest.BodyPublishers.ofString(it) } ?: HttpRequest.BodyPublishers.noBody()).build(),
+            HttpResponse.BodyHandlers.ofString(),
+        )
+
+    @Test
+    fun `깨진 JSON·숫자 자리에 글자는 400, 내부 메시지를 내보내지 않는다`() {
+        val broken = send("POST", "/api/players", "{nickname:")
+        assertEquals(400, broken.statusCode())
+        assertEquals("{\"error\":\"요청 형식이 올바르지 않습니다\"}", broken.body())
+        val id = join("형식검사")
+        assertEquals(400, send("PATCH", "/api/tree/$id/ornaments/abc", """{"x":0.5,"y":0.5}""").statusCode())
+    }
+
+    @Test
+    fun `지원하지 않는 요청 방식은 405`() {
+        assertEquals(405, send("DELETE", "/api/players", null).statusCode())
+    }
+
     @Test
     fun `없는 플레이어는 404`() {
         assertEquals(404, get("/api/players/p_00000000").statusCode())

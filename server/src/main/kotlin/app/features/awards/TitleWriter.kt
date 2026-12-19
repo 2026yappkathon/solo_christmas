@@ -5,6 +5,7 @@ import com.anthropic.client.okhttp.AnthropicOkHttpClient
 import com.anthropic.errors.AnthropicException
 import com.anthropic.models.messages.MessageCreateParams
 import com.anthropic.models.messages.OutputConfig
+import com.anthropic.models.messages.ThinkingConfigDisabled
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Component
@@ -16,10 +17,15 @@ import java.util.concurrent.atomic.AtomicInteger
 data class AiTitle(val name: String, val line: String)
 
 private const val MODEL = "claude-haiku-5-5"
-private const val MAX_TOKENS = 2000L
+// 두 줄(칭호 12자 + 한마디 40자)이면 충분하다. 생각은 끈다(effort LOW 라 Haiku 5.5 가 받아 준다) — 생각이 이 상한을 먹지 않게.
+private const val MAX_TOKENS = 300L
 
 // 공개 URL 이라 누가 반복 호출해도 비용이 묶이도록 호출 수에 상한을 둔다. Haiku 5.5 기준 3000회 ≈ 1달러 미만.
 private const val MAX_CALLS = 3000
+// 점수를 낼 때마다 판 수가 바뀌어 facts 가 달라진다. 한 사람이 반복해서 전체 상한을 다 쓰지 못하게 사람당 상한을 둔다.
+private const val MAX_CALLS_PER_PLAYER = 3
+// 시상 API 가 Claude 를 기다리는 최대 시간. 늦으면 규칙 칭호만 보여 준다.
+private val CALL_TIMEOUT: Duration = Duration.ofSeconds(5)
 private const val MAX_NAME_LENGTH = 20
 private const val MAX_LINE_LENGTH = 80
 
@@ -39,22 +45,27 @@ private val SYSTEM = """
 class TitleWriter(@Value("\${ANTHROPIC_API_KEY:}") apiKey: String) {
     private val log = LoggerFactory.getLogger(javaClass)
     private val client: AnthropicClient? = apiKey.takeIf { it.isNotBlank() }?.let {
-        AnthropicOkHttpClient.builder().apiKey(it).timeout(Duration.ofSeconds(15)).maxRetries(1).build()
+        AnthropicOkHttpClient.builder().apiKey(it).timeout(CALL_TIMEOUT).maxRetries(0).build()
     }
     private val cache = ConcurrentHashMap<String, AiTitle>()
     private val calls = AtomicInteger()
+    private val callsByPlayer = ConcurrentHashMap<String, AtomicInteger>()
+    // 사람당 상한에 걸리면 그 사람이 마지막으로 받은 칭호를 그대로 보여 준다.
+    private val latest = ConcurrentHashMap<String, AiTitle>()
 
     // 같은 사람의 같은 기록이면 다시 부르지 않는다. 기록이 바뀌면 새로 쓴다.
     fun write(playerId: String, facts: String): AiTitle? {
         val client = client ?: return null
         val key = "$playerId\n$facts"
         cache[key]?.let { return it }
-        if (calls.incrementAndGet() > MAX_CALLS) return null
+        if (callsByPlayer.computeIfAbsent(playerId) { AtomicInteger() }.incrementAndGet() > MAX_CALLS_PER_PLAYER) return latest[playerId]
+        if (calls.incrementAndGet() > MAX_CALLS) return latest[playerId]
 
         val params = MessageCreateParams.builder()
             .model(MODEL)
             .maxTokens(MAX_TOKENS)
             .outputConfig(OutputConfig.builder().effort(OutputConfig.Effort.LOW).build())
+            .thinking(ThinkingConfigDisabled.builder().build())
             .system(SYSTEM)
             .addUserMessage(facts)
             .build()
@@ -62,11 +73,11 @@ class TitleWriter(@Value("\${ANTHROPIC_API_KEY:}") apiKey: String) {
             val text = client.messages().create(params).content()
                 .flatMap { block -> block.text().map { listOf(it.text()) }.orElse(emptyList()) }
                 .joinToString("\n")
-            parseAiTitle(text)?.also { cache[key] = it }
-                ?: null.also { log.warn("칭호 응답 형식이 맞지 않아 버림: {}", text.take(200)) }
+            parseAiTitle(text)?.also { cache[key] = it; latest[playerId] = it }
+                ?: latest[playerId].also { log.warn("칭호 응답 형식이 맞지 않아 버림: {}", text.take(200)) }
         } catch (e: AnthropicException) {
-            log.warn("칭호 생성 실패, 규칙 칭호만 쓴다: {}", e.message)
-            null
+            log.warn("칭호 생성 실패, 마지막 칭호(없으면 규칙 칭호만)를 쓴다: {}", e.message)
+            latest[playerId]
         }
     }
 }

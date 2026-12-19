@@ -17,3 +17,8 @@ fun containsBlockedWord(text: String): Boolean {
     val letters = text.lowercase().replace(NOT_LETTER, "")
     return BLOCKED_WORDS.any { letters.contains(it) }
 }
+
+// 제어·방향 문자(예: U+202E 오른쪽→왼쪽)를 넣으면 화면에서 "#번호"를 뒤집어 남의 닉네임#번호를 흉내 낼 수 있다.
+private val CONTROL_CHAR = Regex("\\p{C}")
+
+fun containsControlChar(text: String): Boolean = CONTROL_CHAR.containsMatchIn(text)
