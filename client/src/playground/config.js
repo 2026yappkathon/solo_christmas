@@ -62,8 +62,8 @@ export const COMPONENTS = {
       ['raised', '그림자', 'bool', false],
     ],
     styles: [
+      ['--card-bg-alt', '면 (검정 카드 · 기본)', COLORS, 'var(--color-bg)'],
       ['--card-bg', '면 (진초록 카드)', COLORS, 'var(--color-surface)'],
-      ['--card-bg-alt', '면 (검정 카드)', COLORS, 'var(--color-bg)'],
       ['--card-line', '테두리 색', COLORS_NONE, 'var(--color-text)'],
       ['--card-outline', '테두리 방식', LINE_MODE, '1'],
       ['--card-pad', '안쪽 여백', SPACES, 'var(--space-4)'],

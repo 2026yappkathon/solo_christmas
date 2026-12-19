@@ -44,7 +44,7 @@ function Preview({ id, p }) {
         <p className="pg-p">커플 잡기 최고 점수 <b>24점</b></p>
         <Point value={320} label="이번 판" delta />
       </Card>
-      <Card title="검정 카드" tone="bg" raised={p.raised}><p className="pg-p">면 색만 다른 두 번째 모양</p></Card>
+      <Card title="진초록 카드" tone="surface" raised={p.raised}><p className="pg-p">면 색만 다른 두 번째 모양</p></Card>
     </div>
   );
   if (id === 'status') return (
