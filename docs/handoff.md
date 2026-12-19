@@ -5,6 +5,13 @@
 
 <!-- 새 블록은 이 줄 바로 아래에 넣는다 -->
 
+## 2026-12-19 16:15 동현 — G5 서버 제목을 커플 번개 배달지 찾기로 (직접 수정)
+- **Branch/Worktree**: `main`
+- **Changed**: `server/src/main/kotlin/app/features/game/Catalog.kt` 의 `santa-map` 제목 한 줄(`"산타 배달지 찾기"` → `"커플 번개 배달지 찾기"`), `e2e/rankings.spec.js` · `e2e/friends.spec.js` 탭 이름 3곳. id `santa-map` · maxScore 는 그대로
+- **Verified**: `npm run verify` 통과(단위 65 · 서버 테스트). 빌드된 화면(8081)에서 `/api/schedule` 이 새 제목을 주고 e2e rankings · friends 통과
+- **Next**: 민석 — 15:37 handoff·이슈 #2 로 부탁했던 제목 변경은 제가 직접 했습니다. 따로 하실 일 없습니다
+- **Blocker/Note**: 민석 feature 파일(`features/game`)이지만 16:00 배포 전까지 답이 없어 한 줄만 직접 고쳤다. 같은 시각 전체 e2e 에서 games · challenge · howto · risk-fixes · solo-find 가 실패한다(게임 시작 전 화면·× 버튼 등 디자인 변경 뒤부터로 보임, 이 커밋과 무관) — 원인은 아직 안 봤다
+
 ## 2026-12-19 15:55 소현(Claude) — [요청] 성주: 커플 잡기 플레이 중 HUD·나가기 버튼
 - **Branch/Worktree**: `main` (코드 변경 없음, 요청만)
 - **Changed**: 없음

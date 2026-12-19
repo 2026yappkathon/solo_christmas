@@ -88,8 +88,8 @@
 .split-final { font-size: var(--font-title-l); line-height: var(--lh-title-l); }
 /* 연타하던 손가락이 버튼을 눌러 점수를 못 보고 넘어가지 않게 잠깐 뒤에 보인다 */
 .split-done button { animation: split-wait 0.8s steps(1, end); }
-/* 게임 중에는 도움말(?) 버튼을 숨긴다 */
-.howto-frame:has(.split.is-playing) .howto-open { display: none; }
+/* 게임 중에는 도움말(?)만 숨긴다. 나가기(×)는 남긴다 */
+.howto-frame:has(.split.is-playing) .howto-open > :first-child { display: none; }
 
 @keyframes split-bump { 0% { transform: scale(1.5); } }
 @keyframes split-step { 0% { opacity: 1; } 50%, 100% { opacity: 0; } }

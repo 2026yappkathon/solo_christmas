@@ -42,7 +42,7 @@ test('초대 링크로 들어오면 친구가 되고, 랭킹 친구 탭에 나�
   await expect(page.getByTestId('invite-status')).toContainText('친구가 됐어요');
 
   await page.goto('/#/rankings');
-  await page.getByRole('tab', { name: '산타 배달지 찾기' }).click();
+  await page.getByRole('tab', { name: '커플 번개 배달지 찾기' }).click();
   await page.getByRole('tab', { name: '친구' }).click();
   const rows = page.getByLabel('순위').locator('tbody tr');
   await expect(rows).toHaveCount(2);

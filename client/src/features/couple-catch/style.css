@@ -2,7 +2,7 @@
    DESIGN.md: 블러·text-shadow 없음, 움직임은 steps 로 끊어서, 도트 그림은 .is-pixel */
 .cc {
   position: relative;
-  padding: 16px;
+  padding: 56px 16px 16px; /* 위쪽은 콤보 글자와 맨 윗줄 말풍선 자리 */
   border-radius: var(--radius);
   background: color-mix(in srgb, var(--accent) 12%, var(--bg)) center bottom / 440px auto no-repeat;
   user-select: none;
@@ -11,16 +11,8 @@
 .cc .is-pixel,
 .cc.is-pixel { image-rendering: pixelated; }
 
-.cc-hud {
-  display: flex;
-  justify-content: space-between;
-  font-size: 1.1rem;
-  margin-bottom: 12px;
-}
-.cc-hud b { color: var(--accent); font-variant-numeric: tabular-nums; }
-.cc-hurry { color: var(--danger); font-weight: 700; }
 
-.cc-hud, .cc-grid { position: relative; z-index: 1; }
+.cc-grid { position: relative; z-index: 1; }
 .cc-flash {
   position: absolute;
   inset: 0;
@@ -32,7 +24,7 @@
   position: absolute;
   left: 0;
   right: 0;
-  top: 44px;
+  top: 8px;
   z-index: 2;
   text-align: center;
   font-size: 1.5rem;
@@ -68,6 +60,8 @@
   background: none;
   cursor: inherit;
 }
+/* 열받는 말 말풍선은 커플 머리 바로 위 */
+.cc-hole { --bubble-bottom: 92px; }
 .cc-pit {
   position: absolute;
   left: 0;
@@ -124,11 +118,8 @@
 .cc-good .cc-float { color: var(--accent); }
 .cc-bad .cc-float { color: var(--danger); }
 
-/* 감점이면 판 전체가 덜컹, 점수가 빨갛게 튄다 */
+/* 감점이면 판 전체가 덜컹 */
 .cc-jolt { animation: cc-jolt 300ms steps(1, end); }
-.cc-hud .cc-score-good,
-.cc-hud .cc-score-bad { display: inline-block; animation: cc-bump 200ms steps(1, end); }
-.cc-hud .cc-score-bad { color: var(--danger); }
 
 @keyframes cc-blink {
   0% { opacity: 1; } 25% { opacity: 0; } 50% { opacity: 1; } 75%, 100% { opacity: 0; }
@@ -198,8 +189,8 @@
 /* 마지막 순간에 연타하던 손가락이 버튼을 눌러 점수를 못 보고 넘어가지 않게 잠깐 뒤에 버튼을 보인다 */
 .cc-done { gap: 24px; }
 .cc-done button { animation: cc-wait 800ms steps(1, end); }
-/* 게임 중에는 도움말(?) 버튼을 숨긴다 */
-.howto-frame:has(.cc.is-playing) .howto-open { display: none; }
+/* 게임 중에는 도움말(?)만 숨긴다. 나가기(×)는 남긴다 */
+.howto-frame:has(.cc.is-playing) .howto-open > :first-child { display: none; }
 .cc-overlay h1 { margin: 0; }
 .cc-overlay p { margin: 0; }
 .cc-legend { display: flex; align-items: center; gap: 8px; }
