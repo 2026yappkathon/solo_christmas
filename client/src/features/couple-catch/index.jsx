@@ -2,7 +2,9 @@
 // 점수 = 맞힌 수 − 감점 (0 미만이면 0). 끝나면 submitScore 만 부른다 → 공통 결과 화면 (docs/contract.md, maxScore 40).
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Asset, { assetUrl } from '../../ui/Asset.jsx';
+import HowToPlay from '../../ui/HowToPlay.jsx';
 import { submitScore } from '../../ui/player.js';
+import { HOWTO } from './howto.js';
 import './style.css';
 
 export const meta = { title: '커플 잡기', order: 10 };
@@ -49,6 +51,14 @@ function Sprite({ item, hit }) {
 }
 
 export default function CoupleCatch() {
+  return (
+    <HowToPlay {...HOWTO}>
+      <CoupleCatchGame />
+    </HowToPlay>
+  );
+}
+
+function CoupleCatchGame() {
   const [phase, setPhase] = useState('ready'); // ready · playing · done
   const [score, setScore] = useState(0);
   const [timeLeft, setTimeLeft] = useState(DURATION_MS);
