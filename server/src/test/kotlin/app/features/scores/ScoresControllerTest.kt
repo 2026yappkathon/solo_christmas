@@ -45,4 +45,12 @@ class ScoresControllerTest(@Value("\${local.server.port}") private val port: Int
         val second = post("/api/scores", """{"playerId":"$id","gameId":"couple-slice","score":5}""")
         assertContains(second.body(), "\"best\":20,\"isNewBest\":false")
     }
+
+    @Test
+    fun `최대 점수를 넘으면 최대 점수로 잘라 저장한다`() {
+        val id = join("넘침")
+        val res = post("/api/scores", """{"playerId":"$id","gameId":"xmas-word","score":9999}""")
+        assertEquals(200, res.statusCode())
+        assertContains(res.body(), "\"best\":6,")
+    }
 }

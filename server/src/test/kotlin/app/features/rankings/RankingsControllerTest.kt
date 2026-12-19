@@ -9,6 +9,7 @@ import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 class RankingsControllerTest(@Value("\${local.server.port}") private val port: Int) {
@@ -33,14 +34,17 @@ class RankingsControllerTest(@Value("\${local.server.port}") private val port: I
         val first = join("랭킹A")
         val second = join("랭킹B")
         val third = join("랭킹C")
-        post("/api/scores", """{"playerId":"$first","gameId":"santa-map","score":500000}""")
-        post("/api/scores", """{"playerId":"$third","gameId":"santa-map","score":400000}""")
-        post("/api/scores", """{"playerId":"$second","gameId":"santa-map","score":500000}""")
+        // 점수는 최대 점수(10)에서 잘리므로 범위 안 값으로 순서를 만든다. 다른 테스트의 기록과 섞여도 셋의 상대 순서만 본다.
+        post("/api/scores", """{"playerId":"$first","gameId":"santa-map","score":10}""")
+        post("/api/scores", """{"playerId":"$third","gameId":"santa-map","score":9}""")
+        post("/api/scores", """{"playerId":"$second","gameId":"santa-map","score":10}""")
 
         val res = get("/api/rankings/santa-map?playerId=$third")
         assertEquals(200, res.statusCode())
-        assertContains(res.body(), "\"top\":[{\"rank\":1,\"nickname\":\"랭킹A\",\"best\":500000},{\"rank\":2,\"nickname\":\"랭킹B\",\"best\":500000},{\"rank\":3,\"nickname\":\"랭킹C\",\"best\":400000}")
-        assertContains(res.body(), "\"me\":{\"rank\":3,\"nickname\":\"랭킹C\",\"best\":400000}")
+        val body = res.body()
+        val order = listOf("랭킹A", "랭킹B", "랭킹C").map { body.indexOf("\"nickname\":\"$it\"") }
+        assertTrue(order.all { it >= 0 } && order == order.sorted(), "A(10, 먼저) → B(10, 나중) → C(9) 순이어야 한다: $body")
+        assertContains(body, Regex("\"me\":\\{\"rank\":\\d+,\"nickname\":\"랭킹C\",\"best\":9}"))
     }
 
     @Test

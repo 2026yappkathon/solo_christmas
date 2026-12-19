@@ -69,6 +69,8 @@ class GameStore(@Value("\${DEMO_MODE:true}") val demoMode: Boolean) {
 
     fun isOpen(opensAt: ZonedDateTime) = demoMode || !ZonedDateTime.now().isBefore(opensAt)
 
+    fun isClosed(closesAt: ZonedDateTime) = !demoMode && !ZonedDateTime.now().isBefore(closesAt)
+
     fun join(rawNickname: String?): Player {
         val nickname = rawNickname?.trim().orEmpty()
         val length = nickname.codePointCount(0, nickname.length)
@@ -85,7 +87,9 @@ class GameStore(@Value("\${DEMO_MODE:true}") val demoMode: Boolean) {
         GAMES.find { it.gameId == gameId } ?: throw IllegalArgumentException("없는 게임: $gameId")
 
     @Synchronized
-    fun submit(playerId: String, game: GameInfo, score: Int): SubmitResult {
+    // 점수는 화면이 보낸 값을 믿되 게임 최대 점수에서 자른다 — 공개 주소라 9999 같은 값으로 순위를 덮지 못하게.
+    fun submit(playerId: String, game: GameInfo, sentScore: Int): SubmitResult {
+        val score = min(sentScore, game.maxScore)
         plays.getOrPut(playerId) { ConcurrentHashMap() }.merge(game.gameId, 1, Int::plus)
         val gameBests = bests.getOrPut(game.gameId) { ConcurrentHashMap() }
         val previous = gameBests[playerId]

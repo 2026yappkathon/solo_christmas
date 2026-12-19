@@ -75,7 +75,7 @@
   "games": [
     { "gameId": "couple-catch", "title": "커플 잡기", "opensAt": "2026-12-24T17:00:00+09:00", "open": true, "maxScore": 40 }
   ],
-  "tree": { "opensAt": "2026-12-24T22:00:00+09:00", "open": true }
+  "tree": { "opensAt": "2026-12-24T22:00:00+09:00", "open": true, "closesAt": "2026-12-25T00:00:00+09:00", "closed": false }
 }
 ```
 
@@ -89,7 +89,7 @@
 { "best": 28, "isNewBest": true, "rank": 4, "gamePoints": 130, "points": { "total": 310, "spent": 120, "available": 190 } }
 ```
 
-에러: 400 없는 gameId · 음수 점수 · 열리지 않은 게임, 404 없는 플레이어.
+에러: 400 없는 gameId · 음수 점수 · 열리지 않은 게임, 404 없는 플레이어. 최대 점수(`maxScore`)를 넘는 값은 에러 없이 최대 점수로 잘라 저장한다.
 
 ## GET /api/rankings/{gameId} — 게임별 순위 (상위 10 + 나)
 

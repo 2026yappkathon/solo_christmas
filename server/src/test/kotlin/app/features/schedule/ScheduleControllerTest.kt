@@ -23,7 +23,7 @@ class ScheduleControllerTest(@Value("\${local.server.port}") private val port: I
         assertContains(body, "\"demoMode\":true")
         assertContains(body, "{\"gameId\":\"couple-catch\",\"title\":\"커플 잡기\",\"opensAt\":\"2026-12-24T17:00:00+09:00\",\"open\":true,\"maxScore\":40}")
         assertContains(body, "\"gameId\":\"santa-map\"")
-        assertContains(body, "\"tree\":{\"opensAt\":\"2026-12-24T22:00:00+09:00\",\"open\":true}")
+        assertContains(body, "\"tree\":{\"opensAt\":\"2026-12-24T22:00:00+09:00\",\"open\":true,\"closesAt\":\"2026-12-25T00:00:00+09:00\",\"closed\":false}")
         assertEquals(5, Regex("\"gameId\"").findAll(body).count())
     }
 }

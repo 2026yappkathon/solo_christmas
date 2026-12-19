@@ -34,6 +34,9 @@ val SLOTS = listOf(KIND_TREE, KIND_TOPPER, KIND_BASE)
 // 처음부터 가진 나무
 const val DEFAULT_TREE = "fir"
 
+// 이 시각이 지나면 모든 트리가 자동으로 완성된다 (docs/spec.md 완성 기준). 데모 모드에서는 닫히지 않는다.
+val TREE_CLOSES_AT: ZonedDateTime = ZonedDateTime.of(2026, 12, 25, 0, 0, 0, 0, SEOUL)
+
 val SHOP_ITEMS = listOf(
     ShopItem("fir", "기본 전나무", 0, KIND_TREE),
     ShopItem("snowy", "눈 덮인 전나무", 60, KIND_TREE),

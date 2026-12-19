@@ -1,5 +1,6 @@
 // T9 완성 화면: 받은 칭호 + 기록증 한 장 + 내 트리. 순위권 밖이어도 "오늘 해냈다"를 보여 주는 자리.
 // 칭호는 GET /api/awards — aiTitle 은 Claude 가 쓴 문구라 1~3초 걸리거나 null 일 수 있다.
+// 완성 기준(docs/spec.md): 장식 1개 이상. 트리 시간이 끝나면(schedule.tree.closed) 장식이 없어도 자동으로 완성으로 본다.
 import { useEffect, useState } from 'react';
 import { api } from '../../api.js';
 import { forgetIfPlayerGone } from '../../player.js';
@@ -15,10 +16,17 @@ export default function Finale() {
   const [awards, setAwards] = useState(null);
   const [tree, setTree] = useState(null);
   const [games, setGames] = useState([]);
+  const [treeClosed, setTreeClosed] = useState(false);
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    api('/schedule').then((r) => setGames(r.games), (e) => setError(e.message));
+    api('/schedule').then(
+      (r) => {
+        setGames(r.games);
+        setTreeClosed(r.tree.closed);
+      },
+      (e) => setError(e.message),
+    );
   }, []);
 
   useEffect(() => {
@@ -43,6 +51,19 @@ export default function Finale() {
   if (!awards || !tree) return <section><h1>완성</h1><p>칭호 짓는 중…</p></section>;
 
   const { record, titles, aiTitle } = awards;
+  // 장식 = 자유 장식 + 꼭대기·아래 자리에 끼운 것 (나무 자체는 늘 있으므로 세지 않는다).
+  const decorations = tree.ornaments.length + (tree.slots?.topper ? 1 : 0) + (tree.slots?.base ? 1 : 0);
+  if (decorations === 0 && !treeClosed) {
+    return (
+      <section>
+        <h1>아직 트리가 비어 있어요</h1>
+        <p>장식을 1개 이상 달면 트리가 완성되고 칭호와 기록증을 받아요.</p>
+        <p>
+          <a href="#/shop">상점</a> · <a href="#/tree">트리 꾸미기</a>
+        </p>
+      </section>
+    );
+  }
   const gameTitle = (gameId) => games.find((g) => g.gameId === gameId)?.title ?? gameId;
   const rows = [
     ['한 게임', `${record.gamesPlayed} / ${games.length || 5}개`],
