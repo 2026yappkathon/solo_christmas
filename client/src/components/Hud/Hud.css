@@ -1,0 +1,11 @@
+/* DESIGN.md 9.10 코드 그대로. */
+.hud { display: grid; grid-template-columns: var(--touch-min) repeat(3, 80px); column-gap: var(--space-2);
+  align-items: center; height: var(--hud-h); padding-block: var(--space-2); background: var(--color-bg); }
+.hud__cell { margin: 0; }
+.hud__cell dt { font-size: var(--font-body); line-height: var(--lh-body); font-weight: var(--font-weight-bold); }
+.hud__cell dd { margin: 0; font-size: var(--font-title-s); line-height: var(--lh-title-s);
+  font-weight: var(--font-weight-bold); font-variant-numeric: tabular-nums; color: var(--color-text); }
+.hud__cell--score dt { color: var(--color-hud-score); }
+.hud__cell--time dt  { color: var(--color-hud-time); }
+.hud__cell--solo dt  { color: var(--color-hud-solo); }
+.hud__cell--time.is-low dd { color: var(--color-danger); animation: px-blink var(--dur-blink) var(--ease-step-1) infinite; }

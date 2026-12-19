@@ -1,0 +1,11 @@
+/* DESIGN.md 9.1 코드 그대로. */
+.button { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+  min-width: 96px; height: var(--touch-min); padding-inline: var(--space-5);
+  font-size: var(--font-body); line-height: var(--lh-body); font-weight: var(--font-weight-bold); }
+.button--primary { background: var(--color-primary); color: var(--color-on-primary); --px-drop: var(--shadow-pixel); }
+.button--secondary { background: var(--color-surface); color: var(--color-text); }
+.button--icon { min-width: var(--touch-min); width: var(--touch-min); padding: 0; background: var(--color-bg); }
+.button--block { width: 100%; }
+.button:active { transform: translate(var(--dot), var(--dot)); --px-drop: var(--shadow-none); }
+.button:disabled { background: var(--color-disabled); color: var(--color-on-disabled);
+  --px-bc: var(--color-disabled); --px-drop: var(--shadow-none); transform: none; cursor: not-allowed; }
