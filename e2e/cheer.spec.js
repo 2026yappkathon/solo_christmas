@@ -16,6 +16,8 @@ test('점수가 있으면 축하 연출과 포인트가 끝까지 올라간다',
   const result = await finishGame(page, request, 'e2e축하', 5);
   await page.goto('/#/result');
   await expect(page.getByTestId('result-cheer')).toHaveText('최고 기록 경신!');
+  await expect(page.getByTestId('result-headline')).toHaveText('커플 5쌍 지옥행 확정'); // T53
+  await expect(page.getByTestId('result-operation')).toContainText(/작전 기여 \d+\.\d% · (다음 단계 '.+'까지 커플 [\d,]+쌍|크리스마스 탈환 완료)/);
   await expect(page.getByTestId('celebration')).toHaveAttribute('data-mood', 'cheer');
   await expect(page.getByTestId('result-points')).toHaveText(String(result.gamePoints));
   await expect(page.getByRole('link', { name: '트리 꾸미러 가기' })).toBeVisible();
@@ -25,6 +27,8 @@ test('0점이면 위로하고 최고 기록 배지를 붙이지 않는다', asyn
   await finishGame(page, request, 'e2e위로', 0);
   await page.goto('/#/result');
   await expect(page.getByTestId('result-cheer')).toHaveText('괜찮아요, 솔로의 밤은 길어요.');
+  await expect(page.getByTestId('result-headline')).toHaveText('이번 판은 커플이 무사히 빠져나갔어요');
+  await expect(page.getByTestId('result-operation')).toHaveCount(0);
   await expect(page.getByTestId('celebration')).toHaveAttribute('data-mood', 'console');
   await expect(page.getByText('최고 기록', { exact: true })).toHaveCount(0);
 });
