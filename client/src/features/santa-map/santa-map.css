@@ -88,3 +88,22 @@
 .sm-chip { width: var(--space-4); height: var(--space-4); }
 .sm-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sm-km { color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+
+/* T50 문제 아래 시·도 힌트 */
+.sm-where { color: var(--color-text-muted); }
+
+/* T50 맞혔을 때 번개 연출. 움직임은 계단식(steps), opacity 는 0 과 1 만 쓴다 (DESIGN.md 11장). */
+/* 지도 전체가 세 번 번쩍인다 */
+.sm-flash { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: var(--px-white-100); opacity: 0; animation: sm-flash 0.6s var(--ease-step-1); }
+/* 번개 줄기: 노란 굵은 선 위에 흰 심. 꽂힌 뒤 한 번 더 번쩍이고 사라진다 */
+.sm-bolt { fill: none; stroke-linejoin: miter; stroke-linecap: square; vector-effect: non-scaling-stroke; pointer-events: none; opacity: 0; animation: sm-bolt 0.9s var(--ease-step-1); }
+.sm-bolt-glow { stroke: var(--px-yellow-400); stroke-width: 12; }
+.sm-bolt-branch { stroke-width: 6; }
+.sm-bolt-core { stroke: var(--px-white-100); stroke-width: 4; }
+/* 맞은 지역이 노랗게 번쩍이다가 흰색(정답 칸)으로 남는다 */
+.sm-struck { fill: var(--px-yellow-400); pointer-events: none; opacity: 0; animation: sm-struck 1.2s var(--ease-step-1); }
+.sm-scattered { display: grid; gap: var(--space-2); }
+.sm-couples { color: var(--color-accent); font-size: var(--font-title-m); line-height: var(--lh-title-m); font-variant-numeric: tabular-nums; }
+@keyframes sm-flash { 0% { opacity: 1; } 17% { opacity: 0; } 34% { opacity: 1; } 50% { opacity: 0; } 67% { opacity: 1; } 84% { opacity: 0; } }
+@keyframes sm-bolt { 0% { opacity: 1; } 22% { opacity: 0; } 34% { opacity: 1; } 56% { opacity: 0; } 67% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes sm-struck { 0% { opacity: 1; } 15% { opacity: 0; } 30% { opacity: 1; } 45% { opacity: 0; } 60% { opacity: 1; } 75% { opacity: 0; } 90% { opacity: 1; } 100% { opacity: 0; } }

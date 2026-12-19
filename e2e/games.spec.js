@@ -63,7 +63,7 @@ test('산타 배달지: 몇 곳 고르다 포기하면 0점이 저장되고 칭�
   await page.goto('/#/santa-map');
 
   const map = page.locator('svg[aria-label="대한민국 시군구 지도"]');
-  const answer = await page.locator('.sm-question strong').textContent();
+  const answer = await page.locator('.sm-question').getAttribute('data-answer');
   const picks = SANTA_PICKS.filter((label) => label !== answer).slice(0, SANTA_TRIES);
   for (const label of picks) await map.locator(`path[aria-label="${label}"]`).click();
   await expect(page.getByText(`시도 ${SANTA_TRIES}`)).toBeVisible();
@@ -104,7 +104,7 @@ test('산타 배달지: 시도 버튼으로 확대하고, 손가락으로 누르
   await provinces.getByRole('button', { name: '전국' }).click();
   await expect(zoomLayer).toHaveAttribute('transform', /scale\(1\)/);
 
-  const answer = await page.locator('.sm-question strong').textContent();
+  const answer = await page.locator('.sm-question').getAttribute('data-answer');
   const pick = SANTA_PICKS.find((label) => label !== answer);
   if (info.project.name === 'phone') {
     await map.locator(`path[aria-label="${pick}"]`).tap();

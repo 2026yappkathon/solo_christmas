@@ -1,4 +1,4 @@
-// G5 산타 배달지 찾기 — 시군구 실제 경계 지도에서 정답 지역을 눌러 맞힌다.
+// G5 커플 번개 배달지 찾기 (게임 id 는 santa-map 그대로) — 산타가 번개를 배달할 커플 명소가 있는 시군구를 실제 경계 지도에서 눌러 맞힌다 (T50, 명소는 spots.js).
 // 지도 위에는 글자를 쓰지 않는다 (누를 곳을 가리지 않게). 이름·거리는 위쪽 한 줄과 시도 기록 목록에만 나온다.
 import { useEffect, useRef, useState } from 'react';
 import Badge from '../../components/Badge/Badge.jsx';
@@ -6,14 +6,17 @@ import Button from '../../components/Button/Button.jsx';
 import Hud from '../../components/Hud/Hud.jsx';
 import SaveScoreButton from '../../ui/SaveScoreButton.jsx';
 import { ChallengeEnd } from '../../ui/Challenge.jsx';
-import { LOG_ORDERS, distanceColor, formatElapsed, scoreFor, sortGuesses } from './game.js';
+import { LOG_ORDERS, PROVINCE_NAMES, distanceColor, formatElapsed, provinceCode, scoreFor, sortGuesses } from './game.js';
+import { pickCouples, pickSpot } from './spots.js';
+import { Bolt, Flash, Scattered } from './Strike.jsx';
+import { playThunder } from './thunder.js';
 import { buildMap, distanceKm } from './map-data.js';
 import { INITIAL_VIEW, MAX_ZOOM, MIN_ZOOM, clampView, fitBounds, pinchView, zoomAt } from './zoom.js';
 import './santa-map.css';
 import HowToPlay from '../../ui/HowToPlay.jsx';
 import { HOWTO } from './howto.js';
 
-export const meta = { title: '산타 배달지', order: 50 };
+export const meta = { title: '번개 배달지', order: 50 };
 
 const GAME_ID = 'santa-map';
 const ZOOM_STEP = 1.6;
@@ -63,7 +66,9 @@ function SantaMapGame() {
 }
 
 function Game({ map }) {
-  const [answer] = useState(() => map.regions[Math.floor(Math.random() * map.regions.length)]);
+  // 문제는 명소 이름으로 내고(spot), 정답은 그 명소가 있는 시군구(answer)다. couples 는 맞혔을 때 문구에만 쓴다.
+  const [{ spot, region: answer }] = useState(() => pickSpot(map.regions));
+  const [couples] = useState(pickCouples);
   const [guesses, setGuesses] = useState([]); // [{ code, label, km }]
   const [logOrder, setLogOrder] = useState(LOG_ORDERS[0].id);
   const [logOpen, setLogOpen] = useState(false);
@@ -100,7 +105,10 @@ function Game({ map }) {
     setSelectedCode(null);
     const next = [...guesses, { code: region.code, label: region.label, km: distanceKm(region, answer) }];
     setGuesses(next);
-    if (region.code === answer.code) finish('won');
+    if (region.code === answer.code) {
+      playThunder(); // 누른 처리 안에서 불러야 소리가 난다
+      finish('won');
+    }
   }
 
   function finish(result) {
@@ -214,8 +222,11 @@ function Game({ map }) {
   return (
     <section className="sm">
       <Hud score={hudScore} seconds={seconds} timeKind="elapsed" hide={{ solo: true }} />
-      <p className="sm-question">
-        산타가 <strong>{answer.label}</strong>에 선물을 배달해야 해요
+      {/* data-answer: e2e 가 정답 지역을 찾는 데 쓴다 (화면에는 명소 이름만 보인다) */}
+      <p className="sm-question" data-answer={answer.label}>
+        산타가 <strong>{spot.name}</strong>에 번개를 배달해요
+        <br />
+        <span className="sm-where">{PROVINCE_NAMES[provinceCode(answer.code)]} 어딘가예요</span>
       </p>
       <p className="sm-status">
         <span className="sm-count">시도 {attempts}</span>
@@ -231,26 +242,6 @@ function Game({ map }) {
         </span>
       </p>
 
-      {status !== 'playing' && (
-        <div className="sm-end">
-          {status === 'won' ? (
-            <>
-              <Badge size="m" variant="accent">CLEAR!</Badge>
-              <p>산타보다 손이 빨라요. {attempts}번 · {formatElapsed(seconds)} 만에 찾았어요.</p>
-            </>
-          ) : (
-            <>
-              <Badge size="m" variant="muted">아깝다</Badge>
-              <p>
-                정답은 {answer.label}
-                {wasParticle(answer.label)}. 눈사람도 한 번에는 못 쌓아요.
-              </p>
-            </>
-          )}
-          <SaveScoreButton gameId={GAME_ID} score={score} />
-          <ChallengeEnd gameId={GAME_ID} title={HOWTO.title} score={score} />
-        </div>
-      )}
       <div className="sm-layout">
         <aside className="sm-log">
           <div className="sm-log-head">
@@ -304,7 +295,16 @@ function Game({ map }) {
               )}
             </div>
           )}
+          {/* 맞힌 순간 위의 확정 줄이 사라지면 지도가 위로 튀어 번개가 어긋나 보인다. 폰에서는 같은 높이의 빈 자리를 남긴다 (T50) */}
+          {touchScreen && status !== 'playing' && (
+            <div className="sm-confirm" aria-hidden="true" style={{ visibility: 'hidden' }}>
+              <Button block disabled>
+                여기로 배달
+              </Button>
+            </div>
+          )}
           <div className="sm-map-wrap">
+          {status === 'won' && <Flash />}
           <div className="sm-zoom">
             <Button variant="icon" glyph="+" onClick={() => zoomButton(ZOOM_STEP)} disabled={view.k >= MAX_ZOOM}>
               확대
@@ -350,11 +350,36 @@ function Game({ map }) {
                 onMouseLeave={() => setHoverCode((c) => (c === insetRegion.code ? null : c))}
               />
               {status !== 'playing' && <path d={answer.outline} className="sm-answer-ring" />}
+              {status === 'won' && <Bolt svgRef={svgRef} label={answer.label} shape={answer.d} top={-view.y / view.k} />}
               {selected && selected !== hovered && <path d={selected.outline} className="sm-hover" />}
               {hovered && <path d={hovered.outline} className="sm-hover" />}
             </g>
           </svg>
           </div>
+          {/* 끝 화면은 지도 아래에 둔다 — 맞힌 순간 지도가 밀려 내려가면 번개가 안 보인다 (T50) */}
+          {status !== 'playing' && (
+            <div className="sm-end">
+              {status === 'won' ? (
+                <>
+                  <Badge size="m" variant="accent">CLEAR!</Badge>
+                  <Scattered spotName={spot.name} couples={couples} />
+                  <p>
+                    {attempts}번 · {formatElapsed(seconds)} 만에 찾았어요.
+                  </p>
+                </>
+              ) : (
+                <>
+                  <Badge size="m" variant="muted">아깝다</Badge>
+                  <p>
+                    정답은 {answer.label}
+                    {wasParticle(answer.label)}. {spot.name} 하늘은 맑아요.
+                  </p>
+                </>
+              )}
+              <SaveScoreButton gameId={GAME_ID} score={score} />
+              <ChallengeEnd gameId={GAME_ID} title={HOWTO.title} score={score} />
+            </div>
+          )}
           {!touchScreen && <small className="sm-credit">끌어서 옮기고 휠로 확대해요</small>}
           <small className="sm-credit">지도: 통계청 SGIS 2018 (이후 행정구역 변경은 반영 안 됨)</small>
           {status === 'playing' && (
