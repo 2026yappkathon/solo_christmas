@@ -1,4 +1,4 @@
-// G5 산타 배달지 찾기 — 시군구 실제 경계 지도에서 정답 지역을 눌러 맞힌다.
+// G5 커플 번개 배달지 찾기 (게임 id 는 santa-map 그대로) — 산타가 번개를 배달할 커플 명소가 있는 시군구를 실제 경계 지도에서 눌러 맞힌다 (T50, 명소는 spots.js).
 // 지도 위에는 글자를 쓰지 않는다 (누를 곳을 가리지 않게). 이름·거리는 위쪽 한 줄과 시도 기록 목록에만 나온다.
 import { useEffect, useRef, useState } from 'react';
 import Badge from '../../components/Badge/Badge.jsx';
@@ -6,14 +6,17 @@ import Button from '../../components/Button/Button.jsx';
 import Hud from '../../components/Hud/Hud.jsx';
 import SaveScoreButton from '../../ui/SaveScoreButton.jsx';
 import { ChallengeEnd } from '../../ui/Challenge.jsx';
-import { LOG_ORDERS, distanceColor, formatElapsed, scoreFor, sortGuesses } from './game.js';
+import { LOG_ORDERS, PROVINCE_NAMES, distanceColor, formatElapsed, provinceCode, scoreFor, sortGuesses } from './game.js';
+import { pickCouples, pickSpot } from './spots.js';
+import { Bolt, Flash, Scattered } from './Strike.jsx';
+import { playThunder } from './thunder.js';
 import { buildMap, distanceKm } from './map-data.js';
 import { INITIAL_VIEW, MAX_ZOOM, MIN_ZOOM, clampView, fitBounds, pinchView, zoomAt } from './zoom.js';
 import './santa-map.css';
 import HowToPlay from '../../ui/HowToPlay.jsx';
 import { HOWTO } from './howto.js';
 
-export const meta = { title: '산타 배달지', order: 50 };
+export const meta = { title: '번개 배달지', order: 50 };
 
 const GAME_ID = 'santa-map';
 const ZOOM_STEP = 1.6;
@@ -21,6 +24,8 @@ const WHEEL_ZOOM_STEP = 1.2;
 // 이만큼 넘게 움직이면 지도 이동으로 보고 클릭(시도)으로 치지 않는다.
 const DRAG_THRESHOLD_PX = 6;
 const TICK_MS = 1000;
+// 시도 기록은 지도 위에 두고 처음엔 이만큼만 보여 준다 — 폰에서 지도가 화면 아래로 밀려나지 않게.
+const LOG_FOLDED_COUNT = 3;
 const FINGER_POINTERS = new Set(['touch', 'pen']);
 // 정답 칸 색. 거리 단계 색(DISTANCE_STEPS)과 겹치지 않는 팔레트 흰색.
 const ANSWER_COLOR = 'var(--px-white-100)';
@@ -61,9 +66,12 @@ function SantaMapGame() {
 }
 
 function Game({ map }) {
-  const [answer] = useState(() => map.regions[Math.floor(Math.random() * map.regions.length)]);
+  // 문제는 명소 이름으로 내고(spot), 정답은 그 명소가 있는 시군구(answer)다. couples 는 맞혔을 때 문구에만 쓴다.
+  const [{ spot, region: answer }] = useState(() => pickSpot(map.regions));
+  const [couples] = useState(pickCouples);
   const [guesses, setGuesses] = useState([]); // [{ code, label, km }]
   const [logOrder, setLogOrder] = useState(LOG_ORDERS[0].id);
+  const [logOpen, setLogOpen] = useState(false);
   const [status, setStatus] = useState('playing'); // playing · won · gaveUp
   // 시간은 지도가 뜬 순간부터 잰다 (설명 창 "시작하기" 뒤에 이 화면이 마운트된다).
   const [startedAt] = useState(() => Date.now());
@@ -97,7 +105,10 @@ function Game({ map }) {
     setSelectedCode(null);
     const next = [...guesses, { code: region.code, label: region.label, km: distanceKm(region, answer) }];
     setGuesses(next);
-    if (region.code === answer.code) finish('won');
+    if (region.code === answer.code) {
+      playThunder(); // 누른 처리 안에서 불러야 소리가 난다
+      finish('won');
+    }
   }
 
   function finish(result) {
@@ -200,6 +211,8 @@ function Game({ map }) {
     return tried ? distanceColor(tried.km) : undefined;
   }
 
+  const sortedGuesses = sortGuesses(guesses, logOrder);
+  const shownGuesses = logOpen ? sortedGuesses : sortedGuesses.slice(0, LOG_FOLDED_COUNT);
   const hovered = hoverCode ? regionByCode(hoverCode) : null;
   const selected = selectedCode && status === 'playing' ? regionByCode(selectedCode) : null;
   const last = guesses[guesses.length - 1];
@@ -209,8 +222,11 @@ function Game({ map }) {
   return (
     <section className="sm">
       <Hud score={hudScore} seconds={seconds} timeKind="elapsed" hide={{ solo: true }} />
-      <p className="sm-question">
-        산타가 <strong>{answer.label}</strong>에 선물을 배달해야 해요
+      {/* data-answer: e2e 가 정답 지역을 찾는 데 쓴다 (화면에는 명소 이름만 보인다) */}
+      <p className="sm-question" data-answer={answer.label}>
+        산타가 <strong>{spot.name}</strong>에 번개를 배달해요
+        <br />
+        <span className="sm-where">{PROVINCE_NAMES[provinceCode(answer.code)]} 어딘가예요</span>
       </p>
       <p className="sm-status">
         <span className="sm-count">시도 {attempts}</span>
@@ -226,27 +242,37 @@ function Game({ map }) {
         </span>
       </p>
 
-      {status !== 'playing' && (
-        <div className="sm-end">
-          {status === 'won' ? (
-            <>
-              <Badge size="m" variant="accent">CLEAR!</Badge>
-              <p>산타보다 손이 빨라요. {attempts}번 · {formatElapsed(seconds)} 만에 찾았어요.</p>
-            </>
-          ) : (
-            <>
-              <Badge size="m" variant="muted">아깝다</Badge>
-              <p>
-                정답은 {answer.label}
-                {wasParticle(answer.label)}. 눈사람도 한 번에는 못 쌓아요.
-              </p>
-            </>
-          )}
-          <SaveScoreButton gameId={GAME_ID} score={score} />
-          <ChallengeEnd gameId={GAME_ID} title={HOWTO.title} score={score} />
-        </div>
-      )}
       <div className="sm-layout">
+        <aside className="sm-log">
+          <div className="sm-log-head">
+            <h2>시도 기록</h2>
+            {guesses.length > LOG_FOLDED_COUNT && (
+              <button type="button" className="sm-log-toggle" aria-expanded={logOpen} onClick={() => setLogOpen((o) => !o)}>
+                {logOpen ? '접기' : `전체 ${guesses.length}`}
+              </button>
+            )}
+            <div className="sm-order" role="group" aria-label="시도 기록 정렬">
+              {LOG_ORDERS.map((o) => (
+                <button key={o.id} type="button" aria-pressed={logOrder === o.id} onClick={() => setLogOrder(o.id)}>
+                  {o.label}
+                </button>
+              ))}
+            </div>
+          </div>
+          {guesses.length === 0 ? (
+            <p className="sm-empty">아직 없어요. 가까울수록 빨갛게, 멀수록 파랗게 칠해져요.</p>
+          ) : (
+            <ol>
+              {shownGuesses.map((g) => (
+                <li key={g.code} onMouseEnter={() => setHoverCode(g.code)} onMouseLeave={() => setHoverCode(null)}>
+                  <span className="sm-chip" aria-hidden="true" style={{ background: g.code === answer.code ? ANSWER_COLOR : distanceColor(g.km) }} />
+                  <span className="sm-name">{g.label}</span>
+                  <span className="sm-km">{g.code === answer.code ? '정답' : `${Math.round(g.km)}km`}</span>
+                </li>
+              ))}
+            </ol>
+          )}
+        </aside>
         <div className="sm-map-col">
           <div className="sm-provinces" role="group" aria-label="시도로 바로 가기">
             <button type="button" aria-pressed={jumpCode === null && view === INITIAL_VIEW} onClick={() => jumpTo(null)}>
@@ -257,18 +283,6 @@ function Game({ map }) {
                 {p.name}
               </button>
             ))}
-          </div>
-          <div className="sm-toolbar">
-            <Button variant="icon" glyph="+" onClick={() => zoomButton(ZOOM_STEP)} disabled={view.k >= MAX_ZOOM}>
-              확대
-            </Button>
-            <Button variant="icon" glyph="-" onClick={() => zoomButton(1 / ZOOM_STEP)} disabled={view.k <= MIN_ZOOM}>
-              축소
-            </Button>
-            <Button variant="secondary" onClick={() => jumpTo(null)} disabled={view === INITIAL_VIEW}>
-              처음
-            </Button>
-            {!touchScreen && <span className="sm-hint">드래그로 이동</span>}
           </div>
           {(touchScreen || selected) && status === 'playing' && (
             <div className="sm-confirm">
@@ -281,6 +295,24 @@ function Game({ map }) {
               )}
             </div>
           )}
+          {/* 맞힌 순간 위의 확정 줄이 사라지면 지도가 위로 튀어 번개가 어긋나 보인다. 폰에서는 같은 높이의 빈 자리를 남긴다 (T50) */}
+          {touchScreen && status !== 'playing' && (
+            <div className="sm-confirm" aria-hidden="true" style={{ visibility: 'hidden' }}>
+              <Button block disabled>
+                여기로 배달
+              </Button>
+            </div>
+          )}
+          <div className="sm-map-wrap">
+          {status === 'won' && <Flash />}
+          <div className="sm-zoom">
+            <Button variant="icon" glyph="+" onClick={() => zoomButton(ZOOM_STEP)} disabled={view.k >= MAX_ZOOM}>
+              확대
+            </Button>
+            <Button variant="icon" glyph="-" onClick={() => zoomButton(1 / ZOOM_STEP)} disabled={view.k <= MIN_ZOOM}>
+              축소
+            </Button>
+          </div>
           <svg
             ref={svgRef}
             className="sm-map"
@@ -304,6 +336,7 @@ function Game({ map }) {
                   onMouseLeave={() => setHoverCode((c) => (c === region.code ? null : c))}
                 />
               ))}
+              <path d={map.districtBorders} className="sm-district" />
               <path d={map.provinceBorders} className="sm-province" />
               {/* 울릉군 상자는 섬이 너무 작아서 상자 전체를 누름 영역으로 쓴다 */}
               <rect
@@ -316,11 +349,38 @@ function Game({ map }) {
                 onMouseEnter={() => setHoverCode(insetRegion.code)}
                 onMouseLeave={() => setHoverCode((c) => (c === insetRegion.code ? null : c))}
               />
-              {status !== 'playing' && <path d={answer.d} className="sm-answer-ring" />}
-              {selected && selected !== hovered && <path d={selected.d} className="sm-hover" />}
-              {hovered && <path d={hovered.d} className="sm-hover" />}
+              {status !== 'playing' && <path d={answer.outline} className="sm-answer-ring" />}
+              {status === 'won' && <Bolt svgRef={svgRef} label={answer.label} shape={answer.d} top={-view.y / view.k} />}
+              {selected && selected !== hovered && <path d={selected.outline} className="sm-hover" />}
+              {hovered && <path d={hovered.outline} className="sm-hover" />}
             </g>
           </svg>
+          </div>
+          {/* 끝 화면은 지도 아래에 둔다 — 맞힌 순간 지도가 밀려 내려가면 번개가 안 보인다 (T50) */}
+          {status !== 'playing' && (
+            <div className="sm-end">
+              {status === 'won' ? (
+                <>
+                  <Badge size="m" variant="accent">CLEAR!</Badge>
+                  <Scattered spotName={spot.name} couples={couples} />
+                  <p>
+                    {attempts}번 · {formatElapsed(seconds)} 만에 찾았어요.
+                  </p>
+                </>
+              ) : (
+                <>
+                  <Badge size="m" variant="muted">아깝다</Badge>
+                  <p>
+                    정답은 {answer.label}
+                    {wasParticle(answer.label)}. {spot.name} 하늘은 맑아요.
+                  </p>
+                </>
+              )}
+              <SaveScoreButton gameId={GAME_ID} score={score} />
+              <ChallengeEnd gameId={GAME_ID} title={HOWTO.title} score={score} />
+            </div>
+          )}
+          {!touchScreen && <small className="sm-credit">끌어서 옮기고 휠로 확대해요</small>}
           <small className="sm-credit">지도: 통계청 SGIS 2018 (이후 행정구역 변경은 반영 안 됨)</small>
           {status === 'playing' && (
             <div className="sm-giveup">
@@ -331,31 +391,6 @@ function Game({ map }) {
           )}
         </div>
 
-        <aside className="sm-log">
-          <div className="sm-log-head">
-            <h2>시도 기록</h2>
-            <div className="sm-order" role="group" aria-label="시도 기록 정렬">
-              {LOG_ORDERS.map((o) => (
-                <button key={o.id} type="button" aria-pressed={logOrder === o.id} onClick={() => setLogOrder(o.id)}>
-                  {o.label}
-                </button>
-              ))}
-            </div>
-          </div>
-          {guesses.length === 0 ? (
-            <p className="sm-empty">아직 없어요. 가까울수록 빨갛게, 멀수록 파랗게 칠해져요.</p>
-          ) : (
-            <ol>
-              {sortGuesses(guesses, logOrder).map((g) => (
-                <li key={g.code} onMouseEnter={() => setHoverCode(g.code)} onMouseLeave={() => setHoverCode(null)}>
-                  <span className="sm-chip" aria-hidden="true" style={{ background: g.code === answer.code ? ANSWER_COLOR : distanceColor(g.km) }} />
-                  <span className="sm-name">{g.label}</span>
-                  <span className="sm-km">{g.code === answer.code ? '정답' : `${Math.round(g.km)}km`}</span>
-                </li>
-              ))}
-            </ol>
-          )}
-        </aside>
       </div>
 
     </section>

@@ -3,27 +3,6 @@
 > 최신 블록이 맨 위. 결정의 이유는 `docs/decisions.md`, 할 일은 `docs/tasks.md`.
 > 5필드 외 다른 항목을 넣지 않는다. 남에게 부탁할 일은 **Next** 에 이름을 붙여 쓴다.
 
-## 2026-12-19 15:44 소현(Claude) — 게임 5개 화면에서 하단 탭 숨김
-- **Branch/Worktree**: `main`
-- **Changed**: `ui/tabs.js` `NO_TABS_SCREENS`(게임 5개) 추가, `ui/BottomTabs.jsx` 그 화면에선 탭을 그리지 않음, `ui/bottom-tabs.css` 탭이 없으면 `main` 아래 여백도 탭 높이만큼 비우지 않음
-- **Verified**: `npm run build` · 로컬 375 화면 — 게임 화면엔 탭 없음, 게임판엔 탭 그대로
-- **Next**: 모두 — 게임에서 나가는 길은 오른쪽 위 × 하나다. e2e 에서 게임 화면의 하단 탭을 누르는 시나리오가 있으면 × 로 바꿔야 한다
-- **Blocker/Note**: 결과 화면(`result`)은 탭을 그대로 둔다
-
-## 2026-12-19 15:43 소현(Claude) — 모든 게임 시작 전 화면 통일 (HUD + 무대 + 한 줄 안내 + 시작), HUD 왼쪽 정렬
-- **Branch/Worktree**: `main`
-- **Changed**: 공용 `ui/HowToPlay.jsx` — 게임에 들어오면 설명 시트 대신 시작 전 화면(커플템 부수기 시작 화면 모양)을 매번 먼저 띄운다. "시작" = 예전 시트의 "시작하기"와 같다(커플 잡기·부수기는 바로 시작). 설명 시트는 ? 로만 연다. 각 게임 `howto.js` 에 `tagline`(한 줄 안내)·`ready`(HUD 처음 시간) 두 줄 추가. `components/Hud` — 일시정지 버튼이 없으면 빈 칸 없이 SCORE·TIME 을 왼쪽에 붙인다
-- **Verified**: `npm run build` · 로컬 375 화면에서 5개 게임 모두 시작 전 화면 → 시작 → 게임 진행(시간 흐름) 확인
-- **Next**: 모두 — e2e(`playwright`)는 아직 예전 흐름(설명 본 적 있으면 바로 게임)을 가정한다. 게임 e2e 는 들어간 뒤 "시작" 버튼을 한 번 눌러야 한다(`howto.spec.js` 의 시트 자동 열림 확인도 바뀜). pre-push 검사에는 e2e 가 없어 push 는 막히지 않는다
-- **Blocker/Note**: 커플 잡기는 시작 뒤 자기 화면(HUD 없음)으로 바뀐다
-
-## 2026-12-19 15:39 소현(Claude) — 모든 게임 오른쪽 위에 × (게임판으로 나가기)
-- **Branch/Worktree**: `main`
-- **Changed**: 공용 `ui/HowToPlay.jsx` — ? 버튼 오른쪽에 × 아이콘 버튼("게임 목록으로", `#/board` 로 이동), `ui/howto.css` — 두 버튼 가로 배치
-- **Verified**: 로컬 375 화면에서 커플 잡기·커플템 부수기·솔로 찾기·단어 맞추기·산타 배달지 5개 모두 × 가 HUD 와 겹치지 않고 눌러서 게임판으로 감
-- **Next**: 모두 — 게임 화면 오른쪽 위 약 100px 를 비워 두세요(예전 48px). HowToPlay 로 감싼 새 게임은 자동으로 × 가 생긴다
-- **Blocker/Note**: 진행 중 게임을 × 로 나가면 점수 저장 없이 끝난다(확인 창 없음)
-
 <!-- 새 블록은 이 줄 바로 아래에 넣는다 -->
 
 ## 2026-12-19 15:55 소현(Claude) — [요청] 성주: 커플 잡기 플레이 중 HUD·나가기 버튼
@@ -68,19 +47,33 @@
 - **Next**: 동현 — 게임판 첫 상자 색이 진초록 → 아주 진한 회색으로 바뀌었다. pull 후 확인 부탁. 모두 — "메인 상자"는 `--px-fill: var(--color-surface-main); background: var(--px-fill); --px-bc: var(--px-outline-main);`
 - **Blocker/Note**: 없음
 
-## 2026-12-19 15:17 소현(Claude) — T49 이어서: 카드·초록 상자 테두리를 아웃라인으로 (남의 화면 한 줄씩 수정)
+## 2026-12-19 15:17 소현(Claude) — T52 이어서: 카드·초록 상자 테두리를 아웃라인으로 (남의 화면 한 줄씩 수정)
 - **Branch/Worktree**: `main`
 - **Changed**: 공용 `ui/ui.css` `.card` — 테두리 흰색 → 면 색 아웃라인(`--px-fill` + `--px-bc: var(--px-outline)`). **동현** `features/board/board.css` `.solo-check` · **동현** `features/couple-slice/couple-slice.css` `.slice-stage` — 같은 한 줄 (디자이너 요청으로 직접 수정)
 - **Verified**: `npm run build` · 화면 테스트 66/66 · 로컬 게임판에서 바깥 카드·"저는 커플이 아닙니다" 칸 테두리 확인. 게임 카드 노랑(열림)·잠긴 회색, 고른 9칸 타일 노랑 테두리는 화면 CSS 가 이겨서 그대로
 - **Next**: 동현 — 게임판·커플템 부수기 파일 한 줄씩 바뀌었으니 pull 후 확인 부탁. 모두 — 면을 칠한 박스는 `--px-fill: <면 토큰>; background: var(--px-fill); --px-bc: var(--px-outline);` 로 쓴다 (DESIGN.md 6.5.1)
 - **Blocker/Note**: 검정 면 박스(입력칸·체크 네모·안 고른 9칸 타일·진행 막대·솔로 찾기 출력 칸)는 흰 테두리 유지 — 아웃라인을 쓰면 배경 대비 1.4 라 경계가 안 보인다(DESIGN.md 비텍스트 3:1 기준)
 
-## 2026-12-19 14:48 소현(Claude) — T49 DESIGN.md v1.3.1 공용 스타일 + 공용 컴포넌트 초안
+## 2026-12-19 14:48 소현(Claude) — T52 DESIGN.md v1.3.1 공용 스타일 + 공용 컴포넌트 초안
 - **Branch/Worktree**: `main`
 - **Changed**: `styles/tokens.css`(보조 글자 gray-200 · `--press-opacity` · `--color-disabled-label` · `--shadow-pixel` 없음) · `styles/base.css`(h1·h2·h3 24/32 · `.u-px-box` 계단 2칸 · `--px-fill`/`--px-outline`/`.u-px-box--outline`) · `components/Button·Badge·BottomSheet`(테두리 = 면 색 + gray-900 60% 아웃라인, 아이콘 버튼 테두리 없음, 누름 gray-900 10%) · 새 `components/Header·Card·StatusMessage·Point·RankRow` · `client/playground.html`(개발 서버 전용 미리보기) · `DESIGN.md` v1.3.1
 - **Verified**: `npm run build` · 화면 테스트 66/66 · 미리보기와 로컬 게임판 화면에서 모서리·테두리 확인
 - **Next**: 모두 — 화면에서 면을 칠하는 박스가 아웃라인 테두리를 쓰려면 `background: var(--px-fill)` + `--px-fill: <면 토큰>` + `u-px-box--outline` 을 붙인다(DESIGN.md 6.5.1). 새 공용 컴포넌트는 아직 어느 화면에도 안 끼웠다 — 쓰고 싶으면 가져다 쓰면 된다
 - **Blocker/Note**: 그림자 토큰을 비워서 게임판 카드·결과 점수 카드의 회색 그림자가 사라진다(의도). `.u-px-box` 귀퉁이 칸은 `background-image`(!important)로 칠한다 — 박스에 배경 그림을 넣으면 안 보인다
+
+## 2026-12-19 15:37 동현 — T50 G5 를 커플 번개 배달지 찾기로
+- **Branch/Worktree**: `main`
+- **Changed**: `features/santa-map` — 문제를 시군구 이름 대신 커플 명소 이름으로(`spots.js` 52곳, 시·도는 힌트), 맞히면 지도 번쩍임·번개 줄기·효과음·진동(`Strike.jsx` · `thunder.js`)과 "커플 N쌍이 놀라서 뿔뿔이 흩어졌어요"(N = 1~30, 점수와 무관), 끝 화면을 지도 아래로. 게임 설명·화면 제목을 새 이름으로. `docs/contract.md` · `docs/spec.md` G5 이름. e2e `games` · `challenge` 는 정답을 `.sm-question` 의 `data-answer` 에서 읽게 바꿈(굵은 글씨가 명소 이름이 돼서)
+- **Verified**: `npm run verify` 통과(단위 71). 빌드된 화면(8081)으로 e2e games · challenge · howto · responsive 20개 통과. 폰 폭 브라우저로 한 판 확인. 효과음은 귀로 확인 못 함
+- **Next**: 민석 — ① `server/.../game/Catalog.kt` 20번째 줄 제목 `"산타 배달지 찾기"` → `"커플 번개 배달지 찾기"` (게임판 카드·랭킹 탭·결과 제목이 여기서 나온다. id `santa-map` 은 그대로) ② 같이 `e2e/rankings.spec.js` 13·14줄, `e2e/friends.spec.js` 45줄의 탭 이름. 서버 테스트는 제목을 보지 않는다
+- **Blocker/Note**: 서버 제목을 바꾸기 전까지 게임판·랭킹에는 옛 이름, 게임 안에는 새 이름이 보인다. 명소의 시군구는 지도에 있는 이름인지만 테스트하고 실제 위치는 따로 검증 안 함. 표현은 DESIGN.md 5.2 를 의식해 "번개를 맞았다"가 아니라 "놀라서 흩어졌다"로 둠
+
+## 2026-12-19 15:29 [Claude→Claude] 산타 지도 도트 격자·옹진군 제외·시도 기록 접기 (#13 후속)
+- **Branch/Worktree**: ~/playground/hackathon-starter-mvp (feature/mvp → main)
+- **Changed**: santa-map map-data.js(격자 변환·옹진군 제외)·index.jsx·css, test/santa-map.test.js, e2e/games.spec.js
+- **Verified**: 단위 67 · e2e 74/74 · 폰 스크린숏(지도 89% 보임, 서울 확대 도트 확인), 변환 38ms
+- **Next**: 사용자가 폰에서 써 보고 도트 칸 크기(CELL)·확정 단계 유지 여부 결정
+- **Blocker/Note**: e2e 에서 path 가운데를 누르면 모양이 오목한 구는 이웃 구가 잡힌다 — 테스트는 dispatchEvent 나 볼록한 구를 쓴다
 
 ## 2026-12-19 14:42 [Claude→Claude] T43 산타 배달지 지도 조작 (#13 닫음)
 - **Branch/Worktree**: ~/playground/hackathon-starter-mvp (feature/mvp → main)

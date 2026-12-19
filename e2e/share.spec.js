@@ -4,7 +4,7 @@ import { test, expect } from '@playwright/test';
 
 async function playerWithTree(request, nickname) {
   const { playerId, token } = await (await request.post('/api/players', { data: { nickname } })).json();
-  await request.post('/api/scores', { headers: { 'X-Player-Token': token }, data: { playerId, gameId: 'xmas-word', score: 6 } });
+  await request.post('/api/scores', { headers: { 'X-Player-Token': token }, data: { playerId, gameId: 'couple-split', score: 6 } });
   await request.post(`/api/tree/${playerId}/ornaments`, { headers: { 'X-Player-Token': token }, data: { itemId: 'ball', x: 0.5, y: 0.5 } });
   return playerId;
 }
@@ -36,7 +36,7 @@ test('공유 시트가 있으면 트리 링크와 PNG 그림을 함께 보낸다
   await expect(first).toHaveAttribute('aria-label', 'e2e공유의 트리');
 
   await page.goto('/#/rankings');
-  await page.getByRole('tab', { name: /단어 맞추기/ }).click();
+  await page.getByRole('tab', { name: /커플 갈라놓기/ }).click();
   await page.getByRole('button', { name: '내 순위 공유하기' }).click();
   expect((await page.evaluate(() => window.__shared)).text).toMatch(/\d+위, \d+점/);
 });
@@ -58,10 +58,10 @@ test('공유 시트가 없으면(PC) 글과 링크를 클립보드에 복사한�
 test('게임 결과 화면에서 점수와 순위를 공유한다', async ({ page, request }) => {
   const { playerId, token } = await (await request.post('/api/players', { data: { nickname: 'e2e결과' } })).json();
   await page.addInitScript((t) => localStorage.setItem('playerToken', t), token); // 쓰기 토큰 (T45)
-  const saved = await (await request.post('/api/scores', { headers: { 'X-Player-Token': token }, data: { playerId, gameId: 'xmas-word', score: 6 } })).json();
+  const saved = await (await request.post('/api/scores', { headers: { 'X-Player-Token': token }, data: { playerId, gameId: 'couple-split', score: 6 } })).json();
   await page.addInitScript(([id, result]) => {
     localStorage.setItem('playerId', id);
-    sessionStorage.setItem('lastResult', JSON.stringify({ gameId: 'xmas-word', score: 6, ...result }));
+    sessionStorage.setItem('lastResult', JSON.stringify({ gameId: 'couple-split', score: 6, ...result }));
     navigator.share = async (d) => { window.__shared = { text: d.text, url: d.url }; };
   }, [playerId, saved]);
 
@@ -69,5 +69,5 @@ test('게임 결과 화면에서 점수와 순위를 공유한다', async ({ pag
   await page.getByRole('button', { name: '결과 공유하기' }).click();
   const shared = await page.evaluate(() => window.__shared);
   expect(shared.text).toMatch(/6점, \d+위예요/);
-  expect(shared.url).toContain('#/xmas-word');
+  expect(shared.url).toContain('#/couple-split');
 });

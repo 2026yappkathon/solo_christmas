@@ -27,7 +27,7 @@ class TreesControllerTest(@Value("\${local.server.port}") private val port: Int)
     private fun joinWithTree(nickname: String): String {
         val id = Regex("\"playerId\":\"(p_[0-9a-f]{8})\"")
             .find(send("POST", "/api/players", """{"nickname":"$nickname"}""").body())!!.groupValues[1]
-        send("POST", "/api/scores", """{"playerId":"$id","gameId":"xmas-word","score":0}""")
+        send("POST", "/api/scores", """{"playerId":"$id","gameId":"couple-split","score":0}""")
         send("POST", "/api/tree/$id/ornaments", """{"itemId":"snow","x":0.5,"y":0.5}""")
         return id
     }

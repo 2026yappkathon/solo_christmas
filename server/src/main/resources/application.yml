@@ -1,5 +1,10 @@
 server:
   port: ${PORT:8081}
+  tomcat:
+    # 무료 서버는 CPU 0.1개라 스레드가 많으면 문맥 전환과 스택 메모리만 늘어난다. 넘치는 연결은 대기열에서 기다린다.
+    threads:
+      max: 50
+    accept-count: 300
 
 spring:
   config:

@@ -61,12 +61,22 @@ DESIGN.md 규칙대로 만든 도트 PNG 가 들어가 있다 (1도트 = 1px 원
 3. **복사** → `client/src/features/solo-find/scenes.js` 의 그 장면 `targets` 를 붙여 넣은 내용으로 바꾼다. 좌표는 브라우저 console 에도 찍힌다
 4. 게임으로 돌아가 다섯 명이 모두 맞는지 눌러 본다 (`node --test` 가 5명·범위·겹침을 검사한다)
 
-## G4 단어 맞추기 `xmas-word/` · G5 배달지 찾기 `santa-map/`
+## G4 커플 갈라놓기 `couple-split/` (도트 1차본 들어감)
+
+`scripts/couple-split-sprites.mjs` 로 만든 2배 도트 그림이다. 같은 이름으로 덮어쓰면 바뀐다.
 
 | 파일 | 용도 | 자리표시 |
 |---|---|---|
-| `xmas-word/title.png` | 제목 옆 아이콘 | 🎄 |
-| `xmas-word/win.png` · `xmas-word/lose.png` | 맞혔을 때 / 못 맞혔을 때 결과 그림 | 🎁 / ☃️ |
+| `couple-split/man.png` · `woman.png` | 커플 둘 (나란히 붙는다) | 👨 / 👩 |
+| `couple-split/man_hit.png` · `woman_hit.png` | 갈라졌을 때 놀란 모습 | 👨 / 👩 |
+| `couple-split/heart.png` · `heart_left.png` · `heart_right.png` | 둘 사이 하트, 쪼개진 반쪽 | ❤️ / 💔 |
+| `couple-split/solo.png` · `solo_hit.png` | 솔로, 인어공주 자세로 우는 솔로 | 🧍 / 😭 |
+| `couple-split/runner_1.png` · `runner_2.png` | 달리는 캐릭터 뒷모습 2장 | 🏃 |
+
+## G5 배달지 찾기 `santa-map/`
+
+| 파일 | 용도 | 자리표시 |
+|---|---|---|
 | ~~`santa-map/map.png`~~ | 필요 없음 — 지도는 시군구 경계 데이터(통계청 SGIS 2018)로 코드가 그린다 | — |
 | `santa-map/santa.png` | 문제 옆 산타 | 🎅 |
 | `santa-map/gift.png` | 배달 성공 | 🎁 |

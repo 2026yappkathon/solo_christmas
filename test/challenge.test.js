@@ -11,7 +11,7 @@ test('도전장 링크는 게임 화면 주소에 닉네임과 점수를 붙인�
 });
 
 test('만든 링크를 다시 읽으면 같은 도전장이다 (특수문자 닉네임 포함)', () => {
-  const hash = `#/${challengePath('xmas-word', '눈&사람=1', 55)}`;
+  const hash = `#/${challengePath('couple-split', '눈&사람=1', 55)}`;
   assert.deepEqual(readChallenge(hash), { nickname: '눈&사람=1', score: 55 });
 });
 

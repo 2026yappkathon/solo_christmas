@@ -1,5 +1,6 @@
 package app.features.snapshot
 
+import app.features.friends.FriendStore
 import app.features.game.GameState
 import app.features.game.GameStore
 import app.features.trees.LikeStore
@@ -17,13 +18,14 @@ data class Snapshot(
     val takenAt: String = "",
     val game: GameState = GameState(),
     val likes: Map<String, List<String>> = emptyMap(),
+    val friends: Map<String, List<String>> = emptyMap(),
 )
 
 const val SNAPSHOT_VERSION = 1
 
 @RestController
 @RequestMapping("/api/snapshot")
-class SnapshotController(private val store: GameStore, private val likes: LikeStore) {
+class SnapshotController(private val store: GameStore, private val likes: LikeStore, private val friends: FriendStore) {
     @GetMapping
-    fun snapshot() = Snapshot(SNAPSHOT_VERSION, Instant.now().toString(), store.exportState(), likes.exportState())
+    fun snapshot() = Snapshot(SNAPSHOT_VERSION, Instant.now().toString(), store.exportState(), likes.exportState(), friends.exportState())
 }

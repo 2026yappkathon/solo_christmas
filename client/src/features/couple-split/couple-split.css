@@ -1,0 +1,103 @@
+/* G4 커플 갈라놓기. 색·간격은 styles/tokens.css 토큰만 쓴다. 움직임은 steps, opacity 는 0 과 1 만 (DESIGN.md). */
+.split-stage {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  aspect-ratio: 3 / 4;
+  background: var(--color-surface);
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+}
+.split .is-pixel { image-rendering: pixelated; display: block; max-width: none; }
+
+/* 줄 하나 = 누르는 칸 하나. 줄 사이 점선이 아래로 흘러 달리는 느낌을 준다 */
+.split-lane { height: 100%; border: 0; padding: 0; background: none; cursor: pointer; }
+.split-lane + .split-lane {
+  background: repeating-linear-gradient(var(--color-text) 0 24px, transparent 24px 48px) 0 var(--road) / var(--dot) 48px repeat-y;
+}
+
+.split-at { position: absolute; translate: -50% -50%; pointer-events: none; }
+.split-runner { transition: left var(--dur-1) steps(3, end); z-index: 1; }
+.split-at[data-hit='true'] { z-index: 2; }
+.split-run { display: grid; }
+.split-run > * { grid-area: 1 / 1; animation: split-step 0.3s steps(1, end) infinite; }
+.split-run > :last-child { animation-delay: -0.15s; }
+.split-ouch { display: block; animation: split-blink 0.4s steps(1, end); }
+
+/* 솔로와 안 부딪히고 버틸수록 오르는 속도 단계 */
+.split-speed {
+  position: absolute;
+  left: var(--space-2);
+  bottom: var(--space-2);
+  z-index: 2;
+  padding: 0 var(--space-2);
+  background: var(--color-bg);
+  color: var(--color-text);
+  pointer-events: none;
+  animation: split-bump 0.2s steps(1, end);
+}
+.split-speed.is-max { background: var(--color-accent); color: var(--color-on-accent); }
+
+/* 커플: 둘이 붙어 있다가 부딪히면 양옆으로 밀려나고 하트가 쪼개진다 */
+.split-couple { position: relative; display: flex; }
+.split-heart { position: absolute; left: 24px; top: 28px; }
+.split-heart-left, .split-heart-right { position: absolute; left: 24px; top: 16px; }
+.split-heart-right { left: 40px; }
+.is-split .split-man { animation: split-left 0.6s steps(4, end) forwards; }
+.is-split .split-woman { animation: split-right 0.6s steps(4, end) forwards; }
+.is-split .split-heart-left { animation: split-drop-left 0.6s steps(5, end) forwards; }
+.is-split .split-heart-right { animation: split-drop-right 0.6s steps(5, end) forwards; }
+
+/* 솔로: 인어공주 자세로 주저앉아 흐느낀다 */
+.split-cry { animation: split-sob 0.4s steps(1, end) infinite; }
+
+.split-pop {
+  position: absolute;
+  left: 50%;
+  top: -32px;
+  translate: -50% 0;
+  padding: 0 var(--space-1);
+  background: var(--color-bg);
+  color: var(--color-accent);
+  font-size: var(--font-title-s);
+  line-height: var(--lh-title-s);
+  animation: split-rise 0.6s steps(4, end) forwards;
+}
+.split-pop.is-bad { background: var(--color-danger); color: var(--color-text); }
+
+.split-hurt {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border: var(--border-width) solid var(--color-danger);
+  opacity: 0;
+  animation: split-blink 0.4s steps(1, end);
+}
+
+.split-cover {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  padding: var(--space-6);
+  align-content: center;
+  justify-items: center;
+  text-align: center;
+  background: var(--color-bg);
+}
+.split-final { font-size: var(--font-title-l); line-height: var(--lh-title-l); }
+/* 연타하던 손가락이 버튼을 눌러 점수를 못 보고 넘어가지 않게 잠깐 뒤에 보인다 */
+.split-done button { animation: split-wait 0.8s steps(1, end); }
+/* 게임 중에는 도움말(?) 버튼을 숨긴다 */
+.howto-frame:has(.split.is-playing) .howto-open { display: none; }
+
+@keyframes split-bump { 0% { transform: scale(1.5); } }
+@keyframes split-step { 0% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@keyframes split-blink { 0%, 50% { opacity: 1; } 25%, 75% { opacity: 0; } }
+@keyframes split-left { 50%, 100% { transform: translateX(-32px); } }
+@keyframes split-right { 50%, 100% { transform: translateX(32px); } }
+@keyframes split-drop-left { to { transform: translate(-8px, 40px) rotate(-45deg); } }
+@keyframes split-drop-right { to { transform: translate(8px, 40px) rotate(45deg); } }
+@keyframes split-sob { 50% { transform: translateY(2px); } }
+@keyframes split-rise { to { transform: translateY(-16px); } }
+@keyframes split-wait { 0% { visibility: hidden; } 100% { visibility: visible; } }

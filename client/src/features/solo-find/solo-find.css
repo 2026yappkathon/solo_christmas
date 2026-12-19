@@ -53,6 +53,32 @@
   pointer-events: none;
 }
 
+/* 정오 결투 — 커플은 자기 차례에 사라지고 그 자리에 총알 구멍이 뚫린다. 차례(animation-delay)는 JS 가 준다.
+   steps 로 끊고 transform·opacity 만 움직인다(11장). 움직임 줄이기면 JS 가 delay 를 0 으로 줘 한 번에 뚫린다. */
+.sf-shot { animation: sf-vanish var(--dur-1) var(--ease-step-1) both; }
+.sf-hole { position: absolute; translate: -50% -50%; line-height: 0; pointer-events: none;
+  animation: sf-hole-in var(--dur-2) var(--ease-step-2) both; }
+.sf-hole-art { display: block; }
+@keyframes sf-vanish { to { opacity: 0; } }
+@keyframes sf-hole-in { from { opacity: 0; transform: scale(1.5); } to { opacity: 1; transform: scale(1); } }
+.sf-duel-call {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  translate: -50% -50%;
+  margin: 0;
+  padding: var(--space-2) var(--space-4);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-size: var(--font-title-m);
+  line-height: var(--lh-title-m);
+  font-weight: var(--font-weight-bold);
+  white-space: nowrap;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sf-shot, .sf-hole { animation-duration: var(--dur-0); }
+}
+
 .sf-tools { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: var(--space-4); margin-top: var(--space-6); }
 
 .sf-end { display: grid; justify-items: center; gap: var(--space-4); margin-top: var(--space-6); text-align: center;

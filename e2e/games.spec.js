@@ -28,27 +28,19 @@ test('서버가 뜨고 게임 5개가 열려 있다', async ({ request }) => {
   expect(schedule.games).toHaveLength(5);
 });
 
-test('단어 맞추기: 몇 줄 틀리고 포기한 뒤 결과 보기를 누르면 0점이 저장되고 결과 화면으로 간다', async ({ page, request }) => {
-  await enterAs(page, await join(request, 'e2e단어'));
-  await page.goto('/#/xmas-word');
-  const hint = await page.getByText(/자모 \d+칸/).textContent();
-  const cells = Number(hint.match(/자모 (\d+)칸/)[1]);
-  const firstKey = page.locator('.xw-key:not(.xw-wide)').first();
-
-  // 횟수 제한이 없으므로 몇 줄 틀린 뒤 스스로 포기한다.
-  for (let row = 0; row < 3; row += 1) {
-    for (let i = 0; i < cells; i += 1) await firstKey.click();
-    await page.getByRole('button', { name: '입력' }).click();
-  }
-  await expect(page.getByText('시도 3번')).toBeVisible();
-
-  await page.getByRole('button', { name: '포기하기' }).click();
-  await expect(page.getByText('0점', { exact: true })).toBeVisible();
-  const saved = scoreSaved(page, 'xmas-word');
+test('커플 갈라놓기: 한 판이 끝나면 점수가 먼저 보이고 결과 보기를 누르면 저장된다', async ({ page, request }) => {
+  test.setTimeout(90_000); // 한 판 35초
+  await enterAs(page, await join(request, 'e2e갈라'));
+  await page.goto('/#/couple-split');
+  await page.getByRole('button', { name: '시작', exact: true }).click();
+  await page.getByRole('button', { name: '왼쪽 줄' }).click();
+  await expect(page.getByText(/^\d+점$/)).toBeVisible({ timeout: 60_000 });
+  const score = Number((await page.getByText(/^\d+점$/).textContent()).replace('점', ''));
+  const saved = scoreSaved(page, 'couple-split');
   await page.getByRole('button', { name: '결과 보기' }).click();
   const res = await saved;
   expect(res.status()).toBe(200);
-  expect(res.request().postDataJSON().score).toBe(0);
+  expect(res.request().postDataJSON().score).toBe(score);
   await expect(page).toHaveURL(/#\/result$/);
 });
 
@@ -63,7 +55,7 @@ test('산타 배달지: 몇 곳 고르다 포기하면 0점이 저장되고 칭�
   await page.goto('/#/santa-map');
 
   const map = page.locator('svg[aria-label="대한민국 시군구 지도"]');
-  const answer = await page.locator('.sm-question strong').textContent();
+  const answer = await page.locator('.sm-question').getAttribute('data-answer');
   const picks = SANTA_PICKS.filter((label) => label !== answer).slice(0, SANTA_TRIES);
   for (const label of picks) await map.locator(`path[aria-label="${label}"]`).click();
   await expect(page.getByText(`시도 ${SANTA_TRIES}`)).toBeVisible();
@@ -104,7 +96,7 @@ test('산타 배달지: 시도 버튼으로 확대하고, 손가락으로 누르
   await provinces.getByRole('button', { name: '전국' }).click();
   await expect(zoomLayer).toHaveAttribute('transform', /scale\(1\)/);
 
-  const answer = await page.locator('.sm-question strong').textContent();
+  const answer = await page.locator('.sm-question').getAttribute('data-answer');
   const pick = SANTA_PICKS.find((label) => label !== answer);
   if (info.project.name === 'phone') {
     await map.locator(`path[aria-label="${pick}"]`).tap();
@@ -118,4 +110,23 @@ test('산타 배달지: 시도 버튼으로 확대하고, 손가락으로 누르
     await map.locator(`path[aria-label="${pick}"]`).click();
     await expect(page.getByText('시도 1')).toBeVisible();
   }
+});
+
+// 시도 기록은 지도 위에 두고 처음엔 3개만, "모두 보기"로 펼친다 (폰에서 지도가 밀려나지 않게)
+test('산타 배달지: 시도 기록은 3개까지만 보이고 모두 보기로 펼치고 접는다', async ({ page, request }) => {
+  const playerId = await join(request, 'e2e산타3');
+  await enterAs(page, playerId);
+  await page.goto('/#/santa-map');
+  const map = page.locator('svg[aria-label="대한민국 시군구 지도"]');
+  const answer = await page.locator('.sm-question strong').textContent();
+  const picks = [...SANTA_PICKS, '전라남도 순천시'].filter((label) => label !== answer).slice(0, 4);
+  for (const label of picks) await map.locator(`path[aria-label="${label}"]`).click();
+  await expect(page.getByText('시도 4')).toBeVisible();
+
+  const rows = page.locator('.sm-log li');
+  await expect(rows).toHaveCount(3);
+  await page.getByRole('button', { name: '전체 4' }).click();
+  await expect(rows).toHaveCount(4);
+  await page.getByRole('button', { name: '접기' }).click();
+  await expect(rows).toHaveCount(3);
 });

@@ -16,7 +16,7 @@ val GAMES = listOf(
     GameInfo("couple-catch", "커플 잡기", 40, christmasEve(17)),
     GameInfo("couple-slice", "커플템 부수기", 100, christmasEve(18)),
     GameInfo("solo-find", "솔로 찾기", 100, christmasEve(19)),
-    GameInfo("xmas-word", "크리스마스 단어 맞추기", 100, christmasEve(20)),
+    GameInfo("couple-split", "커플 갈라놓기", 100, christmasEve(20)),
     GameInfo("santa-map", "산타 배달지 찾기", 100, christmasEve(21)),
 )
 

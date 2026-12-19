@@ -1,4 +1,4 @@
-// G3 솔로 찾기 — 커플로 꽉 찬 장면에서 혼자인 사람 5명을 찾는다. 시간·기회 제한 없이 다 찾거나 포기할 때까지.
+// G3 솔로 찾기 — 솔로 천국, 커플 지옥. 커플로 꽉 찬 장면에서 혼자인 사람 5명을 찾아 방어막을 씌우고, 다 찾으면 정오 결투로 커플 자리에 총알 구멍을 낸다(duel.js).
 // 점수는 틀린 횟수와 걸린 시간으로 깎는다. 장면은 판마다 무작위(scenes.js). 판정·점수는 game.js 의 순수 함수.
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { assetUrl } from '../../ui/Asset.jsx';
@@ -8,7 +8,8 @@ import Button from '../../components/Button/Button.jsx';
 import Badge from '../../components/Badge/Badge.jsx';
 import Hud, { mmss } from '../../components/Hud/Hud.jsx';
 import Backdrop from './backdrops.jsx';
-import { Solo, Couple, Ring } from './pixels.jsx';
+import { Solo, Couple, Ring, BulletHole } from './pixels.jsx';
+import { duelPlan, primeGunfire, playGunfire } from './duel.js';
 import { SCENES } from './scenes.js';
 import {
   TARGET_COUNT, HINT_PENALTY_SECONDS,
@@ -79,8 +80,11 @@ function Round({ scene, onRestart }) {
   const [misses, setMisses] = useState([]); // 틀린 자리 ✕ 표시 [{ id, x, y }]
   const [hint, setHint] = useState(null); // 깜박이는 정답 인덱스
   const [hintUsed, setHintUsed] = useState(false);
+  const [duel, setDuel] = useState(null); // 다 찾은 뒤 결투 단계: null · 'call'(정적) · 'fire'(연사) · 'done'
+  const [plan, setPlan] = useState(null);
   const sceneRef = useRef(null);
   const missId = useRef(0);
+  const audioRef = useRef(null);
 
   const imageUrl = assetUrl(scene.image);
   const status = gameStatus({ foundCount: found.size, gaveUp });
@@ -89,6 +93,8 @@ function Round({ scene, onRestart }) {
   const score = scoreFor(status, missCount, seconds);
   // HUD SCORE = 지금 다 찾으면 받을 점수. 시간이 흐르고 오답이 쌓일수록 줄어든다. 끝나면 실제 점수.
   const hudScore = playing ? scoreFor('won', missCount, seconds) : score;
+  const shooting = duel === 'fire' || duel === 'done';
+  const ended = status === 'gaveUp' || duel === 'done';
 
   useEffect(() => {
     if (!playing) return;
@@ -96,10 +102,27 @@ function Round({ scene, onRestart }) {
     return () => clearInterval(timer);
   }, [playing]);
 
+  // 다 찾으면 정오 결투: 정적 → 커플 자리에 총알 구멍(소리와 함께) → 끝 화면. 포기하면 결투 없이 바로 끝 화면.
+  useEffect(() => {
+    if (status !== 'won') return undefined;
+    const next = duelPlan(scene.decoys, window.matchMedia(REDUCED_MOTION).matches);
+    setPlan(next);
+    setDuel('call');
+    const fire = setTimeout(() => {
+      setDuel('fire');
+      playGunfire(audioRef.current, next.delays);
+    }, next.callMs);
+    const done = setTimeout(() => setDuel('done'), next.totalMs);
+    return () => { clearTimeout(fire); clearTimeout(done); };
+  }, [status, scene.decoys]);
+
   function find(index) {
     if (!playing || found.has(index)) return;
     // 마지막 한 명이면 시계를 그 순간에 멈춘다 (다음 틱까지 기다리지 않게).
-    if (found.size + 1 >= TARGET_COUNT) setNow(Date.now());
+    if (found.size + 1 >= TARGET_COUNT) {
+      setNow(Date.now());
+      audioRef.current = primeGunfire(); // 클릭 안에서 깨워야 소리가 난다
+    }
     setFound((prev) => new Set(prev).add(index));
   }
 
@@ -154,7 +177,7 @@ function Round({ scene, onRestart }) {
         aria-label={scene.title}
         onClick={clickScene}
       >
-        <SceneArt scene={scene} imageUrl={imageUrl} />
+        <SceneArt scene={scene} imageUrl={imageUrl} shotDelays={shooting ? plan.delays : null} />
         {scene.targets.map((target, index) => {
           const isFound = found.has(index);
           const missed = !playing && !isFound;
@@ -170,7 +193,7 @@ function Round({ scene, onRestart }) {
                 style={spotStyle(target)}
                 onClick={(event) => clickTarget(event, index)}
               >
-                {(isFound || hint === index || missed) && <Ring dashed={missed} />}
+                {(isFound || hint === index || missed) && <Ring dashed={missed} shield={isFound} />}
               </button>
             </Fragment>
           );
@@ -180,6 +203,17 @@ function Round({ scene, onRestart }) {
             ✕
           </span>
         ))}
+        {shooting && scene.decoys.map((decoy, i) => (
+          <span
+            key={`hole-${decoy.x}-${decoy.y}`}
+            className="sf-hole"
+            style={{ left: pct(decoy.x), top: pct(decoy.y), animationDelay: `${plan.delays[i]}ms` }}
+            aria-hidden="true"
+          >
+            <BulletHole />
+          </span>
+        ))}
+        {duel === 'call' && <p className="sf-duel-call" role="status">정오다.</p>}
       </div>
 
       {playing && (
@@ -193,12 +227,16 @@ function Round({ scene, onRestart }) {
         </div>
       )}
 
-      {!playing && (
+      {ended && (
         <div className="sf-end">
           {status === 'won'
             ? <Badge size="m" variant="accent">CLEAR!</Badge>
             : <Badge size="m" variant="muted">아깝다</Badge>}
-          <p className="sf-end-message">{status === 'won' ? '산타보다 손이 빨라요.' : '눈사람도 한 번에는 못 쌓아요.'}</p>
+          <p className="sf-end-message">
+            {status === 'won'
+              ? `커플 ${scene.decoys.length}쌍을 지옥으로 보냈어요. 크리스마스를 탈환했어요.`
+              : '눈사람도 한 번에는 못 쌓아요.'}
+          </p>
           <p className="sf-end-stats">{endMessage(status, score, found.size, missCount, seconds)}</p>
           <div className="sf-end-actions">
             <SaveScoreButton gameId={GAME_ID} score={score} />
@@ -214,26 +252,32 @@ function Round({ scene, onRestart }) {
 }
 
 function endMessage(status, score, foundCount, missCount, seconds) {
-  if (status === 'won') return `다 찾았어요. ${mmss(seconds)} · 오답 ${missCount}번 · ${score}점`;
+  if (status === 'won') return `방어막 안 솔로 ${foundCount}명은 무사해요. ${mmss(seconds)} · 오답 ${missCount}번 · ${score}점`;
   return `포기했어요. ${foundCount}명 찾음 · 0점. 빨간 점선이 못 찾은 사람이에요.`;
 }
 
 // 배경 그림. 디자이너 그림이 있으면 그 그림(사람이 그려져 있다), 없으면 SVG 배경 + 도트 커플.
-function SceneArt({ scene, imageUrl }) {
+// shotDelays 가 있으면 결투 중이다 — 커플이 자기 차례(ms)에 사라진다.
+function SceneArt({ scene, imageUrl, shotDelays = null }) {
   if (imageUrl) return <img className="sf-art" src={imageUrl} alt="" draggable={false} />;
   return (
     <>
       <Backdrop id={scene.id} />
-      {scene.decoys.map((decoy, i) => <Person key={`${decoy.x}-${decoy.y}`} spot={decoy} seed={i} />)}
+      {scene.decoys.map((decoy, i) => (
+        <Person key={`${decoy.x}-${decoy.y}`} spot={decoy} seed={i} shotDelay={shotDelays?.[i]} />
+      ))}
     </>
   );
 }
 
 // solo 면 혼자인 사람, 아니면 커플. seed 로 옷 색이 달라진다. 정답 사람은 커플과 색이 겹치지 않게 seed 를 띄운다.
 const SOLO_SEED_OFFSET = 1;
-function Person({ spot, solo = false, seed, popped = false }) {
+function Person({ spot, solo = false, seed, popped = false, shotDelay }) {
+  const shot = shotDelay !== undefined;
+  const classes = ['sf-person', popped && 'sf-pop', shot && 'sf-shot'].filter(Boolean).join(' ');
+  const style = { left: pct(spot.x), top: pct(spot.y), ...(shot && { animationDelay: `${shotDelay}ms` }) };
   return (
-    <span className={`sf-person${popped ? ' sf-pop' : ''}`} style={{ left: pct(spot.x), top: pct(spot.y) }} aria-hidden="true">
+    <span className={classes} style={style} aria-hidden="true">
       {solo ? <Solo seed={seed + SOLO_SEED_OFFSET} /> : <Couple seed={seed} />}
     </span>
   );
