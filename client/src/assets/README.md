@@ -14,6 +14,18 @@
 | `bg-main.png` | 게임판 배경 1920×1080 | — |
 | `point.png` | 포인트 아이콘 | ⭐ |
 
+## 입장 체크 `entry/` — 도트 1차본 들어감 (16도트 × 3 = 48px로 저장)
+
+게임판 첫 화면 "솔로 천국 입국 심사" 9칸 × 3문제. 이름은 화면 코드(`SoloCheck.jsx`)가 하이픈을 써서 그대로 맞췄다 (DESIGN.md 13.4 밑줄 규칙과 다름 — 바꾸려면 코드와 같이).
+
+| 문제 | 파일 |
+|---|---|
+| 1인분 | `cup-ramen` · `whole-cake` · `lunch-box` · `pizza` · `rice-ball` · `hot-pot` · `cupcake` · `wine` · `burger` |
+| 오늘 저녁 내 옆자리 | `cat` · `lover` · `tv` · `bouquet` · `game-pad` · `candle` · `teddy` · `ring` · `blanket` |
+| 크리스마스에 온 연락 | `delivery` · `love-letter` · `mom` · `honey` · `ad` · `couple-photo` · `card-bill` · `date` · `boss` |
+
+> 위 1차본(로고·포인트·입장 27·커플템 7)은 `node scripts/design-sprites.mjs` 가 DESIGN.md 팔레트·6.5 아웃라인으로 그린다. 직접 그린 그림으로 바꿀 때는 같은 이름으로 덮어쓴다. 화면 코드가 `is-pixel` 을 안 붙이는 곳이 있어 표시 크기에 맞춰 정수 배로 키워 저장했다.
+
 ## 랜딩 `landing/`
 
 | 파일 | 원본 크기 | 용도 | 자리표시 |
