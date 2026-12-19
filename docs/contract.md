@@ -5,7 +5,7 @@
 
 ## 공통
 
-- 모든 API 는 `/api/<기능>` 아래. 기능 하나 = `server/features/<기능>.js` 파일 하나.
+- 모든 API 는 `/api/<기능>` 아래. 기능 하나 = `server/src/main/kotlin/app/features/<기능>/` 폴더 하나 (`@RequestMapping("/api/<기능>")`).
 - 성공은 2xx + JSON. 실패는 4xx·5xx + `{ "error": "사람이 읽는 메시지" }`.
 - 시각은 ISO 8601 문자열. id 는 문자열.
 

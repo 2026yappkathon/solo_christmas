@@ -8,18 +8,19 @@
   "scripts": {
     "prepare": "git config core.hooksPath .githooks || true",
     "dev": "concurrently -k -n server,client -c blue,magenta \"npm:dev:server\" \"npm:dev:client\"",
-    "dev:server": "node --watch --env-file-if-exists=.env server/index.js",
+    "dev:server": "cd server && ./gradlew bootRun --console=plain -q",
     "dev:client": "vite",
     "build": "vite build",
-    "start": "NODE_ENV=production node --env-file-if-exists=.env server/index.js",
-    "test": "node --test \"test/**/*.test.js\"",
+    "start": "cd server && ./gradlew bootRun --console=plain -q",
+    "test": "npm run test:scripts && npm run test:server",
+    "test:scripts": "node --test \"test/**/*.test.js\"",
+    "test:server": "cd server && ./gradlew test --console=plain -q",
     "verify": "npm run build && npm test",
-    "tunnel": "cloudflared tunnel --url http://localhost:3001",
     "status": "node --env-file-if-exists=.env scripts/status.mjs",
-    "status:loop": "node --env-file-if-exists=.env scripts/status.mjs --loop --llm --post"
+    "status:loop": "node --env-file-if-exists=.env scripts/status.mjs --loop --llm --post",
+    "tunnel": "cloudflared tunnel --url http://localhost:8081"
   },
   "dependencies": {
-    "express": "^5.1.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"
   },

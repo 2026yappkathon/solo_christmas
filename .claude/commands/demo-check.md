@@ -1,9 +1,9 @@
 ---
 description: 데모 시나리오를 처음부터 끝까지 실제로 돌려 본다
-argument-hint: [주소, 기본 http://localhost:3001]
+argument-hint: [주소, 기본 http://localhost:8081]
 ---
 
-대상 주소: $ARGUMENTS (비어 있으면 `http://localhost:3001`)
+대상 주소: $ARGUMENTS (비어 있으면 `http://localhost:8081`)
 
 1. `docs/spec.md` 의 데모 시나리오와 `docs/demo.md` 체크리스트를 읽는다.
 2. 로컬이면 `npm run build && npm start` 를 백그라운드로 띄운다 (이미 떠 있으면 그대로).

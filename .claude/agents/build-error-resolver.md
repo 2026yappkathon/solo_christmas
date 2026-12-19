@@ -18,7 +18,9 @@ tools: Read, Grep, Glob, Bash, Edit
 | 증상 | 먼저 볼 곳 |
 |---|---|
 | `Cannot find module` / `Failed to resolve import` | 상대 경로·확장자(`.js` `.jsx` 생략 금지), `npm install` 필요 여부 |
-| `server/features/x.js 는 express.Router 를 default export 해야 한다` | 그 파일 맨 아래 `export default router` |
+| `Unresolved reference` (Kotlin) | import 누락·패키지 선언(`package app.features.<이름>`)이 폴더와 다름 |
+| API 가 404 | `@RestController` 누락, 또는 패키지가 `app` 밖이라 컴포넌트 스캔에 안 걸림 |
+| `Could not resolve` (Gradle) | 의존성 이름·버전. `build.gradle.kts` 는 공용 파일이라 고치기 전에 보고 |
 | 화면이 빈 칸·`does not provide an export named` | feature `index.jsx` 의 `export default` |
 | 테스트 `fetch failed` | 서버 기동 실패 — 위쪽 로그의 첫 에러 |
 | 포트 사용 중 `EADDRINUSE` | 이전에 띄운 서버. 내가 띄운 것만 종료한다 |

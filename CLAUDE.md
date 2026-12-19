@@ -13,12 +13,12 @@
 
 | 위치 | 주인 | 규칙 |
 |---|---|---|
-| `server/features/<이름>.js` | 태스크 담당자 | 새 API = 새 파일. 자동으로 `/api/<이름>` 에 붙는다 |
+| `server/src/main/kotlin/app/features/<이름>/` | 태스크 담당자 | 새 API = 새 폴더 + `@RestController` + `@RequestMapping("/api/<이름>")`. 컴포넌트 스캔으로 자동 등록된다 |
 | `client/src/features/<이름>/` | 태스크 담당자 | 새 화면 = 새 폴더. 자동으로 `#/<이름>` 이 생긴다 |
-| `test/<이름>.test.js` | 태스크 담당자 | 새 API 마다 응답 필수 필드만 확인 |
+| `server/src/test/kotlin/app/features/<이름>/` | 태스크 담당자 | 새 API 마다 응답 필수 필드만 확인 (`HealthControllerTest` 복사) |
 | `docs/contract.md` | **공용** | API 모양의 유일한 약속. 바꾸려면 여기부터 고치고 handoff 로 알린다 |
-| `server/index.js` · `client/src/App.jsx` · `api.js` · `style.css` | **공용** | 거의 고칠 일이 없게 만들어 뒀다. 고치면 handoff 에 남긴다 |
-| `package.json` · `package-lock.json` | **공용** | 의존성 추가는 그 변경만 단독 커밋 → 바로 push. 다른 변경과 섞지 않는다 |
+| `ServerApplication.kt` · `app/common/` · `build.gradle.kts` · `client/src/App.jsx` · `api.js` · `style.css` | **공용** | 거의 고칠 일이 없게 만들어 뒀다. 고치면 handoff 에 남긴다 |
+| `package.json` · `package-lock.json` · `server/build.gradle.kts` | **공용** | 의존성 추가는 그 변경만 단독 커밋 → 바로 push. 다른 변경과 섞지 않는다 |
 
 남의 feature 파일을 고쳐야 하면 직접 고치지 말고 handoff 에 요청을 남긴다. 급하면 말로 먼저 묻는다.
 
@@ -52,7 +52,7 @@
 
 - **데모 우선.** 데모 시나리오를 통과시키는 최소 코드만 쓴다. 추측성 추상화·설정 옵션·불가능한 경우의 에러 처리 금지.
 - **외과수술식.** 태스크와 무관한 코드·포맷을 고치지 않는다. 남의 feature 파일은 손대지 않는다.
-- **에러를 삼키지 않는다.** 빈 `catch` 금지. 서버는 에러 미들웨어로, 화면은 `api()` 가 던진 메시지를 보여준다.
+- **에러를 삼키지 않는다.** 빈 `catch` 금지. 서버는 예외를 던지면 `app/common/ApiErrors.kt` 가 `{ error }` 로 바꾼다 (`IllegalArgumentException` → 400, `ResponseStatusException` → 그 상태). 화면은 `api()` 가 던진 메시지를 보여준다.
 - **비밀값은 `.env` 에만.** 코드·문서·커밋에 키를 쓰지 않는다. 새 키가 필요하면 `.env.example` 에 이름만 추가한다.
 - **같은 에러를 3번 고쳐도 안 되면 멈춘다.** 원인을 handoff 에 적고 사람에게 묻는다 (`/build-fix` 규칙).
 - 막히거나 범위가 커 보이면 구현 전에 `planner` 에이전트로 쪼갠다. 끝나면 `/review` 로 diff 를 본다.
@@ -73,9 +73,10 @@
 ## 8. 실행
 
 ```bash
-npm install          # 의존성 + git pre-push 훅 설치
-npm run dev          # 서버 3001 + 화면 5173 (폰: http://<내 IP>:5173)
-npm run verify       # 빌드 + 테스트 (push 전 자동 실행)
-npm run build && npm start   # 배포 모드: 3001 하나로 화면까지
+npm install          # 의존성 + git pre-push 훅 설치 (JDK 21 필요)
+npm run dev          # Spring 서버 8081 + 화면 5173 (폰: http://<내 IP>:5173)
+npm run verify       # 화면 빌드 + 스크립트 테스트 + 서버 테스트 (push 전 자동 실행)
+# 서버만: cd server && ./gradlew bootRun   (IntelliJ 는 server/ 폴더를 열면 된다)
+npm run build && npm start   # 배포 모드: 8081 하나로 화면까지
 npm run tunnel       # 외부 공개 주소 (brew install cloudflared 필요)
 ```

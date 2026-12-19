@@ -4,7 +4,7 @@
 
 
 해커톤 당일 **빨리 만들고, 여럿이 동시에 밀어도 안 깨지게** 하는 기본 레포.
-Vite React + Express 5 (JS) 위에 Claude Code 명령·에이전트·가드 훅을 얹었다.
+화면 Vite React (JS) · 서버 Kotlin Spring Boot 4 위에 Claude Code 명령·에이전트·가드 훅을 얹었다.
 
 ## 팀원 준비 (5분)
 
@@ -15,7 +15,7 @@ cp .env.example .env   # 키는 팀 채팅으로 받는다
 npm run dev            # http://localhost:5173 → "서버 연결됨" 이 보이면 끝
 ```
 
-Node 22.9 이상. Claude Code 를 쓰면 이 폴더에서 `claude` 를 실행한다. Codex·Cursor 는 `AGENTS.md` 를 읽게 한다.
+Node 22.9 이상, JDK 21. Claude Code 를 쓰면 이 폴더에서 `claude` 를 실행한다. Codex·Cursor 는 `AGENTS.md` 를 읽게 한다.
 
 ## 당일 흐름
 
@@ -74,7 +74,7 @@ npm run status        # 지금 한 번 보기 (전송 안 함)
 
 | 장치 | 막는 것 |
 |---|---|
-| 기능 = 파일 하나 자동 등록 (`server/features/*.js` → `/api/<이름>`, `client/src/features/*/` → `#/<이름>`) | 라우터·App 파일 동시 수정 충돌 |
+| 기능 = 파일 하나 자동 등록 (`server/.../features/<이름>/` 의 `@RestController` → `/api/<이름>`, `client/src/features/*/` → `#/<이름>`) | 라우터·App 파일 동시 수정 충돌 |
 | `docs/contract.md` + 서버 목 먼저 | 화면이 서버를 기다리는 대기 · 필드명 어긋남 |
 | `.githooks/pre-push` (빌드 + 테스트) | 깨진 코드가 main 에 들어감 |
 | `.claude/hooks/guard-bash.mjs` | 강제 push · `--no-verify` · `reset --hard` · `git add -A` |
@@ -93,9 +93,10 @@ docs/tasks.md           태스크 보드
 docs/handoff.md         작업 인계 (최신이 위)
 docs/decisions.md       결정 한 줄 기록
 docs/demo.md            일정 역산 · 공개 주소 · 데모 체크리스트
-server/features/        API 하나 = 파일 하나
+server/                 Kotlin Spring Boot — app/features/<이름>/ 에 API 하나씩
 client/src/features/    화면 하나 = 폴더 하나
-test/                   계약 테스트 (node --test)
+server/src/test/        계약 테스트 (./gradlew test)
+scripts/ · test/        진행 요약 스크립트와 그 테스트
 .claude/commands/       /kickoff /claim /ship /handoff /review /build-fix /demo-check
 .claude/agents/         planner · code-reviewer · build-error-resolver
 ```

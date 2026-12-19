@@ -24,7 +24,7 @@
 ## 공개 주소
 
 ```bash
-npm run build && npm start   # 3001
+npm run build && npm start   # 8081
 npm run tunnel               # https://<랜덤>.trycloudflare.com
 ```
 

@@ -12,10 +12,10 @@ argument-hint: <주제 · 심사기준 · 마감 · 제출물 등 아는 것 전
 3. **spec** — `docs/spec.md` 에 한 줄 피치 · 데모 시나리오(발표 장면 순서) · 핵심 기능 최대 3개 · 범위 밖을 채운다. 데모 시나리오가 곧 범위다. 3개를 넘는 기능은 "범위 밖"으로 보낸다.
 4. **슬라이스** — `planner` 에이전트에 spec 을 주고 태스크로 쪼개게 한다. 규칙:
    - 첫 태스크는 **처음부터 끝까지 이어지는 가장 얇은 한 줄기**(목 데이터라도 데모 첫 장면~마지막 장면이 화면에서 이어짐).
-   - 태스크 하나 = 30~60분 · 파일 소유가 겹치지 않게 (`server/features/<이름>.js`, `client/src/features/<이름>/`).
+   - 태스크 하나 = 30~60분 · 파일 소유가 겹치지 않게 (`server/src/main/kotlin/app/features/<이름>/`, `client/src/features/<이름>/`).
    - 영역은 `서버` · `화면` · `데이터` · `발표` 중 하나. 사람 수만큼 병렬로 돌 수 있게 나눈다.
 5. **계약** — 태스크에 나온 API 마다 `docs/contract.md` 에 요청·응답 예시를 적는다 (상태: 목).
-6. **목 서버** — 계약의 API 마다 응답 예시를 그대로 돌려주는 `server/features/<이름>.js` 를 만든다. `test/<이름>.test.js` 로 필수 필드만 확인한다.
+6. **목 서버** — 계약의 API 마다 응답 예시를 그대로 돌려주는 `server/src/main/kotlin/app/features/<이름>/<이름>Controller.kt` 를 만든다. `HealthControllerTest` 를 복사해 필수 필드만 확인한다.
 7. **tasks** — `docs/tasks.md` 표에 태스크를 채운다. 담당은 비워 둔다.
 8. **결정 기록** — 아이디어 선택과 기각한 안을 `docs/decisions.md` 에 한 줄씩.
 9. `npm run verify` 통과 확인 → `docs: kickoff — <한 줄 피치>` 로 커밋 → push.

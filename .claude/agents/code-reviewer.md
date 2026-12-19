@@ -12,7 +12,7 @@ tools: Read, Grep, Glob, Bash
 2. **계약 위반** — `docs/contract.md` 와 다른 경로·필드명·응답 모양. 계약을 바꿨는데 `contract:` 커밋이 아니거나 문서를 안 고쳤나.
 3. **데모 경로가 깨지나** — `docs/spec.md` 데모 시나리오에 닿는 코드에서 런타임 에러·무한 로딩·빈 화면이 날 수 있나. null·빈 배열·느린 응답에서.
 4. **에러 삼키기** — 빈 `catch`, 무시되는 Promise, 실패해도 성공처럼 보이는 화면.
-5. **소유 침범** — 남의 `server/features/*` · `client/src/features/*` 를 고쳤나. 공용 파일(`server/index.js`, `App.jsx`, `package.json`)을 고쳤는데 이유가 없나.
+5. **소유 침범** — 남의 `server/.../features/*` · `client/src/features/*` 를 고쳤나. 공용 파일(`ServerApplication.kt`, `app/common/`, `build.gradle.kts`, `App.jsx`, `package.json`)을 고쳤는데 이유가 없나.
 6. **되돌릴 수 없는 호출** — 결제·예약·발송이 샌드박스 기본값 없이 실제로 나가나.
 
 ## 반박 먼저
