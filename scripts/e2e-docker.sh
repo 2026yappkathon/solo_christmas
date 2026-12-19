@@ -10,7 +10,7 @@ HEALTH_WAIT_SEC=90
 docker build -q -t "$IMAGE" .
 docker rm -f "$NAME" >/dev/null 2>&1 || true
 docker run -d --name "$NAME" -p "$PORT:8080" -e PORT=8080 "$IMAGE" >/dev/null
-trap 'docker rm -f "$NAME" >/dev/null' EXIT
+trap 'status=$?; docker rm -f "$NAME" >/dev/null; exit $status' EXIT
 
 i=0
 until curl -fs "http://localhost:$PORT/api/health" >/dev/null; do
