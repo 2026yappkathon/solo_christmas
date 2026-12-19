@@ -203,16 +203,5 @@
 .cc-overlay h1 { margin: 0; }
 .cc-overlay p { margin: 0; }
 .cc-legend { display: flex; align-items: center; gap: 8px; }
+.cc-legend + .button { margin-top: 8px; }
 .cc-final { font-size: 2.5rem; font-weight: 800; color: var(--accent); }
-
-.cc-btn {
-  margin-top: 8px;
-  padding: 12px 28px;
-  border: 0;
-  border-radius: var(--radius);
-  background: var(--accent);
-  color: var(--bg);
-  font-size: 1.1rem;
-  font-weight: 700;
-  cursor: pointer;
-}
