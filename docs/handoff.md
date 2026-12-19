@@ -5,6 +5,14 @@
 
 <!-- 새 블록은 이 줄 바로 아래에 넣는다 -->
 
+## 2026-12-19 12:26 민석 — 칭호 API + AI 칭호, G4 단어 맞추기 · G5 산타 배달지
+
+- **Branch/Worktree**: `main`
+- **Changed**: `features/awards/`(규칙 칭호 + Haiku 5.5 `aiTitle`) · `features/xmas-word/` · `features/santa-map/` · `client/src/player.js`(404 면 재입장)
+- **Verified**: 서버 테스트 20개, 스크립트 테스트 18개, `vite build` 통과. 브라우저 한 판·폰 폭·실제 Claude 호출은 미확인
+- **Next**: 민석 — `ANTHROPIC_API_KEY` 를 `.env` 와 Render Environment 에 넣고 `GET /api/awards/<id>` 의 `aiTitle` 확인
+- **Blocker/Note**: T2 공통 껍데기·T9 완성 화면 담당 없음
+
 ## 2026-12-19 12:02 민석 — 기획·화면 초안 표시, 디자인 토큰 규칙, 정각 배포
 
 - **Branch/Worktree**: `main`
