@@ -24,6 +24,7 @@ a.button { text-decoration: none; }
 .list-plain { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
 .field { min-width: 0; padding: var(--space-2) var(--space-3); background: var(--color-bg); color: var(--color-text); }
 .field::placeholder { color: var(--color-text-muted); }
+.segmented { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-1); }
 .button.is-selected { background: var(--color-primary); color: var(--color-on-primary); --px-bc: var(--color-accent); }
 .text-center { text-align: center; }
 .grow { flex: 1; min-width: 0; }
