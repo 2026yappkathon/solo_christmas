@@ -13,10 +13,11 @@
 
 * { box-sizing: border-box; }
 body { margin: 0; min-height: 100dvh; }
-main { max-width: 480px; margin: 0 auto; padding: 24px 16px; }
-nav { display: flex; gap: 12px; padding: 12px 16px; border-bottom: 1px solid #222; }
-nav a { color: var(--muted); text-decoration: none; }
-nav a[aria-current='true'] { color: var(--accent); font-weight: 600; }
+/* 아래 여백은 하단 탭(ui/bottom-tabs.css 의 --bottom-tabs-h) 높이만큼 더 둬서 마지막 버튼이 탭에 가리지 않게 한다. */
+main { max-width: 480px; margin: 0 auto; padding: 24px 16px calc(24px + var(--bottom-tabs-h, 0px) + env(safe-area-inset-bottom)); }
 .error { color: var(--danger); }
 
 .name-tag { margin-left: 2px; color: var(--muted); font-weight: 400; font-size: 0.8em; }
+
+/* 제목은 기본 글자 크기(2em 등)에 본문 줄높이(24px)를 물려받아 두 줄이 되면 겹쳤다. 글자 크기에 비례하게 둔다. */
+h1, h2, h3 { line-height: 1.3; }

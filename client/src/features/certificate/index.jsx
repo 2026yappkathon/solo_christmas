@@ -6,7 +6,7 @@ import { api } from '../../api.js';
 import Certificate from '../../ui/Certificate.jsx';
 
 // nav 에는 안 보인다 — 링크로만 들어오는 화면.
-export const meta = { title: '기록증', order: 75, hidden: true };
+export const meta = { title: '기록증', order: 75 };
 
 function sharedPlayerId() {
   return new URLSearchParams(window.location.hash.split('?')[1] ?? '').get('player');

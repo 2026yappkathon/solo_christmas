@@ -1,0 +1,36 @@
+/* 하단 탭 높이. 본문(main)이 이만큼 아래 여백을 둬서 마지막 버튼이 탭에 가리지 않는다. */
+:root { --bottom-tabs-h: 64px; }
+
+.bottom-tabs {
+  position: fixed;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  z-index: var(--z-header);
+  width: 100%;
+  max-width: var(--layout-max);
+  height: calc(var(--bottom-tabs-h) + env(safe-area-inset-bottom));
+  padding-bottom: env(safe-area-inset-bottom);
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  background: var(--color-surface);
+  border-top: 2px solid var(--color-border);
+}
+.bottom-tabs a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  color: var(--color-text-muted);
+  text-decoration: none;
+  font-size: var(--font-title-xs, 12px);
+}
+.bottom-tabs a[aria-current='page'] { color: var(--color-text); font-weight: var(--font-weight-bold); }
+.bottom-tabs a[aria-current='page'] .bottom-tabs__glyph { transform: translateY(-2px); }
+.bottom-tabs a:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -4px; }
+.bottom-tabs__glyph { font-size: 22px; line-height: 1; }
+.bottom-tabs__label { white-space: nowrap; }
+

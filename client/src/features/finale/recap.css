@@ -2,7 +2,7 @@
 .recap {
   position: fixed;
   inset: 0;
-  z-index: 50;
+  z-index: var(--z-modal); /* 하단 탭(--z-header)보다 위 — 카드가 화면 전체를 덮는다 */
   display: grid;
   grid-template-rows: auto 1fr auto;
   padding: var(--space-4);

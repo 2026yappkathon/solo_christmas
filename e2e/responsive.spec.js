@@ -1,4 +1,4 @@
-// 반응형: 폰 폭에서 화면 본문(main)이 가로로 넘치지 않는다. 상단 nav 는 개발용 목록이라 따로 본다.
+// 반응형: 폰 폭에서 페이지 전체가 가로로 넘치지 않는다. 폰(isMobile)에서는 넘치는 내용이 화면 폭 자체를 늘려 모든 것이 작아지고 바텀시트 버튼이 가려졌다.
 import { test, expect } from '@playwright/test';
 
 const SCREENS = ['board', 'couple-catch', 'solo-find', 'xmas-word', 'santa-map', 'tree', 'shop', 'trees', 'rankings', 'finale', 'result'];
@@ -10,8 +10,9 @@ test('반응형: 모든 화면 본문이 화면 폭 안에 들어온다', async 
   for (const name of SCREENS) {
     await page.goto(`/#/${name}`);
     await page.waitForTimeout(300);
-    const { main, view } = await page.evaluate(() => ({ main: document.querySelector('main').scrollWidth, view: window.innerWidth }));
-    if (main > view) overflow.push(`${name}: ${main}px > ${view}px`);
+    const pageWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+    const view = page.viewportSize().width;
+    if (pageWidth > view) overflow.push(`${name}: ${pageWidth}px > ${view}px`);
   }
   expect(overflow).toEqual([]);
 });

@@ -4,7 +4,7 @@
 // 점수 = 맞힌 수 − 감점 (0 미만이면 0). 끝나면 submitScore 만 부른다 → 공통 결과 화면 (docs/contract.md, maxScore 40).
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Asset, { assetUrl } from '../../ui/Asset.jsx';
-import HowToPlay from '../../ui/HowToPlay.jsx';
+import HowToPlay, { useStartedFromHowTo } from '../../ui/HowToPlay.jsx';
 import { submitScore } from '../../ui/player.js';
 import { HOWTO } from './howto.js';
 import './style.css';
@@ -76,7 +76,9 @@ export default function CoupleCatch() {
 }
 
 function CoupleCatchGame() {
-  const [phase, setPhase] = useState('ready'); // ready · playing · done
+  // 설명 창의 시작하기로 들어왔으면 바로 시작한다 (시작 버튼을 두 번 누르지 않게).
+  const startedFromHowTo = useStartedFromHowTo();
+  const [phase, setPhase] = useState(startedFromHowTo ? 'playing' : 'ready'); // ready · playing · done
   const [score, setScore] = useState(0);
   const [timeLeft, setTimeLeft] = useState(DURATION_MS);
   const [holes, setHoles] = useState(() => Array(HOLES).fill(null));

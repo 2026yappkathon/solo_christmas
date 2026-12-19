@@ -9,29 +9,38 @@
 //   export default function CoupleCatch() {
 //     return <HowToPlay {...HOWTO}><CoupleCatchGame /></HowToPlay>;
 //   }
-import { useCallback, useState } from 'react';
+import { createContext, useCallback, useContext, useState } from 'react';
 import Button from '../components/Button/Button.jsx';
 import BottomSheet from '../components/BottomSheet/BottomSheet.jsx';
 import './howto.css';
 
 const seenKey = (gameId) => `howto-seen:${gameId}`;
 
+// 설명 창의 "시작하기"로 게임이 막 나타났는지. 자기 시작 버튼이 따로 있는 게임(커플 잡기)은 이때 바로 시작해서
+// 시작 버튼을 두 번 누르지 않게 한다.
+const StartedFromSheet = createContext(false);
+export function useStartedFromHowTo() {
+  return useContext(StartedFromSheet);
+}
+
 export default function HowToPlay({ gameId, title, steps, scoring, children }) {
   const [started, setStarted] = useState(() => Boolean(localStorage.getItem(seenKey(gameId))));
   const [open, setOpen] = useState(!started);
+  const [fromSheet, setFromSheet] = useState(false);
 
   const close = useCallback(() => {
     localStorage.setItem(seenKey(gameId), '1');
+    if (!started) setFromSheet(true);
     setStarted(true);
     setOpen(false);
-  }, [gameId]);
+  }, [gameId, started]);
 
   return (
     <div className="howto-frame">
       <div className="howto-open">
         <Button variant="icon" glyph="?" onClick={() => setOpen(true)}>게임 방법</Button>
       </div>
-      {started && children}
+      <StartedFromSheet.Provider value={fromSheet}>{started && children}</StartedFromSheet.Provider>
       {open && (
         <BottomSheet
           title={`${title} 하는 법`}

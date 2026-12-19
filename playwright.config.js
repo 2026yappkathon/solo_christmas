@@ -26,6 +26,7 @@ export default defineConfig({
   },
   projects: [
     { name: 'desktop' },
-    { name: 'phone', use: { viewport: PHONE_VIEWPORT } },
+    // isMobile·hasTouch: 실제 폰처럼 넘치는 내용이 화면 폭(layout viewport)을 늘리는 것까지 재현한다 (메뉴 넘침으로 640px 이 됐던 버그).
+    { name: 'phone', use: { viewport: PHONE_VIEWPORT, isMobile: true, hasTouch: true } },
   ],
 });
