@@ -5,6 +5,13 @@
 
 <!-- 새 블록은 이 줄 바로 아래에 넣는다 -->
 
+## 2026-12-19 15:17 소현(Claude) — T49 이어서: 카드·초록 상자 테두리를 아웃라인으로 (남의 화면 한 줄씩 수정)
+- **Branch/Worktree**: `main`
+- **Changed**: 공용 `ui/ui.css` `.card` — 테두리 흰색 → 면 색 아웃라인(`--px-fill` + `--px-bc: var(--px-outline)`). **동현** `features/board/board.css` `.solo-check` · **동현** `features/couple-slice/couple-slice.css` `.slice-stage` — 같은 한 줄 (디자이너 요청으로 직접 수정)
+- **Verified**: `npm run build` · 화면 테스트 66/66 · 로컬 게임판에서 바깥 카드·"저는 커플이 아닙니다" 칸 테두리 확인. 게임 카드 노랑(열림)·잠긴 회색, 고른 9칸 타일 노랑 테두리는 화면 CSS 가 이겨서 그대로
+- **Next**: 동현 — 게임판·커플템 부수기 파일 한 줄씩 바뀌었으니 pull 후 확인 부탁. 모두 — 면을 칠한 박스는 `--px-fill: <면 토큰>; background: var(--px-fill); --px-bc: var(--px-outline);` 로 쓴다 (DESIGN.md 6.5.1)
+- **Blocker/Note**: 검정 면 박스(입력칸·체크 네모·안 고른 9칸 타일·진행 막대·솔로 찾기 출력 칸)는 흰 테두리 유지 — 아웃라인을 쓰면 배경 대비 1.4 라 경계가 안 보인다(DESIGN.md 비텍스트 3:1 기준)
+
 ## 2026-12-19 14:48 소현(Claude) — T49 DESIGN.md v1.3.1 공용 스타일 + 공용 컴포넌트 초안
 - **Branch/Worktree**: `main`
 - **Changed**: `styles/tokens.css`(보조 글자 gray-200 · `--press-opacity` · `--color-disabled-label` · `--shadow-pixel` 없음) · `styles/base.css`(h1·h2·h3 24/32 · `.u-px-box` 계단 2칸 · `--px-fill`/`--px-outline`/`.u-px-box--outline`) · `components/Button·Badge·BottomSheet`(테두리 = 면 색 + gray-900 60% 아웃라인, 아이콘 버튼 테두리 없음, 누름 gray-900 10%) · 새 `components/Header·Card·StatusMessage·Point·RankRow` · `client/playground.html`(개발 서버 전용 미리보기) · `DESIGN.md` v1.3.1
