@@ -5,6 +5,14 @@
 
 <!-- 새 블록은 이 줄 바로 아래에 넣는다 -->
 
+## 2026-12-19 12:38 동현 — T2 공통 껍데기: 입장 인증 · 게임판 · 결과 화면
+
+- **Branch/Worktree**: `main`
+- **Changed**: `features/board/`(첫 화면: 9칸 입장 인증 → 닉네임 → 게임판) · `features/result/` · 공용 `ui/player.js`(`submitScore`) · `ui/ui.css`(`.card` `.btn` `.badge`) · `docs/spec.md` 입장 장면
+- **Verified**: `npm run verify` 통과(스크립트 테스트 20개). 브라우저 폰 폭에서 인증 → 입장 → 점수 전송 → 결과 확인. 실제 폰은 미확인
+- **Next**: 게임 담당 — 한 판이 끝나면 `submitScore(gameId, score)` (`ui/player.js`) 를 부르면 `#/result` 로 간다 (선택). 소현 — 인증 칸 그림은 `assets/entry/<id>.png` (id 는 `features/board/SoloCheck.jsx`)
+- **Blocker/Note**: 첫 화면이 `#/board` 로 바뀌었다 (스타터 "홈"은 그대로 남아 있다). 인증 판정은 저장하지 않는다
+
 ## 2026-12-19 12:34 민석 — T8 트리 꾸미기 · T9 완성 화면 (디자인 전 기능만)
 
 - **Branch/Worktree**: `main` (작업은 `~/playground/hackathon-starter-mvp` worktree, `feature/mvp`)
