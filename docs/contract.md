@@ -106,21 +106,28 @@
 ## GET /api/tree/shop — 장식 목록
 
 ```json
-{ "items": [ { "itemId": "star", "name": "별", "price": 100 }, { "itemId": "light", "name": "전구", "price": 40 }, { "itemId": "ball", "name": "오너먼트", "price": 20 }, { "itemId": "gift", "name": "선물 상자", "price": 60 }, { "itemId": "snow", "name": "눈송이", "price": 10 } ] }
+{ "items": [ { "itemId": "fir", "name": "기본 전나무", "price": 0, "kind": "tree" }, { "itemId": "star", "name": "별", "price": 100, "kind": "topper" }, { "itemId": "gift", "name": "선물 더미", "price": 60, "kind": "base" }, { "itemId": "ball", "name": "오너먼트", "price": 20, "kind": "ornament" } ] }
 ```
+
+`kind` (T17): `tree` 나무 · `topper` 꼭대기 · `base` 아래 — 고정 자리, 한 번 사면 계속 갖고 갈아 끼운다. `ornament` — 자유 장식, 산 개수만큼 원하는 곳에 단다. 전체 목록은 `server/.../game/Catalog.kt` `SHOP_ITEMS`.
 
 ## GET /api/tree/{playerId} — 내 트리
 
 ```json
-{ "ornaments": [ { "itemId": "star", "x": 0.5, "y": 0.08 } ], "inventory": { "ball": 2 }, "points": { "total": 310, "spent": 120, "available": 190 } }
+{ "slots": { "tree": "fir", "topper": "star", "base": null }, "ornaments": [ { "itemId": "ball", "x": 0.5, "y": 0.4 } ], "inventory": { "ball": 2 }, "owned": [ "fir", "star" ], "points": { "total": 310, "spent": 160, "available": 150 } }
 ```
 
-`x`·`y` 는 트리 그림 안의 비율 좌표(0~1). `inventory` 는 사 놓고 아직 안 단 장식 개수(0개는 빠짐). `spent` 는 산 장식 값의 합이다 — 떼어도 돌려받지 않는다.
+`slots` 는 고정 자리에 끼운 것(나무는 늘 있다, 처음엔 `fir`). `owned` 는 가진 나무·꼭대기·아래 품목. `x`·`y` 는 자유 장식의 트리 그림 안 비율 좌표(0~1). `inventory` 는 사 놓고 아직 안 단 자유 장식 개수(0개는 빠짐). `spent` 는 산 장식 값의 합이다 — 떼어도 돌려받지 않는다.
 
 ## POST /api/tree/{playerId}/purchases — 상점에서 사기 (T14)
 
 요청 `{ "itemId": "ball" }` → 응답 200 은 `GET /api/tree/{playerId}` 와 같은 모양 (`inventory` 에 담긴다).
 에러: 400 포인트 부족 · 없는 itemId · 트리 시간이 아님.
+
+## PUT /api/tree/{playerId}/slots/{tree|topper|base} — 고정 자리 끼우기 (T17)
+
+요청 `{ "itemId": "star" }` (비우기는 `{ "itemId": null }`, 나무는 못 비움) → 응답 200 은 `GET /api/tree/{playerId}` 와 같은 모양.
+에러: 400 없는 자리 · 종류가 안 맞음 · 안 산 품목 · 나무 비우기.
 
 ## PATCH /api/tree/{playerId}/ornaments/{index} — 장식 옮기기 (T16)
 
@@ -132,7 +139,7 @@
 
 ## POST /api/tree/{playerId}/ornaments — 장식 달기
 
-요청 `{ "itemId": "ball", "x": 0.42, "y": 0.55 }` → 응답 200 은 `GET /api/tree/{playerId}` 와 같은 모양. 보관함에 그 장식이 있으면 그것을 달고, 없으면 그 자리에서 사서 단다.
+요청 `{ "itemId": "ball", "x": 0.42, "y": 0.55 }` → 응답 200 은 `GET /api/tree/{playerId}` 와 같은 모양. 보관함에 그 장식이 있으면 그것을 달고, 없으면 그 자리에서 사서 단다. 자유 장식(`kind: ornament`)만 — 나무·꼭대기·아래는 400.
 에러: 400 포인트 부족 · 없는 itemId · 트리 시간이 아님(데모 모드면 항상 가능).
 
 ## GET /api/trees — 트리 구경 (T15)
@@ -140,7 +147,7 @@
 `?playerId=p_8f3a` 를 주면 `likedByMe` 가 내 기준으로 채워진다. 장식이 1개 이상인 트리만, 좋아요 많은 순, 최대 50개.
 
 ```json
-{ "trees": [ { "playerId": "p_1a2b", "nickname": "루돌프", "ornaments": [ { "itemId": "star", "x": 0.5, "y": 0.08 } ], "likes": 3, "likedByMe": false } ] }
+{ "trees": [ { "playerId": "p_1a2b", "nickname": "루돌프", "slots": { "tree": "golden", "topper": "star", "base": "gift" }, "ornaments": [ { "itemId": "ball", "x": 0.6, "y": 0.55 } ], "likes": 3, "likedByMe": false } ] }
 ```
 
 ## POST /api/trees/{ownerId}/likes · DELETE /api/trees/{ownerId}/likes?playerId= — 좋아요 · 취소 (T15)

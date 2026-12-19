@@ -6,7 +6,7 @@ import java.time.ZonedDateTime
 // 게임 표·장식 목록의 정본 (docs/contract.md "게임 id · 포인트 규칙", "GET /api/tree/shop").
 data class GameInfo(val gameId: String, val title: String, val maxScore: Int, val opensAt: ZonedDateTime)
 
-data class ShopItem(val itemId: String, val name: String, val price: Int)
+data class ShopItem(val itemId: String, val name: String, val price: Int, val kind: String)
 
 private val SEOUL = ZoneId.of("Asia/Seoul")
 
@@ -22,10 +22,30 @@ val GAMES = listOf(
 
 val TREE_OPENS_AT: ZonedDateTime = christmasEve(22)
 
+// 꾸미기 종류 (T17). 나무·꼭대기·아래는 한 번 사면 갖고 갈아 끼운다. 장식은 산 개수만큼 원하는 곳에 단다.
+const val KIND_TREE = "tree"
+const val KIND_TOPPER = "topper"
+const val KIND_BASE = "base"
+const val KIND_ORNAMENT = "ornament"
+
+// 고정 자리 이름 = 그 자리에 들어가는 kind
+val SLOTS = listOf(KIND_TREE, KIND_TOPPER, KIND_BASE)
+
+// 처음부터 가진 나무
+const val DEFAULT_TREE = "fir"
+
 val SHOP_ITEMS = listOf(
-    ShopItem("star", "별", 100),
-    ShopItem("light", "전구", 40),
-    ShopItem("ball", "오너먼트", 20),
-    ShopItem("gift", "선물 상자", 60),
-    ShopItem("snow", "눈송이", 10),
+    ShopItem("fir", "기본 전나무", 0, KIND_TREE),
+    ShopItem("snowy", "눈 덮인 전나무", 60, KIND_TREE),
+    ShopItem("golden", "금빛 트리", 120, KIND_TREE),
+    ShopItem("star", "별", 100, KIND_TOPPER),
+    ShopItem("bow", "리본", 40, KIND_TOPPER),
+    ShopItem("gift", "선물 더미", 60, KIND_BASE),
+    ShopItem("skirt", "트리 스커트", 30, KIND_BASE),
+    ShopItem("ball", "오너먼트", 20, KIND_ORNAMENT),
+    ShopItem("light", "전구", 40, KIND_ORNAMENT),
+    ShopItem("snow", "눈송이", 10, KIND_ORNAMENT),
+    ShopItem("bell", "종", 25, KIND_ORNAMENT),
+    ShopItem("candy", "지팡이 사탕", 15, KIND_ORNAMENT),
 )
+

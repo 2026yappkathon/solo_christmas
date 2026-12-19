@@ -29,8 +29,11 @@ class TreeControllerTest(@Value("\${local.server.port}") private val port: Int) 
         Regex("\"playerId\":\"(p_[0-9a-f]{8})\"").find(post("/api/players", """{"nickname":"$nickname"}""").body())!!.groupValues[1]
 
     @Test
-    fun `장식 목록은 계약의 5종`() {
-        assertContains(get("/api/tree/shop").body(), "{\"itemId\":\"star\",\"name\":\"별\",\"price\":100}")
+    fun `상점 목록은 종류를 함께 준다`() {
+        val shop = get("/api/tree/shop").body()
+        assertContains(shop, "{\"itemId\":\"star\",\"name\":\"별\",\"price\":100,\"kind\":\"topper\"}")
+        assertContains(shop, "{\"itemId\":\"fir\",\"name\":\"기본 전나무\",\"price\":0,\"kind\":\"tree\"}")
+        assertContains(shop, "{\"itemId\":\"ball\",\"name\":\"오너먼트\",\"price\":20,\"kind\":\"ornament\"}")
     }
 
     @Test
@@ -111,5 +114,54 @@ class TreeControllerTest(@Value("\${local.server.port}") private val port: Int) 
         assertContains(moved.body(), "\"spent\":10")
         assertEquals(400, patch("/api/tree/$id/ornaments/0", """{"x":1.5,"y":0.5}""").statusCode())
         assertEquals(400, patch("/api/tree/$id/ornaments/9", """{"x":0.5,"y":0.5}""").statusCode())
+    }
+
+    private fun put(path: String, json: String): HttpResponse<String> =
+        http.send(
+            HttpRequest.newBuilder(URI("http://localhost:$port$path")).header("Content-Type", "application/json")
+                .PUT(HttpRequest.BodyPublishers.ofString(json)).build(),
+            HttpResponse.BodyHandlers.ofString(),
+        )
+
+    @Test
+    fun `처음엔 기본 전나무, 고정 자리는 비어 있다`() {
+        val id = join("새트리")
+        assertContains(get("/api/tree/$id").body(), "\"slots\":{\"tree\":\"fir\",\"topper\":null,\"base\":null}")
+        assertContains(get("/api/tree/$id").body(), "\"owned\":[\"fir\"]")
+    }
+
+    @Test
+    fun `꼭대기는 사서 갈아 끼우고 비울 수 있다, 같은 걸 두 번 사지는 않는다`() {
+        val id = join("꼭대기손님")
+        post("/api/scores", """{"playerId":"$id","gameId":"xmas-word","score":6}""")
+        assertEquals(400, put("/api/tree/$id/slots/topper", """{"itemId":"bow"}""").statusCode())
+
+        val bought = post("/api/tree/$id/purchases", """{"itemId":"bow"}""")
+        assertContains(bought.body(), "\"owned\":[\"fir\",\"bow\"]")
+        assertContains(bought.body(), "\"inventory\":{}")
+        assertEquals(400, post("/api/tree/$id/purchases", """{"itemId":"bow"}""").statusCode())
+
+        assertContains(put("/api/tree/$id/slots/topper", """{"itemId":"bow"}""").body(), "\"topper\":\"bow\"")
+        assertContains(put("/api/tree/$id/slots/topper", """{"itemId":null}""").body(), "\"topper\":null")
+        assertContains(get("/api/tree/$id").body(), "\"spent\":40")
+    }
+
+    @Test
+    fun `종류가 안 맞으면 400 — 꼭대기에 나무, 자유 장식으로 꼭대기 장식, 나무 비우기`() {
+        val id = join("종류검사")
+        post("/api/scores", """{"playerId":"$id","gameId":"xmas-word","score":6}""")
+        post("/api/tree/$id/purchases", """{"itemId":"bow"}""")
+        assertEquals(400, put("/api/tree/$id/slots/topper", """{"itemId":"fir"}""").statusCode())
+        assertEquals(400, post("/api/tree/$id/ornaments", """{"itemId":"bow","x":0.5,"y":0.5}""").statusCode())
+        assertEquals(400, put("/api/tree/$id/slots/tree", """{"itemId":null}""").statusCode())
+        assertEquals(400, put("/api/tree/$id/slots/roof", """{"itemId":"bow"}""").statusCode())
+    }
+
+    @Test
+    fun `나무를 사서 바꾼다`() {
+        val id = join("나무손님")
+        post("/api/scores", """{"playerId":"$id","gameId":"xmas-word","score":6}""")
+        post("/api/tree/$id/purchases", """{"itemId":"snowy"}""")
+        assertContains(put("/api/tree/$id/slots/tree", """{"itemId":"snowy"}""").body(), "\"tree\":\"snowy\"")
     }
 }

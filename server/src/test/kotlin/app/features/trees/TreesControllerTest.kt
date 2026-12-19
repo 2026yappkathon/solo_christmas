@@ -49,7 +49,7 @@ class TreesControllerTest(@Value("\${local.server.port}") private val port: Int)
         val fan = join("좋아요팬")
         assertContains(send("POST", "/api/trees/$owner/likes", """{"playerId":"$fan"}""").body(), "\"likes\":1,\"likedByMe\":true")
         assertContains(send("POST", "/api/trees/$owner/likes", """{"playerId":"$fan"}""").body(), "\"likes\":1")
-        assertContains(send("GET", "/api/trees?playerId=$fan").body(), "\"nickname\":\"좋아요주인\",\"ornaments\":[{\"itemId\":\"snow\",\"x\":0.5,\"y\":0.5}],\"likes\":1,\"likedByMe\":true")
+        assertContains(send("GET", "/api/trees?playerId=$fan").body(), "\"nickname\":\"좋아요주인\",\"slots\":{\"tree\":\"fir\",\"topper\":null,\"base\":null},\"ornaments\":[{\"itemId\":\"snow\",\"x\":0.5,\"y\":0.5}],\"likes\":1,\"likedByMe\":true")
         assertContains(send("DELETE", "/api/trees/$owner/likes?playerId=$fan").body(), "\"likes\":0,\"likedByMe\":false")
     }
 

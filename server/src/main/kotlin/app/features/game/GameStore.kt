@@ -33,10 +33,19 @@ private val PODIUM_BONUS = mapOf(1 to 50, 2 to 30, 3 to 20)
 // 포인트는 쌓지 않고 게임별 최고 점수·등수·단 장식에서 매번 계산한다 (contract 포인트 규칙).
 // 트리 구경(T15)이 심사 때 비지 않게 데모 참가자 몇 명은 장식을 미리 단다. (itemId, x, y)
 private val DEMO_TREES = mapOf(
-    "루돌프" to listOf(Triple("star", 0.5, 0.08), Triple("light", 0.4, 0.35), Triple("ball", 0.6, 0.55), Triple("gift", 0.3, 0.9)),
+    "루돌프" to listOf(Triple("light", 0.4, 0.35), Triple("ball", 0.6, 0.55), Triple("bell", 0.45, 0.7), Triple("candy", 0.62, 0.32)),
     "눈사람" to listOf(Triple("snow", 0.45, 0.3), Triple("snow", 0.6, 0.6), Triple("ball", 0.35, 0.7)),
-    "진저브레드" to listOf(Triple("star", 0.5, 0.08), Triple("ball", 0.55, 0.45)),
+    "진저브레드" to listOf(Triple("ball", 0.55, 0.45), Triple("candy", 0.4, 0.6)),
 )
+
+// 데모 참가자의 나무·꼭대기·아래 (slot → itemId)
+private val DEMO_SLOTS = mapOf(
+    "루돌프" to mapOf(KIND_TREE to "golden", KIND_TOPPER to "star", KIND_BASE to "gift"),
+    "눈사람" to mapOf(KIND_TREE to "snowy", KIND_TOPPER to "bow"),
+    "진저브레드" to mapOf(KIND_TOPPER to "star", KIND_BASE to "skirt"),
+)
+
+data class Slots(val tree: String, val topper: String?, val base: String?)
 
 @Service
 class GameStore(@Value("\${DEMO_MODE:true}") val demoMode: Boolean) {
@@ -46,8 +55,10 @@ class GameStore(@Value("\${DEMO_MODE:true}") val demoMode: Boolean) {
     private val players = ConcurrentHashMap<String, Player>()
     private val bests = ConcurrentHashMap<String, ConcurrentHashMap<String, Best>>()
     private val ornaments = ConcurrentHashMap<String, CopyOnWriteArrayList<Ornament>>()
-    // 산 장식의 itemId. 쓴 포인트는 여기서 계산하고, 산 것 중 트리에 안 단 것이 보관함이다. 떼도 환불하지 않는다.
+    // 산 품목의 itemId. 쓴 포인트는 여기서 계산하고, 산 장식 중 트리에 안 단 것이 보관함이다. 떼도 환불하지 않는다.
     private val purchases = ConcurrentHashMap<String, CopyOnWriteArrayList<String>>()
+    // playerId → 고정 자리(tree·topper·base) → 끼운 itemId. 나무가 없으면 기본 전나무.
+    private val equipped = ConcurrentHashMap<String, ConcurrentHashMap<String, String>>()
     // playerId → gameId → 판 수. 칭호(오뚝이상·꾸준상)와 기록증에 쓴다.
     private val plays = ConcurrentHashMap<String, ConcurrentHashMap<String, Int>>()
     private val order = AtomicLong()
@@ -105,10 +116,10 @@ class GameStore(@Value("\${DEMO_MODE:true}") val demoMode: Boolean) {
 
     fun ornaments(playerId: String): List<Ornament> = ornaments[playerId].orEmpty()
 
-    // itemId → 보관함에 남은 개수. 0개인 장식은 빠진다.
+    // 자유 장식 itemId → 보관함에 남은 개수. 0개인 장식은 빠진다.
     fun inventory(playerId: String): Map<String, Int> {
         val placed = ornaments(playerId).groupingBy { it.itemId }.eachCount()
-        return purchases[playerId].orEmpty().groupingBy { it }.eachCount()
+        return purchases[playerId].orEmpty().filter { item(it).kind == KIND_ORNAMENT }.groupingBy { it }.eachCount()
             .mapValues { (itemId, bought) -> bought - (placed[itemId] ?: 0) }
             .filterValues { it > 0 }
     }
@@ -117,18 +128,49 @@ class GameStore(@Value("\${DEMO_MODE:true}") val demoMode: Boolean) {
 
     fun allPlayerIds(): Set<String> = players.keys
 
+    // 나무·꼭대기·아래 품목 중 가진 것. 기본 전나무가 맨 앞, 나머지는 산 순서.
+    fun owned(playerId: String): List<String> =
+        listOf(DEFAULT_TREE) + purchases[playerId].orEmpty().filter { item(it).kind != KIND_ORNAMENT }
+
+    fun slots(playerId: String): Slots {
+        val mine = equipped[playerId].orEmpty()
+        return Slots(mine[KIND_TREE] ?: DEFAULT_TREE, mine[KIND_TOPPER], mine[KIND_BASE])
+    }
+
+    private fun item(itemId: String?): ShopItem =
+        SHOP_ITEMS.find { it.itemId == itemId } ?: throw IllegalArgumentException("없는 장식: $itemId")
+
     @Synchronized
     fun buy(playerId: String, itemId: String?) {
-        val item = SHOP_ITEMS.find { it.itemId == itemId } ?: throw IllegalArgumentException("없는 장식: $itemId")
+        val item = item(itemId)
         require(isOpen(TREE_OPENS_AT)) { "아직 트리를 꾸밀 시간이 아닙니다" }
+        require(item.kind == KIND_ORNAMENT || item.itemId !in owned(playerId)) { "이미 가지고 있습니다: ${item.name}" }
         require(points(playerId).available >= item.price) { "포인트가 부족합니다" }
         purchases.getOrPut(playerId) { CopyOnWriteArrayList() }.add(item.itemId)
     }
 
-    // 보관함에 있으면 그것을 달고, 없으면 사서 단다 (상점이 생기기 전 계약과 호환).
+    // 고정 자리에 가진 품목을 끼운다. itemId 가 null 이면 비운다 (나무는 비울 수 없다).
+    @Synchronized
+    fun equip(playerId: String, slot: String, itemId: String?) {
+        require(slot in SLOTS) { "없는 자리: $slot (${SLOTS.joinToString()})" }
+        require(isOpen(TREE_OPENS_AT)) { "아직 트리를 꾸밀 시간이 아닙니다" }
+        val mine = equipped.getOrPut(playerId) { ConcurrentHashMap() }
+        if (itemId == null) {
+            require(slot != KIND_TREE) { "나무는 비울 수 없습니다" }
+            mine.remove(slot)
+            return
+        }
+        val item = item(itemId)
+        require(item.kind == slot) { "${item.name} 은(는) $slot 자리에 못 끼웁니다" }
+        require(item.itemId in owned(playerId)) { "먼저 상점에서 사세요: ${item.name}" }
+        mine[slot] = item.itemId
+    }
+
+    // 보관함에 있으면 그것을 달고, 없으면 사서 단다 (상점이 생기기 전 계약과 호환). 자유 장식만 단다.
     @Synchronized
     fun addOrnament(playerId: String, itemId: String?, x: Double?, y: Double?) {
-        val item = SHOP_ITEMS.find { it.itemId == itemId } ?: throw IllegalArgumentException("없는 장식: $itemId")
+        val item = item(itemId)
+        require(item.kind == KIND_ORNAMENT) { "${item.name} 은(는) 고정 자리 품목입니다. PUT /api/tree/{playerId}/slots/${item.kind} 로 끼웁니다" }
         require(x != null && y != null && x in 0.0..1.0 && y in 0.0..1.0) { "x, y 는 0~1 사이여야 합니다" }
         require(isOpen(TREE_OPENS_AT)) { "아직 트리를 꾸밀 시간이 아닙니다" }
         if ((inventory(playerId)[item.itemId] ?: 0) == 0) buy(playerId, item.itemId)
@@ -166,6 +208,10 @@ class GameStore(@Value("\${DEMO_MODE:true}") val demoMode: Boolean) {
         for ((nickname, scores) in seeds) {
             val player = join(nickname)
             GAMES.zip(scores).forEach { (game, score) -> if (score != null) submit(player.playerId, game, score) }
+            DEMO_SLOTS[nickname]?.forEach { (slot, itemId) ->
+                buy(player.playerId, itemId)
+                equip(player.playerId, slot, itemId)
+            }
             DEMO_TREES[nickname]?.forEach { (itemId, x, y) -> addOrnament(player.playerId, itemId, x, y) }
         }
     }

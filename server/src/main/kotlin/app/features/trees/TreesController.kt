@@ -2,6 +2,7 @@ package app.features.trees
 
 import app.features.game.GameStore
 import app.features.game.Ornament
+import app.features.game.Slots
 import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
@@ -12,7 +13,7 @@ import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
 
 // 남의 트리 구경 + 좋아요 (T15). 순위권 밖 사람도 트리로 인정받는 자리.
-data class TreeCard(val playerId: String, val nickname: String, val ornaments: List<Ornament>, val likes: Int, val likedByMe: Boolean)
+data class TreeCard(val playerId: String, val nickname: String, val slots: Slots, val ornaments: List<Ornament>, val likes: Int, val likedByMe: Boolean)
 
 data class TreesResponse(val trees: List<TreeCard>)
 
@@ -30,7 +31,7 @@ class TreesController(private val store: GameStore, private val likes: LikeStore
     fun trees(@RequestParam(required = false) playerId: String?): TreesResponse {
         val cards = store.allPlayerIds()
             .filter { store.ornaments(it).isNotEmpty() }
-            .map { id -> TreeCard(id, store.player(id).nickname, store.ornaments(id), likes.count(id), likes.likedBy(id, playerId)) }
+            .map { id -> TreeCard(id, store.player(id).nickname, store.slots(id), store.ornaments(id), likes.count(id), likes.likedBy(id, playerId)) }
             .sortedWith(compareByDescending<TreeCard> { it.likes }.thenByDescending { it.ornaments.size })
             .take(MAX_TREES)
         return TreesResponse(cards)
