@@ -1,6 +1,7 @@
 // G5 산타 배달지 찾기 — 17개 시·도 점 지도에서 정답 지역을 클릭해 맞힌다.
 import { useEffect, useState } from 'react';
 import { api } from '../../api.js';
+import { forgetIfPlayerGone, REJOIN_MESSAGE } from '../../player.js';
 import Asset, { assetUrl } from '../../ui/Asset.jsx';
 import { REGIONS, MAINLAND, JEJU } from './regions.js';
 import { MAX_ATTEMPTS, haversineKm, distanceColor, scoreFor } from './game.js';
@@ -48,7 +49,21 @@ export default function SantaMap() {
   useEffect(() => {
     if (status === 'playing' || !playerId || submitted) return;
     setSubmitted(true);
-    api('/scores', { method: 'POST', body: { playerId, gameId: GAME_ID, score } }).then(setResult, (e) => setError(e.message));
+    api('/scores', { method: 'POST', body: { playerId, gameId: GAME_ID, score } }).then(
+      (r) => {
+        setError(null);
+        setResult(r);
+      },
+      (e) => {
+        if (forgetIfPlayerGone(e)) {
+          setSubmitted(false);
+          setPlayerId(null);
+          setError(REJOIN_MESSAGE);
+          return;
+        }
+        setError(e.message);
+      },
+    );
   }, [status, playerId, submitted, score]);
 
   function guess(region) {

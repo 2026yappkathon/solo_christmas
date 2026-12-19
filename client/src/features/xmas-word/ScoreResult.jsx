@@ -1,6 +1,7 @@
 // 한 판이 끝나면 점수를 올리고 결과를 보여준다. playerId 가 없으면 닉네임 한 줄로 먼저 입장시킨다.
 import { useEffect, useRef, useState } from 'react';
 import { api } from '../../api.js';
+import { forgetIfPlayerGone, REJOIN_MESSAGE } from '../../player.js';
 
 const GAME_ID = 'xmas-word';
 
@@ -14,7 +15,21 @@ export default function ScoreResult({ score }) {
   useEffect(() => {
     if (!playerId || sent.current) return;
     sent.current = true;
-    api('/scores', { method: 'POST', body: { playerId, gameId: GAME_ID, score } }).then(setResult, (e) => setError(e.message));
+    api('/scores', { method: 'POST', body: { playerId, gameId: GAME_ID, score } }).then(
+      (r) => {
+        setError(null);
+        setResult(r);
+      },
+      (e) => {
+        if (forgetIfPlayerGone(e)) {
+          sent.current = false;
+          setPlayerId(null);
+          setError(REJOIN_MESSAGE);
+          return;
+        }
+        setError(e.message);
+      },
+    );
   }, [playerId, score]);
 
   async function join(e) {

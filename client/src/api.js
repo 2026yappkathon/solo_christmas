@@ -6,6 +6,10 @@ export async function api(path, { method = 'GET', body } = {}) {
     body: body ? JSON.stringify(body) : undefined,
   });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error ?? `${method} ${path} 실패 (${res.status})`);
+  if (!res.ok) {
+    const error = new Error(data.error ?? `${method} ${path} 실패 (${res.status})`);
+    error.status = res.status; // 화면이 404(없는 플레이어) 같은 경우를 가려 처리할 수 있게
+    throw error;
+  }
   return data;
 }
