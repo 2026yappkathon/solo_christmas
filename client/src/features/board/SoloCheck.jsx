@@ -114,7 +114,7 @@ export default function SoloCheck({ onDone }) {
             aria-pressed={picked.includes(tile.id)}
             onClick={() => toggle(tile.id)}
           >
-            <Asset name={`entry/${tile.id}`} fallback={tile.emoji} size={48} alt="" />
+            <Asset name={`entry/${tile.id}`} fallback={tile.emoji} size={40} alt="" />
             <span>{tile.label}</span>
           </button>
         ))}
