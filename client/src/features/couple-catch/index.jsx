@@ -1,10 +1,8 @@
 // G1 커플 잡기 — 3×3 굴뚝에서 튀어나오는 커플을 친다. 30초. 산타·솔로 친구를 치면 감점.
-// 점수 = 맞힌 수 − 감점 (0 미만이면 0). 끝나면 POST /api/scores 로 올린다 (docs/contract.md, maxScore 40).
+// 점수 = 맞힌 수 − 감점 (0 미만이면 0). 끝나면 submitScore 만 부른다 → 공통 결과 화면 (docs/contract.md, maxScore 40).
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { api } from '../../api.js';
-import { forgetIfPlayerGone, REJOIN_MESSAGE } from '../../player.js';
 import Asset, { assetUrl } from '../../ui/Asset.jsx';
-import JoinLine from '../../ui/JoinLine.jsx';
+import { submitScore } from '../../ui/player.js';
 import './style.css';
 
 export const meta = { title: '커플 잡기', order: 10 };
@@ -55,12 +53,10 @@ export default function CoupleCatch() {
   const [score, setScore] = useState(0);
   const [timeLeft, setTimeLeft] = useState(DURATION_MS);
   const [holes, setHoles] = useState(() => Array(HOLES).fill(null));
-  const [playerId, setPlayerId] = useState(() => localStorage.getItem('playerId'));
-  const [submitted, setSubmitted] = useState(false);
-  const [result, setResult] = useState(null);
   const [error, setError] = useState(null);
   const timers = useRef(new Set());
   const scoreRef = useRef(0);
+  const submitted = useRef(false); // StrictMode 의 이중 effect 로 같은 판을 두 번 올리지 않게
   const holesRef = useRef(holes);
   holesRef.current = holes;
 
@@ -112,34 +108,18 @@ export default function CoupleCatch() {
     };
   }, [phase, later, clearAll]);
 
-  // 판이 끝났고 입장해 있으면 점수를 한 번 보낸다. 입장 전에 끝났으면 입장 직후 보낸다.
   useEffect(() => {
-    if (phase !== 'done' || !playerId || submitted) return;
-    setSubmitted(true);
-    api('/scores', { method: 'POST', body: { playerId, gameId: GAME_ID, score: scoreRef.current } }).then(
-      (r) => {
-        setError(null);
-        setResult(r);
-      },
-      (e) => {
-        if (forgetIfPlayerGone(e)) {
-          setSubmitted(false);
-          setPlayerId(null);
-          setError(REJOIN_MESSAGE);
-          return;
-        }
-        setError(e.message);
-      },
-    );
-  }, [phase, playerId, submitted]);
+    if (phase !== 'done' || submitted.current) return;
+    submitted.current = true;
+    submitScore(GAME_ID, scoreRef.current).catch((e) => setError(e.message));
+  }, [phase]);
 
   function start() {
     scoreRef.current = 0;
     setScore(0);
     setTimeLeft(DURATION_MS);
     setHoles(Array(HOLES).fill(null));
-    setSubmitted(false);
-    setResult(null);
+    submitted.current = false;
     setError(null);
     setPhase('playing');
   }
@@ -198,17 +178,14 @@ export default function CoupleCatch() {
         <div className="cc-overlay">
           <h1>끝!</h1>
           <p className="cc-final">{score}점</p>
-          {!playerId && <JoinLine onJoined={setPlayerId} />}
-          {error && <p className="error">{error}</p>}
-          {playerId && !result && !error && <p>점수 올리는 중…</p>}
-          {result && (
-            <p>
-              최고 {result.best}점{result.isNewBest && ' (새 기록)'} · {result.rank}위
-              <br />
-              이 게임 {result.gamePoints}포인트 · 내 포인트 {result.points.available} / {result.points.total}
-            </p>
+          {error ? (
+            <>
+              <p className="error">{error}</p>
+              <button type="button" className="cc-btn" onClick={start}>다시 하기</button>
+            </>
+          ) : (
+            <p>점수 저장 중…</p>
           )}
-          <button type="button" className="cc-btn" onClick={start}>다시 하기</button>
         </div>
       )}
     </section>
