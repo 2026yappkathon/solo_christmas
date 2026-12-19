@@ -3,6 +3,13 @@
 > 최신 블록이 맨 위. 결정의 이유는 `docs/decisions.md`, 할 일은 `docs/tasks.md`.
 > 5필드 외 다른 항목을 넣지 않는다. 남에게 부탁할 일은 **Next** 에 이름을 붙여 쓴다.
 
+## 2026-12-19 15:44 소현(Claude) — 게임 5개 화면에서 하단 탭 숨김
+- **Branch/Worktree**: `main`
+- **Changed**: `ui/tabs.js` `NO_TABS_SCREENS`(게임 5개) 추가, `ui/BottomTabs.jsx` 그 화면에선 탭을 그리지 않음, `ui/bottom-tabs.css` 탭이 없으면 `main` 아래 여백도 탭 높이만큼 비우지 않음
+- **Verified**: `npm run build` · 로컬 375 화면 — 게임 화면엔 탭 없음, 게임판엔 탭 그대로
+- **Next**: 모두 — 게임에서 나가는 길은 오른쪽 위 × 하나다. e2e 에서 게임 화면의 하단 탭을 누르는 시나리오가 있으면 × 로 바꿔야 한다
+- **Blocker/Note**: 결과 화면(`result`)은 탭을 그대로 둔다
+
 ## 2026-12-19 15:43 소현(Claude) — 모든 게임 시작 전 화면 통일 (HUD + 무대 + 한 줄 안내 + 시작), HUD 왼쪽 정렬
 - **Branch/Worktree**: `main`
 - **Changed**: 공용 `ui/HowToPlay.jsx` — 게임에 들어오면 설명 시트 대신 시작 전 화면(커플템 부수기 시작 화면 모양)을 매번 먼저 띄운다. "시작" = 예전 시트의 "시작하기"와 같다(커플 잡기·부수기는 바로 시작). 설명 시트는 ? 로만 연다. 각 게임 `howto.js` 에 `tagline`(한 줄 안내)·`ready`(HUD 처음 시간) 두 줄 추가. `components/Hud` — 일시정지 버튼이 없으면 빈 칸 없이 SCORE·TIME 을 왼쪽에 붙인다

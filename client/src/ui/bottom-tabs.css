@@ -1,5 +1,7 @@
 /* 하단 탭 높이. 본문(main)이 이만큼 아래 여백을 둬서 마지막 버튼이 탭에 가리지 않는다. */
 :root { --bottom-tabs-h: 64px; }
+/* 탭이 없는 화면(게임 중)은 아래 여백도 탭 높이만큼 비우지 않는다 */
+body:not(:has(.bottom-tabs)) { --bottom-tabs-h: 0px; }
 
 .bottom-tabs {
   position: fixed;
