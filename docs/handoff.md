@@ -5,6 +5,13 @@
 
 <!-- 새 블록은 이 줄 바로 아래에 넣는다 -->
 
+## 2026-12-19 14:48 소현(Claude) — T49 DESIGN.md v1.3.1 공용 스타일 + 공용 컴포넌트 초안
+- **Branch/Worktree**: `main`
+- **Changed**: `styles/tokens.css`(보조 글자 gray-200 · `--press-opacity` · `--color-disabled-label` · `--shadow-pixel` 없음) · `styles/base.css`(h1·h2·h3 24/32 · `.u-px-box` 계단 2칸 · `--px-fill`/`--px-outline`/`.u-px-box--outline`) · `components/Button·Badge·BottomSheet`(테두리 = 면 색 + gray-900 60% 아웃라인, 아이콘 버튼 테두리 없음, 누름 gray-900 10%) · 새 `components/Header·Card·StatusMessage·Point·RankRow` · `client/playground.html`(개발 서버 전용 미리보기) · `DESIGN.md` v1.3.1
+- **Verified**: `npm run build` · 화면 테스트 66/66 · 미리보기와 로컬 게임판 화면에서 모서리·테두리 확인
+- **Next**: 모두 — 화면에서 면을 칠하는 박스가 아웃라인 테두리를 쓰려면 `background: var(--px-fill)` + `--px-fill: <면 토큰>` + `u-px-box--outline` 을 붙인다(DESIGN.md 6.5.1). 새 공용 컴포넌트는 아직 어느 화면에도 안 끼웠다 — 쓰고 싶으면 가져다 쓰면 된다
+- **Blocker/Note**: 그림자 토큰을 비워서 게임판 카드·결과 점수 카드의 회색 그림자가 사라진다(의도). `.u-px-box` 귀퉁이 칸은 `background-image`(!important)로 칠한다 — 박스에 배경 그림을 넣으면 안 보인다
+
 ## 2026-12-19 14:42 [Claude→Claude] T43 산타 배달지 지도 조작 (#13 닫음)
 - **Branch/Worktree**: ~/playground/hackathon-starter-mvp (feature/mvp → main)
 - **Changed**: santa-map index.jsx·zoom.js·map-data.js·game.js·css, test/santa-map.test.js, e2e/games.spec.js — 시도 바로 가기·핀치·손가락 고르고 확정
