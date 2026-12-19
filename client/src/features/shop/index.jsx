@@ -10,6 +10,9 @@ import { SECTIONS, isKeepsake } from '../../ui/tree-items.js';
 
 export const meta = { title: '상점', order: 55 };
 
+// 트리 완성엔 장식 1개면 되니, 싼 자유 장식을 맨 위에 둔다 (T38).
+const SHOP_SECTIONS = [...SECTIONS].sort((a, b) => (b.kind === 'ornament') - (a.kind === 'ornament'));
+
 export default function Shop() {
   const [playerId, setPlayerId] = useState(() => localStorage.getItem('playerId'));
   const [items, setItems] = useState([]);
@@ -56,7 +59,8 @@ export default function Shop() {
       <h1>상점</h1>
       <p>남은 포인트 <strong data-testid="available">{available}</strong></p>
       {!treeOpen && <p style={{ color: 'var(--muted)' }}>상점은 트리와 같이 22:00 에 열려요.</p>}
-      {SECTIONS.map((section) => (
+      <p data-testid="shop-hint" style={{ color: 'var(--muted)' }}>트리 완성엔 장식 1개만 있으면 돼요. 나무·꼭대기는 꾸미고 싶을 때 사요.</p>
+      {SHOP_SECTIONS.map((section) => (
         <div key={section.kind} aria-label={`${section.title} 상품`}>
           <h2 style={{ fontSize: 18 }}>{section.title}</h2>
           <ul style={{ listStyle: 'none', padding: 0, display: 'grid', gap: 8 }}>

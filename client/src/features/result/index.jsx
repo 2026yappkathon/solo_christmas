@@ -1,5 +1,5 @@
 // 게임 한 판이 끝난 뒤의 결과 화면. submitScore() (client/src/ui/player.js) 가 저장한 응답을 보여준다.
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { api } from '../../api.js';
 import { getLastResult, getPlayerId } from '../../ui/player.js';
 import Badge from '../../components/Badge/Badge.jsx';
@@ -9,6 +9,28 @@ import './result.css';
 import Name from '../../ui/Name.jsx';
 import ShareButton from '../../ui/ShareButton.jsx';
 import { shareUrl } from '../../ui/share.js';
+import { playCheer, prefersReducedMotion, setSoundOn, soundOn } from '../../ui/cheer.js';
+import Celebration from './Celebration.jsx';
+
+const COUNT_UP_MS = 800;
+
+// 0 에서 target 까지 숫자를 올린다. 동작 줄이기면 바로 target.
+function useCountUp(target) {
+  const [value, setValue] = useState(() => (prefersReducedMotion() ? target : 0));
+  useEffect(() => {
+    if (prefersReducedMotion()) return setValue(target);
+    let frame;
+    const start = performance.now();
+    const step = (now) => {
+      const progress = Math.min(1, (now - start) / COUNT_UP_MS);
+      setValue(Math.round(target * progress));
+      if (progress < 1) frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frame);
+  }, [target]);
+  return value;
+}
 
 export const meta = { title: '결과', order: 90 };
 
@@ -16,6 +38,22 @@ export default function Result() {
   const [result] = useState(getLastResult);
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
+  const [sound, setSound] = useState(soundOn);
+  const cheered = useRef(false);
+  // 0점(포기·실패)이면 축하 대신 위로한다. 최고 기록 배지도 점수가 있을 때만.
+  const success = (result?.score ?? 0) > 0;
+  const points = useCountUp(result?.gamePoints ?? 0);
+
+  useEffect(() => {
+    if (!result || cheered.current) return;
+    cheered.current = true;
+    playCheer(success);
+  }, [result, success]);
+
+  function toggleSound() {
+    setSoundOn(!sound);
+    setSound(!sound);
+  }
 
   useEffect(() => {
     if (!result) return;
@@ -41,10 +79,14 @@ export default function Result() {
 
   return (
     <section className="stack">
+      <Celebration mood={success ? 'cheer' : 'console'} />
       <div className="between">
         <h1 className="result-title">{title}</h1>
-        {result.isNewBest && <Badge>최고 기록</Badge>}
+        {success && result.isNewBest && <Badge>최고 기록</Badge>}
       </div>
+      <p className={`result-cheer result-cheer--${success ? (result.isNewBest ? 'best' : 'cheer') : 'console'}`} data-testid="result-cheer">
+        {success ? (result.isNewBest ? '최고 기록 경신!' : '잘했어요! 한 판 더 가 볼까요?') : '괜찮아요, 솔로의 밤은 길어요.'}
+      </p>
 
       <div className="card u-px-box u-px-box--raised result-score">
         <div className="muted">이번 점수</div>
@@ -62,7 +104,7 @@ export default function Result() {
         </div>
         <div className="card u-px-box">
           <div className="muted">포인트</div>
-          <strong>{result.gamePoints}</strong>
+          <strong data-testid="result-points">{points}</strong>
         </div>
       </div>
       <p className="muted">지금 쓸 수 있는 포인트 {result.points.available}</p>
@@ -92,6 +134,11 @@ export default function Result() {
       <a className="button button--primary button--block u-px-box" href={`#/${result.gameId}`}>
         한 판 더
       </a>
+      {data?.schedule.tree.open && (
+        <a className="button button--secondary button--block u-px-box" href="#/tree">
+          트리 꾸미러 가기
+        </a>
+      )}
       <ShareButton block makeData={() => ({
         title: '솔로 크리스마스',
         text: `${title} ${result.score}점, ${result.rank}위예요. 우리끼리도 꽤 재밌어요.`,
@@ -100,6 +147,9 @@ export default function Result() {
       <a className="button button--secondary button--block u-px-box" href="#/board">
         게임판으로
       </a>
+      <button type="button" className="result-sound" aria-pressed={sound} onClick={toggleSound}>
+        {sound ? '🔊 효과음 켜짐' : '🔇 효과음 꺼짐'}
+      </button>
     </section>
   );
 }

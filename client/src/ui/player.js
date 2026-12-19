@@ -3,6 +3,7 @@
 // POST /api/scores 응답을 저장하고 결과 화면(#/result)으로 이동한다. 입장 전이면 게임판(#/board)으로 보낸다.
 import { api } from '../api.js';
 import { forgetIfPlayerGone } from '../player.js';
+import { primeSound } from './cheer.js';
 
 export function getPlayerId() {
   return localStorage.getItem('playerId');
@@ -19,6 +20,7 @@ export function clearPlayer() {
 }
 
 export async function submitScore(gameId, score) {
+  primeSound(); // 결과 화면 효과음용 — 클릭 처리 안(첫 await 전)이어야 소리가 허용된다.
   const playerId = getPlayerId();
   if (!playerId) {
     window.location.hash = '#/board';

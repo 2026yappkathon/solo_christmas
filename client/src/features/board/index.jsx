@@ -79,8 +79,8 @@ function Board({ playerId, onLeave }) {
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    Promise.all([api('/schedule'), api(`/players/${playerId}`)]).then(
-      ([schedule, me]) => setData({ schedule, me }),
+    Promise.all([api('/schedule'), api(`/players/${playerId}`), api(`/tree/${playerId}`)]).then(
+      ([schedule, me, tree]) => setData({ schedule, me, tree }),
       (e) => setError(e.message),
     );
   }, [playerId]);
@@ -97,8 +97,10 @@ function Board({ playerId, onLeave }) {
   }
   if (!data) return <p className="muted">게임판을 불러오는 중...</p>;
 
-  const { schedule, me } = data;
+  const { schedule, me, tree } = data;
   const played = Object.fromEntries(me.games.map((g) => [g.gameId, g]));
+  // 완성 화면과 같은 기준: 자유 장식 + 꼭대기 + 아래 중 하나라도 있으면 완성할 수 있다.
+  const decorations = tree.ornaments.length + (tree.slots?.topper ? 1 : 0) + (tree.slots?.base ? 1 : 0);
 
   return (
     <section className="stack">
@@ -110,6 +112,7 @@ function Board({ playerId, onLeave }) {
         </span>
       </div>
       <h1 className="board-title">오늘의 솔로 게임 5판</h1>
+      <Progress games={schedule.games} played={played} decorations={decorations} />
       {schedule.demoMode && (
         <div>
           <Badge>데모: 전부 열림</Badge>
@@ -146,6 +149,24 @@ function Board({ playerId, onLeave }) {
         <p className="muted">{openTime(schedule.tree.opensAt)}에 트리 꾸미기가 열려요.</p>
       )}
     </section>
+  );
+}
+
+// 듀오링고식 진행 막대 (T38): 몇 판 했는지와 트리 완성까지 남은 것.
+function Progress({ games, played, decorations }) {
+  const done = games.filter((g) => played[g.gameId]).length;
+  return (
+    <div className="progress" data-testid="board-progress">
+      <div className="between">
+        <strong>{done}/{games.length}판</strong>
+        <span className="muted">{decorations > 0 ? `트리 장식 ${decorations}개 · 완성할 수 있어요` : '장식 1개 달면 트리 완성'}</span>
+      </div>
+      <div className="progress__bar" role="progressbar" aria-label="오늘 한 게임" aria-valuemin={0} aria-valuemax={games.length} aria-valuenow={done}>
+        {games.map((g) => (
+          <span key={g.gameId} className="u-px-box" data-done={Boolean(played[g.gameId])} />
+        ))}
+      </div>
+    </div>
   );
 }
 

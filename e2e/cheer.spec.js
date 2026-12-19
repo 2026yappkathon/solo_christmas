@@ -1,0 +1,42 @@
+// 판 끝 연출과 다음 할 일 (T38): 점수가 있으면 축하, 0점이면 위로 · 게임판 진행 막대 · 상점은 장식부터.
+import { test, expect } from '@playwright/test';
+
+async function finishGame(page, request, nickname, score) {
+  const { playerId } = await (await request.post('/api/players', { data: { nickname } })).json();
+  const result = await (await request.post('/api/scores', { data: { playerId, gameId: 'xmas-word', score } })).json();
+  await page.addInitScript(([id, last]) => {
+    localStorage.setItem('playerId', id);
+    sessionStorage.setItem('lastResult', JSON.stringify(last));
+  }, [playerId, { gameId: 'xmas-word', score, ...result }]);
+  return result;
+}
+
+test('점수가 있으면 축하 연출과 포인트가 끝까지 올라간다', async ({ page, request }) => {
+  const result = await finishGame(page, request, 'e2e축하', 5);
+  await page.goto('/#/result');
+  await expect(page.getByTestId('result-cheer')).toHaveText('최고 기록 경신!');
+  await expect(page.getByTestId('celebration')).toHaveAttribute('data-mood', 'cheer');
+  await expect(page.getByTestId('result-points')).toHaveText(String(result.gamePoints));
+  await expect(page.getByRole('link', { name: '트리 꾸미러 가기' })).toBeVisible();
+});
+
+test('0점이면 위로하고 최고 기록 배지를 붙이지 않는다', async ({ page, request }) => {
+  await finishGame(page, request, 'e2e위로', 0);
+  await page.goto('/#/result');
+  await expect(page.getByTestId('result-cheer')).toHaveText('괜찮아요, 솔로의 밤은 길어요.');
+  await expect(page.getByTestId('celebration')).toHaveAttribute('data-mood', 'console');
+  await expect(page.getByText('최고 기록', { exact: true })).toHaveCount(0);
+});
+
+test('게임판 진행 막대는 한 판 수와 트리 완성까지 남은 것을 보여 준다', async ({ page, request }) => {
+  await finishGame(page, request, 'e2e진행', 3);
+  await page.goto('/#/board');
+  const progress = page.getByTestId('board-progress');
+  await expect(progress).toContainText('1/5판');
+  await expect(progress).toContainText('장식 1개 달면 트리 완성');
+  await expect(progress.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '1');
+
+  await page.goto('/#/shop');
+  await expect(page.getByTestId('shop-hint')).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2 }).first()).toHaveText('장식');
+});

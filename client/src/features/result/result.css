@@ -8,3 +8,18 @@
 .ranking { margin: 0; list-style: none; }
 .ranking li { padding: var(--space-1) 0; }
 .ranking li[aria-current='true'] { color: var(--color-accent); font-weight: var(--font-weight-bold); }
+
+/* 판 끝 연출 (T38). 도트 느낌이 나게 네모 조각. 누를 수 없는 겹층. */
+.celebration { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 10; }
+.celebration span { position: absolute; top: -16px; width: 8px; height: 8px; animation: celebration-fall 2.4s ease-in forwards; opacity: 0; }
+.celebration--console span { width: 6px; height: 6px; animation-duration: 5s; animation-timing-function: linear; }
+@keyframes celebration-fall {
+  0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+  85% { opacity: 1; }
+  100% { transform: translate(var(--drift), 105vh) rotate(540deg); opacity: 0; }
+}
+.result-cheer { margin: 0; font-weight: var(--font-weight-bold); }
+.result-cheer--best { color: var(--color-accent); animation: result-pop 0.5s ease-out; }
+.result-cheer--console { color: var(--color-text-muted); }
+@keyframes result-pop { 0% { transform: scale(0.6); } 70% { transform: scale(1.15); } 100% { transform: scale(1); } }
+.result-sound { align-self: center; background: none; border: 0; color: var(--color-text-muted); font: inherit; cursor: pointer; padding: var(--space-2); }
