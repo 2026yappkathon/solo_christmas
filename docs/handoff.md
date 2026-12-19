@@ -5,6 +5,13 @@
 
 <!-- 새 블록은 이 줄 바로 아래에 넣는다 -->
 
+## 2026-12-19 13:42 [Claude] T23 트리 이름 + 트리 마감 검사
+- **Branch/Worktree**: ~/playground/hackathon-starter-mvp (feature/mvp → origin main)
+- **Changed**: 트리 이름 PUT /name·🎲 랜덤(client/src/ui/tree-names.js)·구경·기록증 표시 / GameStore 트리 변경 6곳 마감 검사 + 꾸미기 화면 잠금
+- **Verified**: 서버 테스트(TreeClosingTest 포함) · 스크립트 테스트 · Docker e2e 24/24
+- **Next**: 디자인 기조가 나오면 꾸미기·상점·트리 구경 화면에 입히기
+- **Blocker/Note**: GameStore.now 는 테스트가 시각을 바꾸려고 연 internal 값 — 운영 코드에서 바꾸지 않는다
+
 ## 2026-12-19 13:24 동현 — T4 G2 커플템 부수기 완료
 - **Branch/Worktree**: `main`
 - **Changed**: `client/src/features/couple-slice/`(게임 `#/couple-slice`) · `test/couple-slice.test.js` · `docs/spec.md` G2 줄 · `client/src/assets/README.md` 커플템 부수기 파일명
