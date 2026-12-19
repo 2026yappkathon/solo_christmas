@@ -63,13 +63,13 @@
   --font-title-s: 24px;   /* 12px × 2 */
   --font-title-xs: 12px;  /* 12px × 1 · 배지·장식 전용 */
   --font-body:    16px;   /* D5 예외: 본문·UI·입력창 고정 */
-  --font-label-l: 20px;   /* D5 예외 (v1.3.5): 강조 라벨 — 입장 인증 "저는 커플이 아닙니다" */
+  --font-note:    14px;   /* D5 예외 (v1.3.6): 작은 안내 — 입장 인증 "※ 장난 인증이에요" */
   --lh-title-l: 64px;
   --lh-title-m: 48px;
   --lh-title-s: 32px;
   --lh-title-xs: 16px;
   --lh-body:    24px;
-  --lh-label-l: 28px;
+  --lh-note:    20px;
   --measure: 24em;        /* 한 줄 최대 24자(한글) */
 
   /* ── Pixel grid & spacing ── */
