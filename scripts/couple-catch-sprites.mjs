@@ -1,0 +1,266 @@
+// 실행: node scripts/couple-catch-sprites.mjs  → client/src/assets/couple-catch/ 에 PNG 를 다시 만든다
+// 커플 잡기 도트 에셋 생성기 — DESIGN.md v1.0 규칙
+//  · 3.1 팔레트 18색만 · 1도트 = 1px 원본 (화면에서 2배)
+//  · 6.5 아웃라인: 실루엣 가장 바깥 1도트에 #2D3239 를 60% 덮어 불투명 픽셀로 합침 (배경 제외)
+//  · 13.4 파일 이름 snake_case
+import { writeFileSync, mkdirSync } from 'node:fs';
+import { deflateSync } from 'node:zlib';
+import { fileURLToPath } from 'node:url';
+
+const OUT = process.argv[2] ?? fileURLToPath(new URL('../client/src/assets/couple-catch/', import.meta.url));
+mkdirSync(OUT, { recursive: true });
+
+const P = {
+  K: '181818', W: 'FFFFFF', a: 'C3C8D0', b: '98A1AE', c: '738091', d: '5A6472', e: '434B56', f: '2D3239',
+  R: 'E13B3F', Y: 'FFD60B', g: '759A3B', G: '448108', D: '185F29', B: '5F95D2', L: 'B7CFEA',
+  T: 'EAC47B', N: 'B17D45', M: '6B3F36',
+};
+const rgb = (hex) => [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16));
+
+class Grid {
+  constructor(w, h) { this.w = w; this.h = h; this.px = Array.from({ length: h }, () => Array(w).fill(null)); }
+  set(x, y, c) { x = Math.round(x); y = Math.round(y); if (x >= 0 && y >= 0 && x < this.w && y < this.h) this.px[y][x] = c; }
+  get(x, y) { return x >= 0 && y >= 0 && x < this.w && y < this.h ? this.px[y][x] : null; }
+  rect(x0, y0, x1, y1, c) { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) this.set(x, y, c); }
+  disc(cx, cy, r, c) { for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) if ((x + 0.5 - cx) ** 2 + (y + 0.5 - cy) ** 2 <= r * r) this.set(x, y, c); }
+  ring(cx, cy, r0, r1, c, keep = () => true) {
+    for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) {
+      const d = (x + 0.5 - cx) ** 2 + (y + 0.5 - cy) ** 2;
+      if (d <= r1 * r1 && d > r0 * r0 && keep(x, y)) this.set(x, y, c);
+    }
+  }
+  line(x0, y0, x1, y1, c, t = 1) {
+    const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
+    for (let i = 0; i <= n; i++) {
+      const x = Math.round(x0 + ((x1 - x0) * i) / n), y = Math.round(y0 + ((y1 - y0) * i) / n);
+      for (let dy = 0; dy < t; dy++) for (let dx = 0; dx < t; dx++) this.set(x + dx, y + dy, c);
+    }
+  }
+  art(x0, y0, rows) { rows.forEach((row, y) => [...row].forEach((ch, x) => ch !== '.' && this.set(x0 + x, y0 + y, ch))); }
+}
+
+function outline(g) {
+  const edge = [];
+  for (let y = 0; y < g.h; y++) for (let x = 0; x < g.w; x++) {
+    if (!g.get(x, y)) continue;
+    if (!g.get(x - 1, y) || !g.get(x + 1, y) || !g.get(x, y - 1) || !g.get(x, y + 1)) edge.push([x, y]);
+  }
+  return edge;
+}
+
+function png(g, file, { outlined = true, scale = 1 } = {}) {
+  const edge = new Set(outlined ? outline(g).map(([x, y]) => `${x},${y}`) : []);
+  const o = rgb(P.f);
+  const W = g.w * scale, H = g.h * scale;
+  const raw = Buffer.alloc((W * 4 + 1) * H);
+  for (let Y = 0; Y < H; Y++) {
+    raw[Y * (W * 4 + 1)] = 0;
+    for (let X = 0; X < W; X++) {
+      const x = Math.floor(X / scale), y = Math.floor(Y / scale);
+      const ch = g.get(x, y);
+      const i = Y * (W * 4 + 1) + 1 + X * 4;
+      if (!ch) { raw.writeUInt32BE(0, i); continue; }
+      let [r, gg, b] = rgb(P[ch]);
+      if (edge.has(`${x},${y}`)) [r, gg, b] = [r, gg, b].map((v, k) => Math.round(v * 0.4 + o[k] * 0.6));
+      raw[i] = r; raw[i + 1] = gg; raw[i + 2] = b; raw[i + 3] = 255;
+    }
+  }
+  const crcTable = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
+  const crc = (buf) => { let c = 0xffffffff; for (const v of buf) c = crcTable[(c ^ v) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
+  const chunk = (type, data) => {
+    const len = Buffer.alloc(4); len.writeUInt32BE(data.length);
+    const td = Buffer.concat([Buffer.from(type), data]);
+    const c = Buffer.alloc(4); c.writeUInt32BE(crc(td));
+    return Buffer.concat([len, td, c]);
+  };
+  const ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(W, 0); ihdr.writeUInt32BE(H, 4); ihdr[8] = 8; ihdr[9] = 6;
+  writeFileSync(`${OUT}/${file}`, Buffer.concat([
+    Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ihdr), chunk('IDAT', deflateSync(raw)), chunk('IEND', Buffer.alloc(0)),
+  ]));
+}
+
+// ── 하트 풍선 ──
+{
+  const g = new Grid(32, 32);
+  for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) {
+    const nx = (x + 0.5 - 16) / 8.5, ny = -(y + 0.5 - 12) / 8.5;
+    if ((nx * nx + ny * ny - 1) ** 3 - nx * nx * ny ** 3 <= 0) g.set(x, y, 'R');
+  }
+  g.art(9, 6, ['WW', 'W.', 'W.']);              // 반짝임
+  g.art(14, 22, ['.RR.', 'RRRR']);               // 매듭
+  for (let y = 24; y < 32; y++) g.set(16 + (y % 4 < 2 ? 0 : 1), y, 'a'); // 끈
+  png(g, 'heart_balloon.png');
+}
+
+// ── 커플링 ── 금반지 두 개가 겹쳐 있고 위에 보석
+{
+  const g = new Grid(32, 32);
+  const left = (x, y) => true;
+  g.ring(12, 19, 5, 7.5, 'Y', left);
+  g.ring(20, 19, 5, 7.5, 'Y');
+  g.ring(12, 19, 5, 7.5, 'Y', (x, y) => x >= 17 && y >= 19); // 왼쪽 반지가 오른쪽 반지 앞을 지나간다 (얽힘)
+  g.ring(12, 19, 5, 6, 'T', (x, y) => y > 20);    // 음영
+  g.ring(20, 19, 5, 6, 'T', (x, y) => y > 20 && x > 17);
+  for (const cx of [12, 20]) g.art(cx - 2, 8, ['..W..', '.LLL.', 'LLBLL', '.LBL.', '..B..']);
+  png(g, 'couple_ring.png');
+}
+
+// ── 커플 머그컵 ── 하트가 그려진 흰 머그 + 김
+{
+  const g = new Grid(32, 32);
+  g.ring(23, 18, 3, 5.5, 'W', (x) => x >= 22);   // 손잡이
+  g.rect(6, 10, 22, 28, 'W');
+  g.rect(20, 11, 22, 28, 'a');                    // 오른쪽 음영
+  g.rect(6, 10, 22, 11, 'N');                     // 커피
+  g.rect(7, 10, 21, 10, 'M');
+  g.rect(7, 28, 21, 28, 'a');                     // 바닥
+  g.art(10, 15, ['.RR.RR.', 'RRRRRRR', 'RRRRRRR', '.RRRRR.', '..RRR..', '...R...']); // 하트
+  g.art(9, 2, ['.L...L..', 'L...L...', '.L...L..', '..L...L.', '.L...L..']); // 김
+  png(g, 'couple_mug.png');
+}
+
+// ── 산타 (감점) ──
+{
+  const g = new Grid(32, 32);
+  g.rect(2, 27, 29, 31, 'R');                     // 옷
+  g.art(5, 1, [                                   // 모자
+    '...........RRRR....',
+    '.........RRRRRRRR..',
+    '.......RRRRRRRRRRRW',
+    '.....RRRRRRRRR..WWW',
+    '....RRRRRRRRRR...W.',
+    '...RRRRRRRRRRR.....',
+    '..RRRRRRRRRRRRR....',
+    '..RRRRRRRRRRRRRR...',
+    '..RRRRRRRRRRRRRR...',
+  ]);
+  g.rect(6, 10, 25, 12, 'W');                     // 털 테
+  g.rect(8, 13, 23, 20, 'T');                     // 얼굴
+  g.rect(12, 15, 12, 16, 'K'); g.rect(19, 15, 19, 16, 'K'); // 눈
+  g.set(10, 18, 'R'); g.set(21, 18, 'R');         // 볼
+  g.rect(15, 17, 16, 18, 'N');                    // 코
+  g.art(6, 19, [                                  // 수염
+    '..WWWWWWWWWWWWWW..',
+    'WWWWWWWaaaaWWWWWWW',
+    'WWWWWWWWWWWWWWWWWW',
+    'WWWWWWWWWWWWWWWWWW',
+    '.WWWWWWWWWWWWWWWW.',
+    '.WWWWWWWWWWWWWWWa.',
+    '..WWWWWWWWWWWWWa..',
+    '...WWWWWWWWWWWa...',
+    '....WWWWWWWWWa....',
+    '......WWWWWa......',
+  ]);
+  png(g, 'santa.png');
+}
+
+// ── 솔로 친구 (감점) ── 초록 스웨터, 손 흔드는 우리 편
+{
+  const g = new Grid(32, 32);
+  g.rect(9, 19, 24, 31, 'G');                     // 스웨터
+  g.rect(9, 23, 24, 24, 'g');                     // 줄무늬
+  g.set(12, 23, 'W'); g.set(17, 23, 'W'); g.set(22, 23, 'W'); // 눈꽃 무늬
+  g.rect(14, 17, 19, 19, 'T');                    // 목
+  g.disc(16.5, 11, 6.5, 'T');                     // 얼굴
+  g.art(10, 3, ['..MMMMMMMM...', '.MMMMMMMMMMM.', 'MMMMMMMMMMMMM', 'MMM.......MMM', 'MM.........MM']); // 머리
+  g.rect(13, 11, 13, 12, 'K'); g.rect(19, 11, 19, 12, 'K'); // 눈
+  g.art(14, 14, ['M...M', '.MMM.']);              // 웃음
+  g.line(8, 20, 4, 12, 'G', 3);                   // 흔드는 팔
+  g.disc(5, 9.5, 2.5, 'T');                       // 손
+  png(g, 'solo_friend.png');
+}
+
+// ── 굴뚝 (구멍) ── 32×20, 위에 눈이 쌓임. 캐릭터는 뒤에서 올라온다
+{
+  const g = new Grid(32, 20);
+  g.rect(3, 5, 28, 19, 'N');
+  for (let y = 5; y <= 19; y++) {
+    if ((y - 5) % 4 === 3) g.rect(3, y, 28, y, 'M');
+    else for (let x = 3; x <= 28; x++) if ((x + (Math.floor((y - 5) / 4) % 2) * 4) % 8 === 0) g.set(x, y, 'M');
+  }
+  g.rect(0, 2, 31, 5, 'M');                       // 윗단
+  g.rect(1, 3, 30, 4, 'N');
+  g.art(0, 0, ['..WWWWW..WWWWWWWW...WWWWWWWW...', 'WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW', 'WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW', '.WW.........W..........W.....WW.']);
+  png(g, 'hole.png');
+}
+
+// ── 타격 효과 (잘 잡음) ── 노란 별 터짐, 굵은 도트
+{
+  const g = new Grid(16, 16);
+  g.art(0, 0, [
+    '.......YY.......',
+    '.......YY.......',
+    '..Y....YY....Y..',
+    '...Y...YY...Y...',
+    '....Y.YYYY.Y....',
+    '.....YYWWYY.....',
+    '......YWWY......',
+    'YYYYYYWWWWYYYYYY',
+    'YYYYYYWWWWYYYYYY',
+    '......YWWY......',
+    '.....YYWWYY.....',
+    '....Y.YYYY.Y....',
+    '...Y...YY...Y...',
+    '..Y....YY....Y..',
+    '.......YY.......',
+    '.......YY.......',
+  ]);
+  png(g, 'hit_effect.png', { outlined: false }); // 효과라 6.5 아웃라인 대상 아님
+}
+
+// ── 감점 표시 ── 빨간 X (16×16)
+{
+  const g = new Grid(16, 16);
+  g.line(2, 2, 12, 12, 'R', 2); g.line(12, 2, 2, 12, 'R', 2);
+  png(g, 'miss_mark.png', { outlined: false }); // 효과라 아웃라인 대상 아님
+}
+
+// ── 망치 커서 ── 16×16 도트를 2배로 구워 32px (커서는 CSS 확대가 안 된다)
+{
+  const g = new Grid(16, 16);
+  g.art(0, 0, [
+    '................',
+    '.RRRYRRRRRYRRR..',
+    '.RRRYRRRRRYRRR..',
+    '.RRRYRRRRRYRRR..',
+    '.RRRYRRRRRYRRR..',
+    '.RRRYRRRRRYRRR..',
+    '......NN........',
+    '......NN........',
+    '......NN........',
+    '......NN........',
+    '......NN........',
+    '......NN........',
+    '......NN........',
+    '.....MMMM.......',
+    '.....MMMM.......',
+    '................',
+  ]);
+  png(g, 'hammer.png', { scale: 2 });
+}
+
+// ── 배경 ── 220 × 280, 밤하늘 + 별 + 달 + 눈 덮인 마을 (넓은 면이라 아웃라인 없음)
+{
+  const g = new Grid(220, 280);
+  g.rect(0, 0, 219, 279, 'K');
+  let s = 7; const rnd = () => ((s = (s * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
+  for (let i = 0; i < 70; i++) {
+    const x = Math.floor(rnd() * 220), y = Math.floor(rnd() * 200);
+    const c = rnd() < 0.3 ? 'Y' : rnd() < 0.5 ? 'L' : 'W';
+    g.set(x, y, c);
+    if (rnd() < 0.15) { g.set(x - 1, y, c); g.set(x + 1, y, c); g.set(x, y - 1, c); g.set(x, y + 1, c); }
+  }
+  g.disc(176, 34, 13, 'Y'); g.disc(183, 29, 12, 'K');   // 초승달
+  // 먼 언덕과 집
+  for (let x = 0; x < 220; x++) { const top = 236 + Math.round(5 * Math.sin(x / 17)); g.rect(x, top, x, 279, 'e'); }
+  for (const [x, w, h] of [[14, 22, 18], [52, 16, 14], [150, 24, 20], [190, 18, 13]]) {
+    const y = 236 - h + 6;
+    g.rect(x, y, x + w, 250, 'f');
+    for (let i = 0; i <= Math.floor(w / 2) + 1; i++) g.rect(x - 1 + i, y - i, x + w + 1 - i, y - i, 'd'); // 지붕
+    g.rect(x + 4, y + 5, x + 6, y + 7, 'Y'); if (w > 18) g.rect(x + w - 7, y + 5, x + w - 5, y + 7, 'Y'); // 창문
+  }
+  for (let x = 0; x < 220; x++) { const top = 256 + Math.round(4 * Math.sin(x / 11 + 1)); g.rect(x, top, x, 279, 'W'); g.set(x, top + 1, 'a'); }
+  png(g, 'bg.png', { outlined: false });
+}
+
+console.log('done');
