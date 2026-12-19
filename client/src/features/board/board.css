@@ -43,17 +43,7 @@
 .progress__bar span { height: var(--space-3); background: var(--color-bg); }
 .progress__bar span[data-done='true'] { background: var(--color-primary); --px-bc: var(--color-accent); }
 
-/* 솔로냥 스토리 — 입국 심사의 "다시 보기", 게임판의 솔로냥 한마디, 게임 카드의 미션 한 줄 */
-.link-button {
-  justify-self: start;
-  padding: 0;
-  border: 0;
-  background: none;
-  font: inherit;
-  color: inherit;
-  text-decoration: underline;
-  cursor: pointer;
-}
+/* 솔로냥 스토리 — 게임판의 솔로냥 한마디, 게임 카드의 미션 한 줄 */
 .board-cat { display: flex; align-items: center; gap: var(--space-3); }
 .board-cat__line { flex: 1; margin: 0; font-size: var(--font-note); line-height: var(--lh-note); word-break: keep-all; }
 .mission-line { font-size: var(--font-note); line-height: var(--lh-note); }
