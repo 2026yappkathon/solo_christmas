@@ -26,7 +26,7 @@ export function useStartedFromHowTo() {
   return useContext(StartedFromSheet);
 }
 
-export default function HowToPlay({ gameId, title, tagline, ready = {}, steps, scoring, children }) {
+export default function HowToPlay({ gameId, title, tagline, ready = {}, extra, steps, scoring, children }) {
   const [started, setStarted] = useState(false);
   const [open, setOpen] = useState(false);
   const [fromSheet, setFromSheet] = useState(false);
@@ -53,6 +53,8 @@ export default function HowToPlay({ gameId, title, tagline, ready = {}, steps, s
           <div className="howto-stage u-px-box">
             <div className="howto-ready stack">
               {tagline && <p>{tagline}</p>}
+              {/* 게임이 시작 전에 받을 것이 있을 때만 (커플 잡기·커플 갈라놓기의 열받는 말 고르기) */}
+              {extra}
               <Button onClick={close}>시작</Button>
             </div>
           </div>

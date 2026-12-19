@@ -68,6 +68,8 @@
   background: none;
   cursor: inherit;
 }
+/* 열받는 말 말풍선은 커플 머리 바로 위 */
+.cc-hole { --bubble-bottom: 92px; }
 .cc-pit {
   position: absolute;
   left: 0;

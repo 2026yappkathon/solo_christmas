@@ -5,6 +5,7 @@ import Asset from '../../ui/Asset.jsx';
 import Button from '../../components/Button/Button.jsx';
 import Hud from '../../components/Hud/Hud.jsx';
 import HowToPlay, { useStartedFromHowTo } from '../../ui/HowToPlay.jsx';
+import { GrudgeBubble, GrudgePicker, GrudgeResult, currentGrudge } from '../../ui/Grudge.jsx';
 import SaveScoreButton from '../../ui/SaveScoreButton.jsx';
 import { getPlayerId } from '../../ui/player.js';
 import '../../ui/ui.css';
@@ -32,9 +33,10 @@ function Pixel({ name, fallback, width, className = '' }) {
   return <Asset name={`couple-split/${name}`} fallback={fallback} size={width} className={`is-pixel ${className}`} style={{ height: 'auto' }} />;
 }
 
-function Couple({ hit }) {
+function Couple({ hit, grudge }) {
   return (
     <span className={`split-couple${hit ? ' is-split' : ''}`}>
+      <GrudgeBubble text={grudge} broken={hit} />
       <Pixel name={hit ? 'man_hit' : 'man'} fallback="👨" width={40} className="split-man" />
       <Pixel name={hit ? 'woman_hit' : 'woman'} fallback="👩" width={40} className="split-woman" />
       {hit ? (
@@ -55,7 +57,7 @@ function Solo({ hit }) {
 
 export default function CoupleSplit() {
   return (
-    <HowToPlay {...HOWTO}>
+    <HowToPlay {...HOWTO} extra={<GrudgePicker />}>
       <CoupleSplitGame />
     </HowToPlay>
   );
@@ -64,6 +66,7 @@ export default function CoupleSplit() {
 function CoupleSplitGame() {
   const startedFromHowTo = useStartedFromHowTo();
   const [status, setStatus] = useState(startedFromHowTo ? 'playing' : 'ready'); // ready · playing · done
+  const [grudge] = useState(currentGrudge); // 커플 머리 위 말풍선에 붙는 열받는 말
   const [, setFrame] = useState(0);
   const game = useRef(null);
   const stage = useRef(null);
@@ -164,7 +167,7 @@ function CoupleSplitGame() {
           const couple = item.kind === 'couple';
           return (
             <span key={item.id} className="split-at" data-kind={item.kind} data-hit={hit} style={{ left: laneCenter(item.lane), top: `${item.y * 100}%` }}>
-              {couple ? <Couple hit={hit} /> : <Solo hit={hit} />}
+              {couple ? <Couple hit={hit} grudge={grudge} /> : <Solo hit={hit} />}
               {hit && (
                 <strong className={`split-pop${couple ? '' : ' is-bad'}`}>{couple ? `+${COUPLE_POINTS}` : `−${SOLO_PENALTY}`}</strong>
               )}
@@ -184,6 +187,7 @@ function CoupleSplitGame() {
           <div className="split-cover split-done stack">
             <strong className="split-final">{score}점</strong>
             <span className="muted">갈라놓은 커플 {g.couples}쌍 · 울린 솔로 {g.solos}명</span>
+            <GrudgeResult text={grudge} count={g.couples} />
             {!getPlayerId() && <p>닉네임을 정하면 이 점수가 저장돼요.</p>}
             <SaveScoreButton gameId={GAME_ID} score={score} />
           </div>
