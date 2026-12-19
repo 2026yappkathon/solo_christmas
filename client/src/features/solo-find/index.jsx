@@ -3,7 +3,11 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { assetUrl } from '../../ui/Asset.jsx';
 import SaveScoreButton from '../../ui/SaveScoreButton.jsx';
+import Button from '../../components/Button/Button.jsx';
+import Badge from '../../components/Badge/Badge.jsx';
+import Hud, { mmss } from '../../components/Hud/Hud.jsx';
 import Backdrop from './backdrops.jsx';
+import { Solo, Couple, Ring } from './pixels.jsx';
 import { SCENES } from './scenes.js';
 import {
   TARGET_COUNT, HINT_PENALTY_SECONDS,
@@ -20,16 +24,15 @@ const TICK_MS = 1000;
 const SHAKE_MS = 400;
 const MISS_MARK_MS = 700;
 const HINT_SHOW_MS = 2000;
-const SECONDS_PER_MINUTE = 60;
-const FOUND_EMOJI = '👋';
 const EDIT_RADIUS = 0.05;
 const COORD_DIGITS = 3;
-const SHAKE_FRAMES = [0, -10, 10, -7, 7, -3, 0].map((px) => ({ transform: `translateX(${px}px)` }));
+// 오답 흔들림: 4px 배수로 끊어 움직인다(DESIGN.md 11장 — 보간 없이 steps).
+const SHAKE_FRAMES = [0, -8, 8, -4, 4, 0].map((px) => ({ transform: `translateX(${px}px)`, easing: 'steps(1, end)' }));
+const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
 
 const pct = (ratio) => `${ratio * 100}%`;
 const spotStyle = (spot) => ({ left: pct(spot.x), top: pct(spot.y), width: pct(spot.r * 2) });
 const round = (value) => Number(value.toFixed(COORD_DIGITS));
-const clock = (seconds) => `${Math.floor(seconds / SECONDS_PER_MINUTE)}:${String(seconds % SECONDS_PER_MINUTE).padStart(2, '0')}`;
 
 export default function SoloFind() {
   return (
@@ -48,9 +51,11 @@ function SoloFindGame() {
   return (
     <section className="sf">
       {editing ? <EditMode /> : <Round key={game.round} scene={SCENES[game.scene]} onRestart={restart} />}
-      <button type="button" className="sf-edit-toggle" onClick={() => setEditing((e) => !e)}>
-        {editing ? '게임으로 돌아가기' : '좌표 찍기 (디자이너용)'}
-      </button>
+      <div className="sf-edit-toggle">
+        <Button variant="secondary" onClick={() => setEditing((e) => !e)}>
+          {editing ? '게임으로 돌아가기' : '좌표 찍기 (디자이너용)'}
+        </Button>
+      </div>
     </section>
   );
 }
@@ -73,6 +78,8 @@ function Round({ scene, onRestart }) {
   const playing = status === 'playing';
   const seconds = elapsedSeconds(startedAt, now, hintUsed);
   const score = scoreFor(status, missCount, seconds);
+  // HUD SCORE = 지금 다 찾으면 받을 점수. 시간이 흐르고 오답이 쌓일수록 줄어든다. 끝나면 실제 점수.
+  const hudScore = playing ? scoreFor('won', missCount, seconds) : score;
 
   useEffect(() => {
     if (!playing) return;
@@ -89,7 +96,7 @@ function Round({ scene, onRestart }) {
 
   function miss(point) {
     setMissCount((n) => n + 1);
-    sceneRef.current.animate(SHAKE_FRAMES, { duration: SHAKE_MS });
+    if (!window.matchMedia(REDUCED_MOTION).matches) sceneRef.current.animate(SHAKE_FRAMES, { duration: SHAKE_MS });
     const id = missId.current++;
     setMisses((prev) => [...prev, { id, ...point }]);
     setTimeout(() => setMisses((prev) => prev.filter((m) => m.id !== id)), MISS_MARK_MS);
@@ -119,34 +126,20 @@ function Round({ scene, onRestart }) {
 
   return (
     <>
+      <Hud score={hudScore} seconds={seconds} timeKind="elapsed" hide={{ solo: true }} />
+
       <p className="sf-intro">
-        <strong>{scene.title}</strong> · 커플 사이에 숨은 <strong>혼자인 사람 {TARGET_COUNT}명</strong>을 찾아요
+        <strong>{scene.title}</strong> · 혼자인 사람 {TARGET_COUNT}명을 찾아요
       </p>
-
-      <div className="sf-hud">
-        <span data-testid="elapsed">
-          시간 <strong>{clock(seconds)}</strong>
-        </span>
-        <span data-testid="miss-count">
-          오답 <strong>{missCount}</strong>
-        </span>
-        <span data-testid="found-count">
-          찾은 사람 <strong>{found.size}/{TARGET_COUNT}</strong>
-        </span>
-      </div>
-
-      <div className="sf-tools">
-        <button type="button" onClick={showHint} disabled={!playing || hintUsed}>
-          {hintUsed ? '힌트 씀' : `힌트 (+${HINT_PENALTY_SECONDS}초)`}
-        </button>
-        <button type="button" onClick={() => setGaveUp(true)} disabled={!playing}>
-          포기하기
-        </button>
-      </div>
+      <p className="sf-stats">
+        <span data-testid="miss-count">오답 {missCount}</span>
+        {' · '}
+        <span data-testid="found-count">찾은 사람 {found.size}/{TARGET_COUNT}</span>
+      </p>
 
       <div
         ref={sceneRef}
-        className={`sf-scene${playing ? ' sf-playing' : ''}`}
+        className={`sf-scene u-px-box${playing ? ' sf-playing' : ''}`}
         style={{ aspectRatio: scene.aspect }}
         data-testid="scene"
         aria-label={scene.title}
@@ -155,10 +148,11 @@ function Round({ scene, onRestart }) {
         <SceneArt scene={scene} imageUrl={imageUrl} />
         {scene.targets.map((target, index) => {
           const isFound = found.has(index);
-          const classes = ['sf-target', isFound && 'sf-found', hint === index && 'sf-hint', !playing && !isFound && 'sf-missed'];
+          const missed = !playing && !isFound;
+          const classes = ['sf-target', isFound && 'sf-found', hint === index && 'sf-hint', missed && 'sf-missed'];
           return (
             <Fragment key={`${target.x}-${target.y}`}>
-              {!imageUrl && <Person spot={target} emoji={isFound ? FOUND_EMOJI : target.emoji} popped={isFound} />}
+              {!imageUrl && <Person spot={target} solo seed={index} popped={isFound} />}
               <button
                 type="button"
                 aria-label="혼자인 사람"
@@ -167,7 +161,7 @@ function Round({ scene, onRestart }) {
                 style={spotStyle(target)}
                 onClick={(event) => clickTarget(event, index)}
               >
-                {isFound && imageUrl && <span className="sf-wave">{FOUND_EMOJI}</span>}
+                {(isFound || hint === index || missed) && <Ring dashed={missed} />}
               </button>
             </Fragment>
           );
@@ -179,14 +173,29 @@ function Round({ scene, onRestart }) {
         ))}
       </div>
 
+      {playing && (
+        <div className="sf-tools">
+          <Button variant="secondary" onClick={showHint} disabled={hintUsed}>
+            {hintUsed ? '힌트 씀' : `힌트 (+${HINT_PENALTY_SECONDS}초)`}
+          </Button>
+          <Button variant="secondary" onClick={() => setGaveUp(true)}>
+            포기하기
+          </Button>
+        </div>
+      )}
+
       {!playing && (
         <div className="sf-end">
-          <p className="sf-end-message">{endMessage(status, score, found.size, missCount, seconds)}</p>
+          {status === 'won'
+            ? <Badge size="m" variant="accent">CLEAR!</Badge>
+            : <Badge size="m" variant="muted">아깝다</Badge>}
+          <p className="sf-end-message">{status === 'won' ? '산타보다 손이 빨라요.' : '눈사람도 한 번에는 못 쌓아요.'}</p>
+          <p className="sf-end-stats">{endMessage(status, score, found.size, missCount, seconds)}</p>
           <div className="sf-end-actions">
             <SaveScoreButton gameId={GAME_ID} score={score} />
-            <button type="button" onClick={onRestart}>
+            <Button variant="secondary" block onClick={onRestart}>
               다른 장면으로 다시
-            </button>
+            </Button>
           </div>
         </div>
       )}
@@ -195,25 +204,27 @@ function Round({ scene, onRestart }) {
 }
 
 function endMessage(status, score, foundCount, missCount, seconds) {
-  if (status === 'won') return `다 찾았어요! ${clock(seconds)} · 오답 ${missCount}번 · ${score}점`;
-  return `포기했어요. ${foundCount}명 찾음 · 0점 — 못 찾은 사람은 점선 동그라미`;
+  if (status === 'won') return `다 찾았어요. ${mmss(seconds)} · 오답 ${missCount}번 · ${score}점`;
+  return `포기했어요. ${foundCount}명 찾음 · 0점. 빨간 점선이 못 찾은 사람이에요.`;
 }
 
-// 배경 그림. 디자이너 그림이 있으면 그 그림(사람이 그려져 있다), 없으면 SVG 배경 + 커플 이모지.
+// 배경 그림. 디자이너 그림이 있으면 그 그림(사람이 그려져 있다), 없으면 SVG 배경 + 도트 커플.
 function SceneArt({ scene, imageUrl }) {
   if (imageUrl) return <img className="sf-art" src={imageUrl} alt="" draggable={false} />;
   return (
     <>
       <Backdrop id={scene.id} />
-      {scene.decoys.map((decoy) => <Person key={`${decoy.x}-${decoy.y}`} spot={decoy} emoji={decoy.emoji} />)}
+      {scene.decoys.map((decoy, i) => <Person key={`${decoy.x}-${decoy.y}`} spot={decoy} seed={i} />)}
     </>
   );
 }
 
-function Person({ spot, emoji, popped = false }) {
+// solo 면 혼자인 사람, 아니면 커플. seed 로 옷 색이 달라진다. 정답 사람은 커플과 색이 겹치지 않게 seed 를 띄운다.
+const SOLO_SEED_OFFSET = 1;
+function Person({ spot, solo = false, seed, popped = false }) {
   return (
     <span className={`sf-person${popped ? ' sf-pop' : ''}`} style={{ left: pct(spot.x), top: pct(spot.y) }} aria-hidden="true">
-      {emoji}
+      {solo ? <Solo seed={seed + SOLO_SEED_OFFSET} /> : <Couple seed={seed} />}
     </span>
   );
 }
@@ -274,28 +285,31 @@ function EditMode() {
       </div>
       <div ref={sceneRef} className="sf-scene sf-editing" style={{ aspectRatio: scene.aspect }} onClick={mark}>
         <SceneArt scene={scene} imageUrl={imageUrl} />
-        {!imageUrl && scene.targets.map((t) => <Person key={`${t.x}-${t.y}`} spot={t} emoji={t.emoji} />)}
-        {scene.targets.map((t) => <span key={`now-${t.x}-${t.y}`} className="sf-ring sf-ring-current" style={spotStyle(t)} />)}
+        {!imageUrl && scene.targets.map((t, i) => <Person key={`${t.x}-${t.y}`} spot={t} solo seed={i} />)}
+        {scene.targets.map((t) => (
+          <span key={`now-${t.x}-${t.y}`} className="sf-ring sf-ring-current" style={spotStyle(t)}><Ring /></span>
+        ))}
         {spots.map((s, i) => (
           <span key={`${s.x}-${s.y}-${i}`} className="sf-ring sf-ring-new" style={spotStyle(s)}>
-            {i + 1}
+            <Ring dashed />
+            <span className="sf-ring-number">{i + 1}</span>
           </span>
         ))}
       </div>
       <p className="sf-edit-legend">파란 실선 = 지금 정답 · 빨간 점선 = 새로 찍은 자리</p>
-      <pre className="sf-edit-output">{text}</pre>
+      <pre className="sf-edit-output u-px-box">{text}</pre>
       <div className="sf-end-actions">
-        <button type="button" onClick={copy} disabled={spots.length === 0}>
+        <Button onClick={copy} disabled={spots.length === 0}>
           {copied ? '복사했어요' : '복사'}
-        </button>
-        <button type="button" onClick={() => setSpots((prev) => prev.slice(0, -1))} disabled={spots.length === 0}>
+        </Button>
+        <Button variant="secondary" onClick={() => setSpots((prev) => prev.slice(0, -1))} disabled={spots.length === 0}>
           마지막 지우기
-        </button>
-        <button type="button" onClick={() => setSpots([])} disabled={spots.length === 0}>
+        </Button>
+        <Button variant="secondary" onClick={() => setSpots([])} disabled={spots.length === 0}>
           모두 지우기
-        </button>
+        </Button>
       </div>
-      {error && <p className="error">{error}</p>}
+      {error && <p role="alert">{error}</p>}
     </>
   );
 }
