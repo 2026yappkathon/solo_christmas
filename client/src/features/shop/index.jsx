@@ -33,7 +33,8 @@ export default function Shop() {
 
   useEffect(() => {
     api('/tree/shop').then((r) => setItems(r.items), fail);
-    api('/schedule').then((r) => setTreeOpen(r.tree.open), fail);
+    // 트리 시간 전이거나 끝났으면(12/25 00:00 뒤) 사기 버튼을 잠근다 — 서버도 400 으로 막는다.
+    api('/schedule').then((r) => setTreeOpen(r.tree.open && !r.tree.closed), fail);
   }, []);
 
   useEffect(() => {

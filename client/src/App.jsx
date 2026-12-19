@@ -4,6 +4,7 @@
 // 화면 이동은 하단 탭(ui/tabs.js)과 화면 안 버튼으로 한다. 탭에 없는 화면은 링크로만 들어온다.
 import { useEffect, useState } from 'react';
 import BottomTabs from './ui/BottomTabs.jsx';
+import ErrorBoundary from './ui/ErrorBoundary.jsx';
 
 const modules = import.meta.glob('./features/*/index.jsx', { eager: true });
 
@@ -34,7 +35,9 @@ export default function App() {
   return (
     <>
       <main>
-        <screen.Component />
+        <ErrorBoundary key={screen.name}>
+          <screen.Component />
+        </ErrorBoundary>
       </main>
       <BottomTabs screenNames={screens.map((s) => s.name)} current={screen.name} />
     </>

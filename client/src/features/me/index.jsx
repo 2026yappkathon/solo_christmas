@@ -4,7 +4,7 @@ import { api } from '../../api.js';
 import { forgetIfPlayerGone } from '../../player.js';
 import Button from '../../components/Button/Button.jsx';
 import Name from '../../ui/Name.jsx';
-import { getPlayerId, setPlayer } from '../../ui/player.js';
+import { clearPlayer, getPlayerId, setPlayer } from '../../ui/player.js';
 import '../../ui/ui.css';
 
 export const meta = { title: '내 정보', order: 90 };
@@ -23,6 +23,7 @@ function Profile({ playerId, onGone }) {
   const [pin, setPin] = useState('');
   const [message, setMessage] = useState(null);
   const [error, setError] = useState(null);
+  const [confirmLeave, setConfirmLeave] = useState(false);
 
   useEffect(() => {
     api(`/players/${playerId}`).then(
@@ -38,7 +39,8 @@ function Profile({ playerId, onGone }) {
       await action();
       setMessage(done);
     } catch (e) {
-      setError(e.message);
+      if (forgetIfPlayerGone(e)) onGone();
+      else setError(e.message);
     }
   }
 
@@ -87,6 +89,20 @@ function Profile({ playerId, onGone }) {
 
       {message && <p role="status">{message}</p>}
       {error && <p className="error">{error}</p>}
+
+      {/* 다른 기기에서 먼저 새로 입장한 사람이 이어 하기로 원래 기록에 돌아올 수 있게 (위험 스캔 #3) */}
+      {confirmLeave ? (
+        <div className="card stack" role="group" aria-label="이 기기에서 나가기 확인">
+          <p>
+            이 기기에서 나가면 다시 들어올 때 <Name nickname={me.nickname} tag={me.tag} /> 와 비밀번호가 필요해요.
+            {!me.hasPin && ' 아직 비밀번호를 정하지 않아서 이 기록으로는 돌아올 수 없어요.'}
+          </p>
+          <Button variant="secondary" onClick={() => { clearPlayer(); onGone(); }}>나가기</Button>
+          <Button onClick={() => setConfirmLeave(false)}>그대로 있기</Button>
+        </div>
+      ) : (
+        <Button variant="secondary" onClick={() => setConfirmLeave(true)}>이 기기에서 나가기</Button>
+      )}
     </section>
   );
 }

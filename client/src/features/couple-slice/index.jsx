@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import Asset from '../../ui/Asset.jsx';
 import Button from '../../components/Button/Button.jsx';
 import Hud from '../../components/Hud/Hud.jsx';
-import HowToPlay from '../../ui/HowToPlay.jsx';
+import HowToPlay, { useStartedFromHowTo } from '../../ui/HowToPlay.jsx';
 import JoinLine from '../../ui/JoinLine.jsx';
 import { getPlayerId, submitScore } from '../../ui/player.js';
 import '../../ui/ui.css';
@@ -54,7 +54,9 @@ export default function CoupleSlice() {
 }
 
 function CoupleSliceGame() {
-  const [status, setStatus] = useState('ready'); // ready · playing · done
+  // 설명 창의 시작하기로 들어왔으면 바로 시작한다 (커플 잡기 T39 와 같이, 시작 버튼을 두 번 누르지 않게).
+  const startedFromHowTo = useStartedFromHowTo();
+  const [status, setStatus] = useState(startedFromHowTo ? 'playing' : 'ready'); // ready · playing · done
   const [, setFrame] = useState(0);
   const [error, setError] = useState(null);
   const game = useRef(newGame());

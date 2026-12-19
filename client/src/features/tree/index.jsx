@@ -1,7 +1,7 @@
 // T8·T17 꾸미기: 산 것으로 트리를 꾸민다 (사는 것은 상점 #/shop).
 // 나무·꼭대기·아래는 고정 자리라 골라 끼우기만 한다. 장식은 보관함에서 골라 원하는 곳을 눌러 달고,
 // 끌어서 옮기고(T16), 누르면 골라져서 뗄 수 있다. 트리 이름은 짓거나 🎲 로 고른다(T23). 모양은 DESIGN.md 토큰·공통 버튼 (T42).
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { api } from '../../api.js';
 import { forgetIfPlayerGone } from '../../player.js';
 import JoinLine from '../../ui/JoinLine.jsx';
@@ -56,9 +56,19 @@ export default function Tree() {
     if (playerId) api(`/tree/${playerId}`).then((next) => { setTree(next); setNameDraft(next.name); }, fail);
   }, [playerId]);
 
+  // 요청 하나가 끝나기 전에는 다음 요청을 보내지 않는다. 떼기를 두 번 누르면 번호가 당겨진 옆 장식이 떨어졌다 (위험 스캔 F5).
+  // state 는 다음 렌더까지 안 바뀌어 빠른 두 번 클릭을 못 막으므로 ref 로 막고, state 는 버튼 표시에만 쓴다.
+  const sending = useRef(false);
+  const [busy, setBusy] = useState(false);
   function send(path, method, body) {
+    if (sending.current) return Promise.resolve();
+    sending.current = true;
+    setBusy(true);
     setError(null);
-    return api(`/tree/${playerId}${path}`, { method, body }).then(update, fail);
+    return api(`/tree/${playerId}${path}`, { method, body }).then(update, fail).finally(() => {
+      sending.current = false;
+      setBusy(false);
+    });
   }
 
   // 이름은 트리가 열리기 전에도 지을 수 있다(끝난 뒤엔 못 짓는다). 비우고 저장하면 "<닉네임>의 트리"로 돌아간다.
@@ -123,7 +133,7 @@ export default function Tree() {
       />
       {picked !== null && (
         <div className="row-wrap row-center">
-          <Button onClick={() => send(`/ornaments/${picked}`, 'DELETE')}>떼기</Button>
+          <Button disabled={busy} onClick={() => send(`/ornaments/${picked}`, 'DELETE')}>떼기</Button>
           <Button variant="secondary" onClick={() => setPicked(null)}>그대로 두기</Button>
         </div>
       )}
