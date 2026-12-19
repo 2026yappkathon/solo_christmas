@@ -54,3 +54,19 @@ test('공유 시트가 없으면(PC) 글과 링크를 클립보드에 복사한�
   await expect(page.getByRole('status')).toContainText('링크를 복사했어요');
   expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(`#/trees?tree=${playerId}`);
 });
+
+test('게임 결과 화면에서 점수와 순위를 공유한다', async ({ page, request }) => {
+  const { playerId } = await (await request.post('/api/players', { data: { nickname: 'e2e결과' } })).json();
+  const saved = await (await request.post('/api/scores', { data: { playerId, gameId: 'xmas-word', score: 6 } })).json();
+  await page.addInitScript(([id, result]) => {
+    localStorage.setItem('playerId', id);
+    sessionStorage.setItem('lastResult', JSON.stringify({ gameId: 'xmas-word', score: 6, ...result }));
+    navigator.share = async (d) => { window.__shared = { text: d.text, url: d.url }; };
+  }, [playerId, saved]);
+
+  await page.goto('/#/result');
+  await page.getByRole('button', { name: '결과 공유하기' }).click();
+  const shared = await page.evaluate(() => window.__shared);
+  expect(shared.text).toMatch(/6점, \d+위예요/);
+  expect(shared.url).toContain('#/xmas-word');
+});
