@@ -6,7 +6,7 @@ test('트리 구경: 좋아요를 누르면 오르고 다시 누르면 내려간
   await page.addInitScript((id) => localStorage.setItem('playerId', id), playerId);
   await page.goto('/#/trees');
 
-  const like = page.getByLabel('루돌프 트리').getByRole('button');
+  const like = page.getByLabel('루돌프의 트리').getByRole('button');
   const before = Number((await like.textContent()).replace(/\D/g, ''));
   await like.click();
   await expect(like).toHaveText(`❤️ ${before + 1}`);
