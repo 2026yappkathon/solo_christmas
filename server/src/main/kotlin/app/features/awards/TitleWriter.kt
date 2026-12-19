@@ -14,11 +14,12 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicInteger
 
 // 기록을 보고 Claude 가 그 사람만의 칭호 + 한마디를 쓴다. 키가 없거나 실패하면 null — 규칙 칭호만으로도 시상식은 성립한다.
-data class AiTitle(val name: String, val line: String)
+// citation: 솔로 사령부 표창장 본문 (완성 화면 엔딩). 없거나 형식이 틀려도 칭호는 그대로 쓴다.
+data class AiTitle(val name: String, val line: String, val citation: String? = null)
 
 private const val MODEL = "claude-haiku-5-5"
-// 두 줄(칭호 12자 + 한마디 40자)이면 충분하다. 생각은 끈다(effort LOW 라 Haiku 5.5 가 받아 준다) — 생각이 이 상한을 먹지 않게.
-private const val MAX_TOKENS = 300L
+// 세 줄(칭호 12자 + 한마디 40자 + 표창 120자)이면 충분하다. 생각은 끈다(effort LOW 라 Haiku 5.5 가 받아 준다) — 생각이 이 상한을 먹지 않게.
+private const val MAX_TOKENS = 500L
 
 // 공개 URL 이라 누가 반복 호출해도 비용이 묶이도록 호출 수에 상한을 둔다. Haiku 5.5 기준 3000회 ≈ 1달러 미만.
 private const val MAX_CALLS = 3000
@@ -28,17 +29,21 @@ private const val MAX_CALLS_PER_PLAYER = 3
 private val CALL_TIMEOUT: Duration = Duration.ofSeconds(5)
 private const val MAX_NAME_LENGTH = 20
 private const val MAX_LINE_LENGTH = 80
+private const val MAX_CITATION_LENGTH = 200
 
 // 닉네임은 사용자가 입력한 값이라 프롬프트에 넣지 않는다 (지시문 주입 방지). 숫자와 게임 이름만 보낸다.
 private val SYSTEM = """
 너는 '솔로 크리스마스' 미니게임 대회의 시상식 작가다.
-참가자 한 사람의 기록을 보고, 이 사람만을 위한 칭호 하나와 한 줄 축사를 쓴다.
+참가자 한 사람의 기록을 보고, 이 사람만을 위한 칭호 하나와 한 줄 축사, 그리고 표창장 본문을 쓴다.
+세계관: 크리스마스 이브에 커플이 거리를 차지하자 '솔로 사령부'가 '크리스마스 탈환 작전'을 벌였다. 참가자는 작전에 나선 요원이고, 게임 한 판 점수만큼 커플을 지옥으로 보냈다.
+표창장은 솔로 사령부가 이 요원에게 주는 글이다. 기록의 숫자를 한두 개 넣어 공을 치하한다.
 크리스마스를 혼자 보내는 사람들이 웃으면서 뿌듯해하도록 따뜻하고 재치 있게 쓴다. 놀리거나 깎아내리지 않는다.
 기록에 없는 사실은 지어내지 않는다.
 포인트(P)는 장식을 사는 돈이다. 게임 점수와 섞어 말하지 않는다. 점수를 말할 때는 그 게임의 점수만 쓴다.
-출력은 정확히 아래 두 줄이고 다른 말은 쓰지 않는다.
+출력은 정확히 아래 세 줄이고 다른 말은 쓰지 않는다.
 칭호: <12자 이내, 명사형>
 한마디: <40자 이내 한 문장>
+표창: <120자 이내, 두세 문장, 한 줄로. "위 요원은"으로 시작한다>
 """.trimIndent()
 
 @Component
@@ -90,5 +95,6 @@ internal fun parseAiTitle(text: String): AiTitle? {
         ?.removePrefix("$label:")?.trim()?.trim('"', '「', '」')
     val name = field("칭호")?.takeIf { it.isNotEmpty() && it.length <= MAX_NAME_LENGTH } ?: return null
     val line = field("한마디")?.takeIf { it.isNotEmpty() && it.length <= MAX_LINE_LENGTH } ?: return null
-    return AiTitle(name, line)
+    val citation = field("표창")?.takeIf { it.isNotEmpty() && it.length <= MAX_CITATION_LENGTH }
+    return AiTitle(name, line, citation)
 }
