@@ -1,5 +1,6 @@
-// 게임 설명. 처음 들어오면 설명이 먼저 뜨고, "시작하기"를 누르면 그때 게임이 시작된다 (타이머가 설명 중에 흐르지 않게).
-// 게임 영역 오른쪽 위 ? 버튼으로 언제든 다시 본다 (스크롤해도 따라오지 않아 본문을 가리지 않는다). 다시 볼 때는 게임을 멈추지 않는다.
+// 게임 설명. 게임에 들어오면 시작 전 화면(HUD + 무대 + 한 줄 안내 + 시작 버튼)이 먼저 뜨고, "시작"을 누르면 그때 게임이 시작된다
+// (타이머가 시작 전에 흐르지 않게). 규칙 설명 시트는 ? 버튼으로 연다.
+// 게임 영역 오른쪽 위 ? 버튼으로 언제든 다시 본다. 그 오른쪽 × 는 게임판(게임 목록)으로 나간다 (스크롤해도 따라오지 않아 본문을 가리지 않는다). 다시 볼 때는 게임을 멈추지 않는다.
 // 모양은 DESIGN.md 9.4 바텀시트.
 //
 // 쓰는 법 — 게임 폴더에 howto.js 를 두고 기본 화면을 감싼다:
@@ -12,6 +13,7 @@
 import { createContext, useCallback, useContext, useState } from 'react';
 import Button from '../components/Button/Button.jsx';
 import BottomSheet from '../components/BottomSheet/BottomSheet.jsx';
+import Hud from '../components/Hud/Hud.jsx';
 import { ChallengeBanner } from './Challenge.jsx';
 import './howto.css';
 
@@ -24,9 +26,9 @@ export function useStartedFromHowTo() {
   return useContext(StartedFromSheet);
 }
 
-export default function HowToPlay({ gameId, title, steps, scoring, children }) {
-  const [started, setStarted] = useState(() => Boolean(localStorage.getItem(seenKey(gameId))));
-  const [open, setOpen] = useState(!started);
+export default function HowToPlay({ gameId, title, tagline, ready = {}, steps, scoring, children }) {
+  const [started, setStarted] = useState(false);
+  const [open, setOpen] = useState(false);
   const [fromSheet, setFromSheet] = useState(false);
 
   const close = useCallback(() => {
@@ -40,9 +42,22 @@ export default function HowToPlay({ gameId, title, steps, scoring, children }) {
     <div className="howto-frame">
       <div className="howto-open">
         <Button variant="icon" glyph="?" onClick={() => setOpen(true)}>게임 방법</Button>
+        {/* 오른쪽 끝 × — 게임을 그만두고 게임판(게임 목록)으로 */}
+        <Button variant="icon" glyph="×" onClick={() => { window.location.hash = '#/board'; }}>게임 목록으로</Button>
       </div>
       <ChallengeBanner />
       <StartedFromSheet.Provider value={fromSheet}>{started && children}</StartedFromSheet.Provider>
+      {!started && (
+        <section className="stack">
+          <Hud score={0} seconds={ready.seconds ?? 0} timeKind={ready.timeKind ?? 'elapsed'} hide={{ solo: true }} />
+          <div className="howto-stage u-px-box">
+            <div className="howto-ready stack">
+              {tagline && <p>{tagline}</p>}
+              <Button onClick={close}>시작</Button>
+            </div>
+          </div>
+        </section>
+      )}
       {open && (
         <BottomSheet
           title={`${title} 하는 법`}

@@ -1,7 +1,7 @@
 /* DESIGN.md 9.4 코드 그대로. */
 .sheet-backdrop { position: fixed; inset: 0; background: var(--color-backdrop); z-index: var(--z-modal); }
 .sheet { position: fixed; left: 50%; bottom: 0; width: 100%; max-width: var(--layout-max); max-height: 80dvh;
-  transform: translateX(-50%); z-index: var(--z-modal); background: var(--color-surface);
+  transform: translateX(-50%); z-index: var(--z-modal); --px-fill: var(--color-surface); background: var(--px-fill); --px-bc: var(--px-outline);
   padding: var(--space-6) var(--space-5) calc(var(--space-6) + env(safe-area-inset-bottom));
   animation: px-sheet-centered var(--dur-2) var(--ease-step-4) both; }
 .sheet__actions { display: grid; gap: var(--space-4); margin-top: var(--space-6); }

@@ -1,6 +1,9 @@
 export const HOWTO = {
   gameId: 'solo-find',
   title: '솔로 찾기',
+  // 시작 전 화면 — 한 줄 안내와 HUD 처음 시간 (ui/HowToPlay.jsx)
+  tagline: '커플 사이에 숨은 솔로 5명을 찾으세요.',
+  ready: { seconds: 0, timeKind: 'elapsed' },
   steps: [
     '솔로 천국, 커플 지옥. 커플로 가득한 장면에서 혼자인 사람 5명을 찾아 누르세요.',
     '찾은 솔로에게는 노란 방어막이 씌워져요. 5명을 다 지키면 정오의 결투가 시작되고, 방어막 밖 커플은 모두 지옥으로 가요.',

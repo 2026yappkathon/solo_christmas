@@ -19,12 +19,8 @@ export default function Hud({ score = 0, seconds = 0, timeKind = 'left', solo, o
   const soloText = solo > 9999 ? '9999+' : String(solo ?? 0);
   const hidden = (key) => (hide[key] ? { visibility: 'hidden' } : undefined);
   return (
-    <div className="hud" aria-live="off">
-      {onPause ? (
-        <Button variant="icon" glyph="II" onClick={onPause}>일시정지</Button>
-      ) : (
-        <span aria-hidden="true" />
-      )}
+    <div className={`hud${onPause ? '' : ' hud--no-pause'}`} aria-live="off">
+      {onPause && <Button variant="icon" glyph="II" onClick={onPause}>일시정지</Button>}
       <dl className="hud__cell hud__cell--score" aria-label={`점수 ${padScore(score)}`} style={hidden('score')}>
         <dt>SCORE</dt><dd>{padScore(score)}</dd>
       </dl>

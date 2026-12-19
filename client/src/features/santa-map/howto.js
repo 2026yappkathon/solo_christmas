@@ -1,6 +1,9 @@
 export const HOWTO = {
   gameId: 'santa-map',
   title: '커플 번개 배달지 찾기',
+  // 시작 전 화면 — 한 줄 안내와 HUD 처음 시간 (ui/HowToPlay.jsx)
+  tagline: '커플 명소가 있는 시군구를 찾아 번개를 떨어뜨리세요.',
+  ready: { seconds: 0, timeKind: 'elapsed' },
   steps: [
     '산타가 커플 명소에 번개를 배달해요. 그 명소가 있는 시군구를 지도에서 찾아 누르세요.',
     '틀리면 누른 지역이 정답과의 거리만큼 색칠돼요. 가까울수록 빨강, 멀수록 파랑이에요.',

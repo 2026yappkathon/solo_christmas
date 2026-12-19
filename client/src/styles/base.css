@@ -37,6 +37,11 @@ body {
 }
 
 h1, h2, h3, p, ul, ol, figure { margin: 0; }
+
+/* 제목 크기·행간 (4.5 요소별 적용표) */
+h1 { font-size: var(--font-title-s); line-height: var(--lh-title-s); font-weight: var(--font-weight-bold); }
+h2 { font-size: var(--font-title-s); line-height: var(--lh-title-s); font-weight: var(--font-weight-bold); }
+h3 { font-size: var(--font-title-s); line-height: var(--lh-title-s); font-weight: var(--font-weight-regular); }
 img, svg, canvas { display: block; }
 button, input, textarea { font: inherit; color: inherit; letter-spacing: 0; }
 button { background: none; border: 0; padding: 0; cursor: pointer; border-radius: var(--radius-0); }
@@ -60,6 +65,7 @@ input { font-size: var(--font-body); border-radius: var(--radius-0); }
 
 /* D1: 계단 모서리 + 포커스 링 공통 유틸리티 (box-shadow만 사용) */
 :where(.u-px-box) {
+  --px-fill: var(--color-bg); /* 박스 면 색. 면을 칠하는 박스는 이 변수로 칠한다 (6.5.1) */
   --px-bc: var(--color-border);
   --px-ring: var(--shadow-none);
   --px-drop: var(--shadow-none);
@@ -67,13 +73,21 @@ input { font-size: var(--font-body); border-radius: var(--radius-0); }
 .u-px-box {
   border: 0;
   border-radius: var(--radius-0);
+  /* 계단 2칸 모서리 (v1.3): 바깥 테두리는 모서리에서 한 칸씩 짧게 + 면의 네 귀퉁이 한 칸을 테두리 색으로 칠한다 */
   box-shadow:
-    0 calc(-1 * var(--border-width)) 0 0 var(--px-bc),
-    0 var(--border-width) 0 0 var(--px-bc),
-    calc(-1 * var(--border-width)) 0 0 0 var(--px-bc),
-    var(--border-width) 0 0 0 var(--px-bc),
+    0 calc(-2 * var(--border-width)) 0 calc(-1 * var(--border-width)) var(--px-bc),
+    0 calc(2 * var(--border-width)) 0 calc(-1 * var(--border-width)) var(--px-bc),
+    calc(-2 * var(--border-width)) 0 0 calc(-1 * var(--border-width)) var(--px-bc),
+    calc(2 * var(--border-width)) 0 0 calc(-1 * var(--border-width)) var(--px-bc),
     var(--px-ring),
     var(--px-drop);
+  /* 귀퉁이 칸. 각 부품의 background 한 줄이 지우지 못하게 !important */
+  background-image:
+    linear-gradient(var(--px-bc), var(--px-bc)), linear-gradient(var(--px-bc), var(--px-bc)),
+    linear-gradient(var(--px-bc), var(--px-bc)), linear-gradient(var(--px-bc), var(--px-bc)) !important;
+  background-size: var(--border-width) var(--border-width) !important;
+  background-position: left top, right top, left bottom, right bottom !important;
+  background-repeat: no-repeat !important;
 }
 .u-px-box:focus-visible {
   outline: 4px solid transparent; /* 강제 색상 모드 대비용, 화면엔 안 보임 */
@@ -81,6 +95,11 @@ input { font-size: var(--font-body); border-radius: var(--radius-0); }
   --px-ring: var(--shadow-focus);
 }
 .u-px-box--raised { --px-drop: var(--shadow-pixel); }
+/* 6.5.1 그래픽 아웃라인을 박스에도: 면 색 위에 진한 회색 60%를 덮은 색 = 그 면 색의 어두운 버전 */
+.u-px-box { --px-outline: color-mix(in srgb, var(--color-outline) calc(var(--outline-opacity) * 100%), var(--px-fill));
+  /* 메인 상자 테두리: 진한 회색 대신 검은색(--color-bg)을 60%로 면 위에 덮는다 (v1.3.4) */
+  --px-outline-main: color-mix(in srgb, var(--color-bg) calc(var(--outline-opacity) * 100%), var(--px-fill)); }
+.u-px-box--outline { --px-bc: var(--px-outline); }
 
 .u-visually-hidden {
   position: absolute !important;

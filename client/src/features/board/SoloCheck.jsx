@@ -5,9 +5,11 @@ import Asset from '../../ui/Asset.jsx';
 import Button from '../../components/Button/Button.jsx';
 
 // solo: true 인 칸이 솔로의 답. 그림은 assets/entry/<id>.png 가 있으면 그걸 쓴다.
+// 문제 문장 = prompt + suffix (suffix 가 없으면 "에 해당하는 칸을 모두 고르세요").
 const QUESTIONS = [
   {
     prompt: '1인분',
+    suffix: '에 해당하는 음식을 모두 고르세요',
     tiles: [
       { id: 'cup-ramen', emoji: '🍜', label: '컵라면', solo: true },
       { id: 'whole-cake', emoji: '🎂', label: '홀케이크', solo: false },
@@ -54,8 +56,7 @@ const QUESTIONS = [
 export default function SoloCheck({ onDone }) {
   const [started, setStarted] = useState(false);
   const [index, setIndex] = useState(0);
-  const [picked, setPicked] = useState([]);
-  const [tally, setTally] = useState({ solo: 0, couple: 0 });
+  const [answers, setAnswers] = useState([]); // 문제별로 고른 칸 id. 이전으로 돌아가도 고른 칸이 남는다
 
   if (!started) {
     return (
@@ -81,33 +82,29 @@ export default function SoloCheck({ onDone }) {
   }
 
   const question = QUESTIONS[index];
+  const picked = answers[index] ?? [];
 
   function toggle(id) {
-    setPicked((prev) => (prev.includes(id) ? prev.filter((p) => p !== id) : [...prev, id]));
+    setAnswers((prev) => {
+      const next = [...prev];
+      next[index] = picked.includes(id) ? picked.filter((p) => p !== id) : [...picked, id];
+      return next;
+    });
   }
 
   function confirm() {
-    const chosen = question.tiles.filter((t) => picked.includes(t.id));
-    const next = {
-      solo: tally.solo + chosen.filter((t) => t.solo).length,
-      couple: tally.couple + chosen.filter((t) => !t.solo).length,
-    };
     if (index + 1 < QUESTIONS.length) {
-      setTally(next);
       setIndex(index + 1);
-      setPicked([]);
-    } else {
-      onDone(next.couple <= next.solo);
+      return;
     }
+    const chosen = QUESTIONS.flatMap((q, i) => q.tiles.filter((t) => (answers[i] ?? []).includes(t.id)));
+    const solo = chosen.filter((t) => t.solo).length;
+    onDone(chosen.length - solo <= solo);
   }
 
   return (
-    <div className="card u-px-box stack">
-      <div className="check-prompt u-px-box">
-        <div>커플이 아님을 증명하세요</div>
-        <strong>{question.prompt}</strong>
-        <div>에 해당하는 칸을 모두 고르세요</div>
-      </div>
+    <div className="card check-card u-px-box stack">
+      <p className="check-prompt">{question.prompt}{question.suffix ?? '에 해당하는 칸을 모두 고르세요'}</p>
       <div className="check-grid">
         {question.tiles.map((tile) => (
           <button
@@ -117,19 +114,26 @@ export default function SoloCheck({ onDone }) {
             aria-pressed={picked.includes(tile.id)}
             onClick={() => toggle(tile.id)}
           >
-            <Asset name={`entry/${tile.id}`} fallback={tile.emoji} size={48} alt="" />
+            <Asset name={`entry/${tile.id}`} fallback={tile.emoji} size={40} alt="" />
             <span>{tile.label}</span>
           </button>
         ))}
       </div>
-      <p className="muted">※ 장난 인증이에요. 진짜 보안 검사가 아니에요.</p>
+      <p className="muted check-note">※ 장난 인증이에요. 진짜 보안 검사가 아니에요.</p>
       <div className="between">
         <span className="muted">
           {index + 1} / {QUESTIONS.length}
         </span>
-        <Button disabled={picked.length === 0} onClick={confirm}>
-          확인
-        </Button>
+        <span className="check-actions">
+          {index > 0 && (
+            <Button variant="secondary" onClick={() => setIndex(index - 1)}>
+              이전
+            </Button>
+          )}
+          <Button disabled={picked.length === 0} onClick={confirm}>
+            확인
+          </Button>
+        </span>
       </div>
     </div>
   );

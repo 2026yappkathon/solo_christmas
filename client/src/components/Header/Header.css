@@ -1,0 +1,11 @@
+/* DESIGN.md 9.6. 괄호 안 두 번째 값이 기본값 — 미리보기(playground)에서 조절한 값은 첫 번째 변수로 들어온다. */
+.header { position: sticky; top: 0; z-index: var(--z-header); display: grid;
+  grid-template-columns: var(--touch-min) 1fr minmax(var(--touch-min), auto); align-items: center; gap: var(--space-2);
+  height: var(--header-h); margin-bottom: var(--header-gap, var(--space-4));
+  background: var(--header-bg, var(--color-bg));
+  box-shadow: 0 var(--border-width) 0 0 var(--header-line, transparent); }
+.header__title { margin: 0; text-align: var(--header-align, center); color: var(--header-fg, var(--color-text));
+  font-size: var(--header-size, var(--font-body)); line-height: var(--lh-body);
+  font-weight: var(--font-weight-bold); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.header__slot { display: flex; align-items: center; min-width: var(--touch-min); }
+.header__slot--right { justify-content: flex-end; }

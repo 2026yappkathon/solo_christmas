@@ -1,0 +1,30 @@
+/* 미리보기 화면 전용 꾸밈 (서비스 화면에는 안 쓰인다). 조작 패널은 읽기 쉬운 시스템 글꼴. */
+.pg { min-height: 100dvh; background: var(--px-gray-900); }
+.pg-tabs { position: sticky; top: 0; z-index: 10; display: flex; gap: 4px; padding: 8px; overflow-x: auto; background: var(--px-black-900); }
+.pg-tabs button, .pg-widths button { flex: none; padding: 8px 12px; border: 0; background: var(--px-gray-800); color: var(--px-white-100); font: inherit; cursor: pointer; }
+.pg-tabs button[aria-pressed="true"], .pg-widths button[aria-pressed="true"] { background: var(--px-yellow-400); color: var(--px-black-900); }
+.pg-tabs b { margin-left: 6px; padding: 0 6px; background: var(--px-red-500); color: var(--px-white-100); font-size: 12px; }
+.pg-body { display: flex; flex-wrap: wrap; gap: 16px; padding: 16px; align-items: flex-start; }
+.pg-stage { flex: 1 1 360px; display: grid; gap: 8px; justify-items: center; }
+.pg-widths { display: flex; gap: 4px; align-items: center; color: var(--px-gray-200); font-size: 12px; }
+.pg-frame { max-width: 100%; min-height: 240px; padding: 16px var(--layout-side) 24px; background: var(--color-bg); outline: 1px dashed var(--px-gray-600); }
+.pg-stack { display: grid; gap: var(--space-5); }
+.pg-row { display: flex; gap: var(--space-3); align-items: center; }
+.pg-note { color: var(--px-gray-600); font-size: 12px; }
+.pg-p { margin: 0; }
+.pg-panel { flex: 1 1 260px; max-width: 420px; display: grid; gap: 10px; padding: 16px; background: var(--px-black-900);
+  font-family: system-ui, -apple-system, "Apple SD Gothic Neo", sans-serif; font-size: 14px; color: var(--px-white-100); }
+.pg-panel h2 { margin: 8px 0 0; font-size: 13px; color: var(--px-yellow-400); }
+.pg-field { display: grid; gap: 4px; }
+.pg-field > span { color: var(--px-gray-200); }
+.pg-field em { color: var(--px-yellow-400); font-style: normal; }
+.pg-field.is-changed select { outline: 2px solid var(--px-yellow-400); }
+.pg-field--inline { display: flex; align-items: center; gap: 8px; }
+.pg-field input[type="text"], .pg-field input[type="number"], .pg-field select { width: 100%; padding: 6px 8px; font: inherit; font-size: 14px; background: var(--px-gray-800); color: var(--px-white-100); border: 0; }
+.pg-select { display: flex; gap: 6px; align-items: center; }
+.pg-swatch { flex: none; width: 24px; height: 24px; outline: 1px solid var(--px-gray-600); }
+.pg-reset { margin-top: 8px; padding: 8px; border: 0; background: var(--px-gray-800); color: var(--px-white-100); font: inherit; cursor: pointer; }
+.pg-reset:disabled { opacity: .4; cursor: default; }
+.pg-hint { margin: 0; color: var(--px-gray-200); font-size: 12px; line-height: 1.5; }
+.pg-stack--start { justify-items: start; }
+.pg-stack--start > .button--block { justify-self: stretch; }

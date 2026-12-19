@@ -35,9 +35,12 @@
   /* ── Semantic ── */
   --color-bg:          var(--px-black-900);
   --color-surface:     var(--px-green-800);
+  --color-surface-main: var(--px-gray-900); /* 메인 상자(메인 카드) 면 (v1.3.4) */
   --color-text:        var(--px-white-100);
-  --color-text-muted:  var(--px-blue-200);
+  --color-text-muted:  var(--px-gray-200);
   --color-primary:     var(--px-green-600);
+  --color-button-primary:   var(--px-red-500);  /* 주 버튼 면 (v1.4, 미리보기 확정) */
+  --color-button-secondary: var(--px-gray-800); /* 보조 버튼 면 (v1.4, 미리보기 확정) */
   --color-on-primary:  var(--px-white-100);
   --color-accent:      var(--px-yellow-400);
   --color-on-accent:   var(--px-black-900);
@@ -47,6 +50,7 @@
   --color-success:     var(--px-green-400);
   --color-disabled:    var(--px-gray-400);
   --color-on-disabled: var(--px-black-900);
+  --color-disabled-label: var(--px-gray-800); /* 못 누르는 버튼 글자 (v1.3.1) */
   --color-shadow:      var(--px-gray-400);
   --color-backdrop:    var(--px-black-900);
   --color-hud-score:   var(--px-blue-500);
@@ -56,6 +60,7 @@
   /* ── 그래픽 아웃라인 (6.5) ── */
   --color-outline:       var(--px-gray-900);
   --outline-opacity:     0.6;
+  --press-opacity:       0.1; /* 누른 버튼: 면 위에 --color-outline 을 10% 덮는다 (9.1) */
 
   /* ── 게임 상태 ── */
   --color-state-locked:  var(--px-gray-400);
@@ -72,11 +77,13 @@
   --font-title-s: 24px;   /* 12px × 2 */
   --font-title-xs: 12px;  /* 12px × 1 · 배지·장식 전용 */
   --font-body:    16px;   /* D5 예외: 본문·UI·입력창 고정 */
+  --font-note:    14px;   /* D5 예외 (v1.3.6): 작은 안내 — 입장 인증 "※ 장난 인증이에요" */
   --lh-title-l: 64px;
   --lh-title-m: 48px;
   --lh-title-s: 32px;
   --lh-title-xs: 16px;
   --lh-body:    24px;
+  --lh-note:    20px;
   --measure: 24em;        /* 한 줄 최대 24자(한글) */
 
   /* ── Pixel grid & spacing ── */
@@ -97,7 +104,7 @@
 
   /* ── Shadow (블러 0) ── */
   --shadow-none: 0 0 0 0 transparent;
-  --shadow-pixel: 8px 8px 0 0 var(--color-shadow);
+  --shadow-pixel: var(--shadow-none); /* v1.2.5 그림자 전부 없앰 (예전 값: 8px 8px 0 0 var(--color-shadow)) */
   --shadow-focus:
     0 -8px 0 0 var(--color-focus), 0 8px 0 0 var(--color-focus),
     -8px 0 0 0 var(--color-focus), 8px 0 0 0 var(--color-focus),
@@ -188,6 +195,11 @@ body {
 }
 
 h1, h2, h3, p, ul, ol, figure { margin: 0; }
+
+/* 제목 크기·행간 (4.5 요소별 적용표) */
+h1 { font-size: var(--font-title-s); line-height: var(--lh-title-s); font-weight: var(--font-weight-bold); }
+h2 { font-size: var(--font-title-s); line-height: var(--lh-title-s); font-weight: var(--font-weight-bold); }
+h3 { font-size: var(--font-title-s); line-height: var(--lh-title-s); font-weight: var(--font-weight-regular); }
 img, svg, canvas { display: block; }
 button, input, textarea { font: inherit; color: inherit; letter-spacing: 0; }
 button { background: none; border: 0; padding: 0; cursor: pointer; border-radius: var(--radius-0); }
@@ -211,6 +223,7 @@ input { font-size: var(--font-body); border-radius: var(--radius-0); }
 
 /* D1: 계단 모서리 + 포커스 링 공통 유틸리티 (box-shadow만 사용) */
 :where(.u-px-box) {
+  --px-fill: var(--color-bg); /* 박스 면 색. 면을 칠하는 박스는 이 변수로 칠한다 (6.5.1) */
   --px-bc: var(--color-border);
   --px-ring: var(--shadow-none);
   --px-drop: var(--shadow-none);
@@ -218,13 +231,21 @@ input { font-size: var(--font-body); border-radius: var(--radius-0); }
 .u-px-box {
   border: 0;
   border-radius: var(--radius-0);
+  /* 계단 2칸 모서리 (v1.3): 바깥 테두리는 모서리에서 한 칸씩 짧게 + 면의 네 귀퉁이 한 칸을 테두리 색으로 칠한다 */
   box-shadow:
-    0 calc(-1 * var(--border-width)) 0 0 var(--px-bc),
-    0 var(--border-width) 0 0 var(--px-bc),
-    calc(-1 * var(--border-width)) 0 0 0 var(--px-bc),
-    var(--border-width) 0 0 0 var(--px-bc),
+    0 calc(-2 * var(--border-width)) 0 calc(-1 * var(--border-width)) var(--px-bc),
+    0 calc(2 * var(--border-width)) 0 calc(-1 * var(--border-width)) var(--px-bc),
+    calc(-2 * var(--border-width)) 0 0 calc(-1 * var(--border-width)) var(--px-bc),
+    calc(2 * var(--border-width)) 0 0 calc(-1 * var(--border-width)) var(--px-bc),
     var(--px-ring),
     var(--px-drop);
+  /* 귀퉁이 칸. 각 부품의 background 한 줄이 지우지 못하게 !important */
+  background-image:
+    linear-gradient(var(--px-bc), var(--px-bc)), linear-gradient(var(--px-bc), var(--px-bc)),
+    linear-gradient(var(--px-bc), var(--px-bc)), linear-gradient(var(--px-bc), var(--px-bc)) !important;
+  background-size: var(--border-width) var(--border-width) !important;
+  background-position: left top, right top, left bottom, right bottom !important;
+  background-repeat: no-repeat !important;
 }
 .u-px-box:focus-visible {
   outline: 4px solid transparent; /* 강제 색상 모드 대비용, 화면엔 안 보임 */
@@ -232,6 +253,11 @@ input { font-size: var(--font-body); border-radius: var(--radius-0); }
   --px-ring: var(--shadow-focus);
 }
 .u-px-box--raised { --px-drop: var(--shadow-pixel); }
+/* 6.5.1 그래픽 아웃라인을 박스에도: 면 색 위에 진한 회색 60%를 덮은 색 = 그 면 색의 어두운 버전 */
+.u-px-box { --px-outline: color-mix(in srgb, var(--color-outline) calc(var(--outline-opacity) * 100%), var(--px-fill));
+  /* 메인 상자 테두리: 진한 회색 대신 검은색(--color-bg)을 60%로 면 위에 덮는다 (v1.3.4) */
+  --px-outline-main: color-mix(in srgb, var(--color-bg) calc(var(--outline-opacity) * 100%), var(--px-fill)); }
+.u-px-box--outline { --px-bc: var(--px-outline); }
 
 .u-visually-hidden {
   position: absolute !important;
@@ -265,7 +291,7 @@ input { font-size: var(--font-body); border-radius: var(--radius-0); }
 
 | 항목 | 값 |
 |---|---|
-| 버전 | v1.0 |
+| 버전 | v1.4.1 |
 | 수정일 | 2026-12-19 |
 | 소유자 | 디자이너 (D12) |
 | 기준 | 문서와 코드가 다르면 이 문서가 기준 (D8) |
@@ -284,16 +310,37 @@ input { font-size: var(--font-body); border-radius: var(--radius-0); }
 | v0.8 | 2026-12-19 | 3.5 절차로 gray-200 #C3C8D0, gray-600 #738091 추가(Figma Rectangle 14·15). 흰색 출처를 Figma Rectangle 12로 갱신. 용도는 Q13 |  |  |
 | v0.9 | 2026-12-19 | gray-700 #5A6472, gray-800 #434B56, gray-900 #2D3239 추가(Figma Rectangle 16~18). 3.5 "비슷한 색" 밝기 기준을 0.1 이내 → 0.1 미만으로 개정 |  |  |
 | v1.0 | 2026-12-19 | 6.5 그래픽 아웃라인 추가(gray-900 #2D3239, 60%, 안쪽 1도트). 반투명 금지·외곽선 금지·SVG opacity 금지 규칙에 아웃라인 예외 추가, 아이콘 3:1 기준을 아웃라인 안쪽 도트로 변경 |  |  |
+| v1.1 | 2026-12-19 | 공용 컴포넌트 초안 추가: 9.13 카드 `Card`, 9.14 상태 문장 `StatusMessage`, 9.15 포인트 `Point`, 9.16 순위 줄 `RankRow`. 9.6 헤더 오른쪽 슬롯에 요소(포인트 등) 허용. 값은 미리보기(`/playground.html`)에서 디자이너가 확정 |  |  |
+| v1.2 | 2026-12-19 | 6.5.1 추가: 그래픽 아웃라인(면 색 + 진한 회색 60%)을 UI 박스에도 쓰는 방식. `--px-fill`·`--px-outline`·`.u-px-box--outline`, 버튼 `--btn-outline` |  |  |
+| v1.4.1 | 2026-12-19 | 미리보기 카드 확정: 사이트 공용 카드를 메인 카드(면 gray-900 + 검은색 60% 테두리)로. 게임 카드 상태 테두리(열림 노랑·완료 흰색) 없앰 |  |  |
+| v1.4 | 2026-12-19 | 미리보기 확정: 주 버튼 면 빨강(`--color-button-primary` red-500), 보조 버튼 면 gray-800(`--color-button-secondary`). 흰 글자/빨강 대비 4.29 — 3.4 표의 [NEVER] 조합을 디자이너 결정으로 버튼에 한해 허용 |  |  |
+| v1.3.8 | 2026-12-19 | 입장 인증 체크 박스: 테두리 4 → 2px, 모서리 1칸 계단(살짝 둥글게) |  |  |
+| v1.3.7 | 2026-12-19 | 입장 인증 체크 박스: 계단 없이 각진 네모, 테두리 = 면 위 흰색 60%. 반투명 예외 목록 정리. 문제 상자 아래 장난 안내도 14px |  |  |
+| v1.3.6 | 2026-12-19 | 강조 라벨 20px 취소(라벨은 본문 16px). 대신 작은 안내 14px/20px(`--font-note`·`--lh-note`) 추가 — 입장 인증 장난 안내. 입장 인증 체크 박스 32 → 16px |  |  |
+| v1.3.5 | 2026-12-19 | 강조 라벨 20px/28px(`--font-label-l`·`--lh-label-l`) 추가 — D5 예외, 입장 인증 "저는 커플이 아닙니다"에만 |  |  |
+| v1.3.4 | 2026-12-19 | 메인 카드 = 면 gray-900(`--color-surface-main`) + 테두리 검은색 60%(`--px-outline-main`). 게임판 "저는 커플이 아닙니다" 상자에 적용 |  |  |
+| v1.3.3 | 2026-12-19 | 메인(검정) 카드 테두리 = 면 위에 검은색 60% (`--card-outline-color`) |  |  |
+| v1.3.2 | 2026-12-19 | 카드 기본 모양을 검정 면(`bg`)으로, 진초록(`surface`)은 두 번째 모양 |  |  |
+| v1.3.1 | 2026-12-19 | 못 누르는 버튼 글자 검정 → gray-800 (`--color-disabled-label` 추가). 배지·단어 타일의 `--color-on-disabled`는 그대로 |  |  |
+| v1.3 | 2026-12-19 | 계단 모서리 1칸 → 2칸 (`.u-px-box`). 바깥 테두리를 모서리에서 한 칸씩 짧게, 면 귀퉁이 한 칸은 테두리 색으로. 모든 네모 요소에 적용 |  |  |
+| v1.2.5 | 2026-12-19 | 회색 그림자 전부 없앰: `--shadow-pixel`을 `--shadow-none`으로 (결과 점수 카드·게임판 카드·카드 `raised`·게임 타일) |  |  |
+| v1.2.4 | 2026-12-19 | 주 버튼 뒤 회색 그림자(`--shadow-pixel`) 없앰. 카드 그림자는 유지 |  |  |
+| v1.2.3 | 2026-12-19 | 누른 버튼 덮개 gray-900 30% → 10% (`--press-opacity` 0.1) |  |  |
+| v1.2.2 | 2026-12-19 | 아이콘 버튼 테두리 전부 없앰. 누른 버튼은 면 위에 gray-900 30%(`--press-opacity`)를 덮는다. 반투명 예외에 누름 추가 |  |  |
+| v1.2.1 | 2026-12-19 | 공용 부품(버튼·배지·바텀시트·카드) 테두리를 6.5.1 그래픽 아웃라인으로 기본 적용. 흰 테두리 → 면 색의 어두운 버전 |  |  |
+| v1.1.2 | 2026-12-19 | h1을 36/48 → 24/32(`--font-title-s`)로. 상점·랭킹처럼 짧은 화면 제목이 폰에서 너무 크고, 긴 제목은 두 줄로 넘쳐서. h2와 크기가 같고 굵기·위치로 구분. 큰 글자(36·48)는 인증서·입장 로고 제목 같은 장식에만 |  |  |
+| v1.1.1 | 2026-12-19 | 보조 글자 `--color-text-muted`를 blue-200 → gray-200으로 변경 (밝기 비슷한 회색, bg 대비 11.10 → 10.56·surface 대비 4.85 → 4.61 모두 통과). 포커스 링은 blue-200 유지 |  |  |
+| v1.0.1 | 2026-12-19 | B 블록에 h1·h2·h3 크기·행간 규칙 추가 (4.5 적용표와 일치, 빠져 있어 제목이 브라우저 기본 32px + 본문 행간 24px로 겹쳤음) |  |  |
 
 ### 팀 결정 사항 요약 (문서 전체에서 최우선)
 
 | ID | 요약 |
 |---|---|
-| D1 | 계단 모서리와 포커스 링은 box-shadow로 그린다 (clip-path 사용 안 함) |
+| D1 | 계단 모서리와 포커스 링은 box-shadow로 그린다 (clip-path 사용 안 함). v1.3부터 계단은 2칸 — 바깥 테두리를 모서리에서 한 칸씩 짧게 하고, 면의 네 귀퉁이 한 칸은 테두리 색 배경 조각으로 칠한다 |
 | D2 | `image-rendering: pixelated`는 아이콘·픽셀 이미지에만 적용. 폰트 스무딩 속성 사용 안 함 |
 | D3 | [SHOULD]를 어기면 PR 설명에 이유. [MUST]·[NEVER]를 어기려면 먼저 문서를 개정 |
 | D4 | 폰트는 갈무리11 하나만, Regular 400·Bold 700, SIL OFL 1.1. 다른 폰트 추가 [NEVER] (fallback 스택 제외) |
-| D5 | 제목·배지·장식 = 24/36/48px. 본문·UI·입력창 = 16px 고정. 입력창 16px 미만 [NEVER], 12px 미만 텍스트 [NEVER] |
+| D5 | 제목·배지·장식 = 24/36/48px. 본문·UI·입력창 = 16px 고정. 작은 안내 14px(`--font-note`, v1.3.6 예외 — 12 배수가 아니라 도트가 살짝 번질 수 있음, 입장 인증 장난 안내에만). 입력창 16px 미만 [NEVER], 12px 미만 텍스트 [NEVER] |
 | D6 | 공통 UI 아이콘은 SVG + `shape-rendering: crispEdges`, 정수 배율로만 확대 |
 | D7 | 전역 pixelated 금지, `.is-pixel` 클래스로만 적용 |
 | D8 | 문서와 코드가 다르면 DESIGN.md가 기준. 코드가 맞으면 문서를 먼저 고친다 |
@@ -387,7 +434,7 @@ input { font-size: var(--font-body); border-radius: var(--radius-0); }
 |---|---|---|---|
 | `--px-black-900` | #181818 | 배경 | 팀 결정 (Figma 프레임 배경은 #191919) |
 | `--px-white-100` | #FFFFFF | 텍스트·테두리 | Figma Rectangle 12 |
-| `--px-gray-200` | #C3C8D0 | 미정 (17장 Q13) | Figma Rectangle 14 (v0.8 추가) |
+| `--px-gray-200` | #C3C8D0 | 보조 텍스트 (v1.1.1) | Figma Rectangle 14 (v0.8 추가) |
 | `--px-gray-400` | #98A1AE | 비활성·잠김·그림자 | Figma Rectangle 11 |
 | `--px-gray-600` | #738091 | 미정 (17장 Q13) | Figma Rectangle 15 (v0.8 추가) |
 | `--px-gray-700` | #5A6472 | 미정 (17장 Q13) | Figma Rectangle 16 (v0.9 추가) |
@@ -399,7 +446,7 @@ input { font-size: var(--font-body); border-radius: var(--radius-0); }
 | `--px-green-600` | #448108 | primary 버튼 면 | Figma Rectangle 4 |
 | `--px-green-800` | #185F29 | 카드·시트·토스트 면(surface) | Figma Rectangle 10 |
 | `--px-blue-500` | #5F95D2 | HUD `SCORE` 라벨 | Figma Rectangle 7 |
-| `--px-blue-200` | #B7CFEA | 보조 텍스트, 포커스 링 | Figma Rectangle 8 |
+| `--px-blue-200` | #B7CFEA | 포커스 링 | Figma Rectangle 8 |
 | `--px-tan-300` | #EAC47B | 피부·에셋 | Figma Rectangle 5 |
 | `--px-brown-500` | #B17D45 | 에셋 | Figma Rectangle 9 |
 | `--px-brown-800` | #6B3F36 | 에셋 | Figma Rectangle 6 |
@@ -407,7 +454,7 @@ input { font-size: var(--font-body); border-radius: var(--radius-0); }
 - [NEVER] 이 표에 등록되지 않은 색을 어디에도 쓰지 않는다 (게임 에셋 포함). 이전 버전 값도 쓰지 않는다.
 - [MUST] 색을 추가·변경·삭제할 때는 3.5 절차를 따른다. 색 개수는 고정 상한 대신 3.5 절차로 관리한다.
 - [MUST] `--px-tan-300`, `--px-brown-500`, `--px-brown-800`은 아이콘·게임 에셋 전용이다. semantic 토큰에 연결하지 않는다.
-- [NEVER] 그라데이션, 노이즈, 블러, 반투명 겹침으로 새 색을 만들지 않는다. `opacity`는 0과 1만 쓴다 (11장). **유일한 예외:** 6.5 그래픽 아웃라인(gray-900을 60%로 덮어 생기는 색).
+- [NEVER] 그라데이션, 노이즈, 블러, 반투명 겹침으로 새 색을 만들지 않는다. `opacity`는 0과 1만 쓴다 (11장). **예외:** 6.5 그래픽 아웃라인(gray-900 60%)·메인 상자 테두리(black-900 60%, 9.13)·누른 버튼(gray-900 10%, 9.1)·입장 인증 체크 박스 테두리(white-100 60%, 9.7). 모두 면 색 위에 한 색을 덮어 불투명한 결과 색으로 쓴다.
 
 ### 3.2 Semantic
 
@@ -416,7 +463,10 @@ input { font-size: var(--font-body); border-radius: var(--radius-0); }
 | `--color-bg` | 페이지 배경, 게임 타일 배경 | `--px-black-900` |
 | `--color-surface` | 카드·바텀시트·토스트·위젯 면 | `--px-green-800` |
 | `--color-text` | 기본 텍스트 | `--px-white-100` |
-| `--color-text-muted` | 캡션, placeholder, 보조 라벨 | `--px-blue-200` |
+| `--color-surface-main` | 메인 상자·메인 카드 면 (v1.3.4) | `--px-gray-900` |
+| `--color-button-primary` | 주 버튼 면 (v1.4) | `--px-red-500` |
+| `--color-button-secondary` | 보조 버튼 면 (v1.4) | `--px-gray-800` |
+| `--color-text-muted` | 캡션, placeholder, 보조 라벨 | `--px-gray-200` |
 | `--color-primary` | primary 버튼 면 | `--px-green-600` |
 | `--color-on-primary` | primary 위 텍스트·아이콘 | `--px-white-100` |
 | `--color-accent` | 배지 면, 강조 텍스트 | `--px-yellow-400` |
@@ -426,7 +476,8 @@ input { font-size: var(--font-body); border-radius: var(--radius-0); }
 | `--color-danger` | 오류 테두리·아이콘, 24px 이상 오류 글자 (16px 글자 [NEVER]) | `--px-red-500` |
 | `--color-success` | 성공 텍스트·아이콘 (bg 위에서만) | `--px-green-400` |
 | `--color-disabled` | 비활성 면·테두리 | `--px-gray-400` |
-| `--color-on-disabled` | 비활성 면 위 텍스트 | `--px-black-900` |
+| `--color-on-disabled` | 비활성 면 위 텍스트 (배지·타일) | `--px-black-900` |
+| `--color-disabled-label` | 못 누르는 버튼 글자 (v1.3.1) | `--px-gray-800` |
 | `--color-shadow` | 픽셀 오프셋 그림자 | `--px-gray-400` |
 | `--color-backdrop` | 바텀시트 뒤 배경 (불투명) | `--px-black-900` |
 | `--color-hud-score` | HUD `SCORE` 라벨 | `--px-blue-500` |
@@ -568,6 +619,7 @@ input { font-size: var(--font-body); border-radius: var(--radius-0); }
 | 제목 M | `--font-title-m` | 36px | `--lh-title-m` | 48px |
 | 제목 S, 결과 배지, HUD 숫자 | `--font-title-s` | 24px | `--lh-title-s` | 32px |
 | 작은 배지·장식 (12px 설계 크기 1배) | `--font-title-xs` | 12px | `--lh-title-xs` | 16px |
+| 작은 안내 (v1.3.6) | `--font-note` | 14px | `--lh-note` | 20px |
 | 본문·UI·입력창 | `--font-body` | 16px | `--lh-body` | 24px |
 
 - [MUST] 행간은 모두 4px 배수이고 제목은 크기 × 4/3로 정했다 (폰트 기본 행간 1400/1200 ≈ 1.17em보다 넉넉함).
@@ -601,7 +653,7 @@ input { font-size: var(--font-body); border-radius: var(--radius-0); }
 | 요소 | 굵기 | 크기 토큰 | 행간 토큰 | 색 |
 |---|---|---|---|---|
 | 인증서·입장 로고 제목 | 700 | `--font-title-l` | `--lh-title-l` | `--color-text` |
-| h1 | 700 | `--font-title-m` | `--lh-title-m` | `--color-text` |
+| h1 | 700 | `--font-title-s` | `--lh-title-s` | `--color-text` |
 | h2 | 700 | `--font-title-s` | `--lh-title-s` | `--color-text` |
 | h3 | 400 | `--font-title-s` | `--lh-title-s` | `--color-text` |
 | 배지 (s) | 700 | `--font-title-xs` | `--lh-title-xs` | 배지 variant |
@@ -691,7 +743,7 @@ input { font-size: var(--font-body); border-radius: var(--radius-0); }
 | `--space-9` | 48px | 결과 카드 위아래 |
 | `--space-10` | 64px | 입장 화면 로고 위 |
 
-- [MUST] radius는 `--radius-0`(0)만 쓴다. 둥근 느낌은 계단 모서리(D1)로만 낸다.
+- [MUST] radius는 `--radius-0`(0)만 쓴다. 둥근 느낌은 계단 모서리(D1)로만 낸다. 계단은 2칸(대각선 3도트 빠짐, v1.3).
 - [MUST] 테두리 두께 `--border-width` 4px (1도트) 하나.
 - [NEVER] CSS `border` 속성으로 테두리를 그리지 않는다. 테두리는 `.u-px-box`(box-shadow)로만 그린다.
 
@@ -700,7 +752,7 @@ input { font-size: var(--font-body); border-radius: var(--radius-0); }
 | 토큰 | 값 | 용도 |
 |---|---|---|
 | `--shadow-none` | `0 0 0 0 transparent` | 그림자 없음 (자리 채움용) |
-| `--shadow-pixel` | `8px 8px 0 0 var(--color-shadow)` | 떠 있는 요소. 테두리 바깥에 4px 두께로 보임 |
+| `--shadow-pixel` | `var(--shadow-none)` (v1.2.5) | 떠 있는 요소 자리. 지금은 그림자를 쓰지 않아 비어 있다 (예전 값 `8px 8px 0 0 var(--color-shadow)`) |
 | `--shadow-focus` | 8겹 (A 블록) | 포커스 링 (D1) |
 
 - [NEVER] blur 반경이 0이 아닌 그림자, `filter: drop-shadow`, `text-shadow`.
@@ -726,7 +778,7 @@ input { font-size: var(--font-body); border-radius: var(--radius-0); }
 | 항목 | 값 |
 |---|---|
 | 아웃라인 색 | `--color-outline` → `--px-gray-900` #2D3239 |
-| 투명도 | `--outline-opacity` 0.6 (60%) |
+| 투명도 | `--outline-opacity` 0.6 (60%) · 누른 버튼은 `--press-opacity` 0.1 (10%, 9.1) |
 | 두께 | 1도트 (게임 그래픽 2px, 아이콘은 아이콘 1도트) |
 | 위치 | 실루엣 **가장 바깥 1도트 안쪽**에 덮는다. 그래픽 크기는 늘지 않는다 |
 | 결과 | 그 자리의 원래 색이 어두워진다. 노랑 #FFD60B → #817427, 흰색 #FFFFFF → #818488, 빨강 #E13B3F → #75363B |
@@ -753,6 +805,22 @@ input { font-size: var(--font-body); border-radius: var(--radius-0); }
 - 간격·크기 값이 모두 `--space-*` 토큰이다.
 - `border-radius`가 0 외의 값으로 쓰인 곳이 없다.
 - 6.5 대상 그래픽에 아웃라인(#2D3239 60%, 안쪽 1도트)이 있다.
+
+### 6.5.1 UI 박스에도 같은 아웃라인 (v1.2)
+
+6.5와 같은 방식을 코드로 그리는 박스(버튼·배지·타일·카드)에도 쓴다. 테두리 색을 따로 고르지 않고, **박스의 면 색 위에 진한 회색 60%를 덮은 색**을 테두리로 쓴다. 그래서 어떤 면 색이든 그 색의 어두운 버전이 자동으로 나온다. 결과 색은 6.5 표와 같다 (노랑 → #817427, 빨강 → #75363B).
+
+| 항목 | 값 |
+|---|---|
+| 면 색 변수 | `--px-fill` (기본 `--color-bg`). 면을 칠하는 박스는 `background: var(--px-fill)`로 칠한다 |
+| 아웃라인 색 | `--px-outline` = `color-mix(in srgb, var(--color-outline) 60%, var(--px-fill))` — `.u-px-box`가 요소마다 계산한다 |
+| 켜는 법 | `.u-px-box--outline` 클래스 (테두리 `--px-bc`를 `--px-outline`으로) |
+| 적용 중 | 공용 부품 — 버튼(9.1)·배지(9.2)·바텀시트(9.4)·카드(9.13). 버튼·카드는 `--btn-outline`·`--card-outline`을 `0`으로 두면 고른 색 테두리로 돌아간다 (미리보기 "테두리 방식"). 아이콘 버튼(뒤로·도움말·일시정지·닫기·확대/축소)은 테두리 없음(9.1) |
+| 아직 안 씀 | 각 화면(feature)이 따로 정한 테두리 — 입장 인증 칸·게임판 카드·단어 맞추기 타일 등은 담당자에게 요청 |
+
+- [MUST] 아웃라인 색은 직접 쓰지 않고 `--px-fill`만 정한다. 색 계산은 `.u-px-box` 하나에서만 한다.
+- [NEVER] 아웃라인 색·투명도를 박스마다 바꾸기 (6.5와 같다).
+- 한계: 6.5와 같다. 어두운 면 색(진초록 면, 배경 검정)은 아웃라인이 거의 안 보인다.
 
 ---
 
@@ -903,7 +971,7 @@ input { font-size: var(--font-body); border-radius: var(--radius-0); }
 
 - [MUST] 테두리·계단 모서리·포커스 링은 모두 `.u-px-box` 하나로 그린다 (D1). 컴포넌트는 `--px-bc`(테두리 색), `--px-drop`(그림자)만 바꾼다.
 - [MUST] 눌림(active): `transform: translate(4px, 4px)` + `--px-drop: var(--shadow-none)`. transition 없음.
-- [MUST] 비활성(disabled): 면 `--color-disabled`, 글자 `--color-on-disabled`, `--px-bc: var(--color-disabled)`, 그림자 없음, 눌림 없음.
+- [MUST] 비활성(disabled): 면 `--color-disabled`, 글자 `--color-disabled-label`(gray-800, 대비 3.38 — 비활성은 대비 기준 제외), `--px-bc: var(--color-disabled)`, 그림자 없음, 눌림 없음.
 - [MUST] 터치 영역 최소 48×48px.
 - [MUST] 클래스는 BEM (13장).
 
@@ -913,7 +981,7 @@ input { font-size: var(--font-body); border-radius: var(--radius-0); }
 
 - **용도:** 화면의 주 행동(primary)과 보조 행동(secondary), 아이콘만 있는 행동(icon).
 - **구조:** `button.button.u-px-box` > `img.button__icon`(1x, 없어도 됨) + `span.button__label`
-- **Variants:** `primary`(면 `--color-primary`, 글자 `--color-on-primary`, 그림자 있음) / `secondary`(면 `--color-surface`, 글자 `--color-text`, 그림자 없음) / `icon`(48×48, 면 `--color-bg`, 2x 아이콘, 라벨은 `u-visually-hidden`)
+- **Variants:** `primary`(면 `--color-button-primary` 빨강 — v1.4, 글자 `--color-on-primary`, 그림자 없음 — v1.2.4) / `secondary`(면 `--color-button-secondary` gray-800 — v1.4, 글자 `--color-text`, 그림자 없음) / `icon`(48×48, 면 `--color-bg`, 2x 아이콘, 라벨은 `u-visually-hidden`)
 - **크기:** 높이 48px, 좌우 안쪽 20px, 최소 폭 96px, 아이콘-라벨 간격 8px. `button--block`은 폭 100%(360px에서 320px). 390·480px도 콘텐츠 폭을 따른다.
 - **상태:** default / active(4px 이동, 그림자 제거) / focus-visible(포커스 링) / disabled(9.0)
 - **토큰:** `--color-primary`, `--color-on-primary`, `--color-surface`, `--color-text`, `--color-border`, `--color-disabled`, `--color-on-disabled`, `--shadow-pixel`, `--space-2`, `--space-5`, `--font-body`, `--lh-body`
@@ -935,14 +1003,17 @@ export function Button({ variant = 'primary', block = false, icon, children, ...
 ```css
 .button { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
   min-width: 96px; height: var(--touch-min); padding-inline: var(--space-5);
-  font-size: var(--font-body); line-height: var(--lh-body); font-weight: var(--font-weight-bold); }
-.button--primary { background: var(--color-primary); color: var(--color-on-primary); --px-drop: var(--shadow-pixel); }
-.button--secondary { background: var(--color-surface); color: var(--color-text); }
-.button--icon { min-width: var(--touch-min); width: var(--touch-min); padding: 0; background: var(--color-bg); }
+  font-size: var(--font-body); line-height: var(--lh-body); font-weight: var(--font-weight-bold);
+  --px-bc: var(--px-outline); } /* 테두리 = 면 색 + 진한 회색 60% (6.5.1) */
+.button--primary { --px-fill: var(--color-button-primary); background: var(--px-fill); color: var(--color-on-primary); }
+.button--secondary { --px-fill: var(--color-button-secondary); background: var(--px-fill); color: var(--color-text); }
+.button--icon { min-width: var(--touch-min); width: var(--touch-min); padding: 0; --px-fill: var(--color-bg); background: var(--px-fill); }
 .button--block { width: 100%; }
-.button:active { transform: translate(var(--dot), var(--dot)); --px-drop: var(--shadow-none); }
-.button:disabled { background: var(--color-disabled); color: var(--color-on-disabled);
-  --px-bc: var(--color-disabled); --px-drop: var(--shadow-none); transform: none; cursor: not-allowed; }
+.button:active { transform: translate(var(--dot), var(--dot)); --px-drop: var(--shadow-none);
+  background: color-mix(in srgb, var(--color-outline) calc(var(--press-opacity) * 100%), var(--px-fill)); } /* 누름: 면 위에 진한 회색 10% */
+.button:disabled { --px-fill: var(--color-disabled); background: var(--px-fill); color: var(--color-disabled-label);
+  --px-bc: var(--px-outline); --px-drop: var(--shadow-none); transform: none; cursor: not-allowed; }
+.button--icon, .button--icon:disabled { --px-bc: transparent; } /* 아이콘 버튼은 테두리 없음 */
 ```
 
 - **Do:** 한 화면에 primary는 1개. / **Don't:** primary 위에 노랑 글자(대비 3.39), 버튼 글자 크기 변경.
@@ -969,9 +1040,9 @@ export function Button({ variant = 'primary', block = false, icon, children, ...
 .badge { display: inline-block; font-weight: var(--font-weight-bold); }
 .badge--s { height: 24px; padding: var(--space-1); font-size: var(--font-title-xs); line-height: var(--lh-title-xs); }
 .badge--m { height: 32px; padding-inline: var(--space-2); font-size: var(--font-title-s); line-height: var(--lh-title-s); }
-.badge--accent  { background: var(--color-accent);  color: var(--color-on-accent);  --px-bc: var(--color-accent); }
-.badge--success { background: var(--color-success); color: var(--color-on-accent);  --px-bc: var(--color-success); }
-.badge--muted   { background: var(--color-disabled); color: var(--color-on-disabled); --px-bc: var(--color-disabled); }
+.badge--accent  { --px-fill: var(--color-accent);   background: var(--px-fill); color: var(--color-on-accent);   --px-bc: var(--px-outline); }
+.badge--success { --px-fill: var(--color-success);  background: var(--px-fill); color: var(--color-on-accent);   --px-bc: var(--px-outline); }
+.badge--muted   { --px-fill: var(--color-disabled); background: var(--px-fill); color: var(--color-on-disabled); --px-bc: var(--px-outline); }
 ```
 
 - **Do:** 테두리 색은 면 색과 같게 해 계단 모서리만 보이게. / **Don't:** 게임 타일(96px) 안에 배지 넣기, 16px 배지.
@@ -1041,7 +1112,7 @@ export function Button({ variant = 'primary', block = false, icon, children, ...
 ```css
 .sheet-backdrop { position: fixed; inset: 0; background: var(--color-backdrop); z-index: var(--z-modal); }
 .sheet { position: fixed; left: 50%; bottom: 0; width: 100%; max-width: var(--layout-max); max-height: 80dvh;
-  transform: translateX(-50%); z-index: var(--z-modal); background: var(--color-surface);
+  transform: translateX(-50%); z-index: var(--z-modal); --px-fill: var(--color-surface); background: var(--px-fill); --px-bc: var(--px-outline);
   padding: var(--space-6) var(--space-5) calc(var(--space-6) + env(safe-area-inset-bottom));
   animation: px-sheet-centered var(--dur-2) var(--ease-step-4) both; }
 .sheet__actions { display: grid; gap: var(--space-4); margin-top: var(--space-6); }
@@ -1087,10 +1158,10 @@ export function Button({ variant = 'primary', block = false, icon, children, ...
 ### 9.6 헤더 `Header`
 
 - **용도:** 화면 제목과 뒤로 가기.
-- **구조:** `header.header` > 왼쪽 슬롯(뒤로 icon 버튼, 48×48) + `h1.header__title`(16px Bold) + 오른쪽 슬롯(48×48 빈자리)
+- **구조:** `header.header` > 왼쪽 슬롯(뒤로 icon 버튼, 48×48) + `h1.header__title`(16px Bold) + 오른쪽 슬롯(최소 48×48, v1.1부터 포인트 표시 등 요소 허용)
 - **Variants:** `default`(뒤로 있음) / `root`(입장·로비: 뒤로 없음, 빈자리 유지)
 - **크기:** 높이 56px, 제목 가운데 정렬, 제목 최대 1줄(넘치면 말줄임). 아래 여백 `--space-4`.
-- **상태:** 헤더 자체는 default만. 안의 버튼은 9.1을 따른다.
+- **상태:** 헤더 자체는 default만. 안의 버튼은 9.1을 따른다. 뒤로 버튼은 아이콘 버튼이라 테두리 없이 아이콘만 보인다(9.1, 포커스 링은 유지).
 - **토큰:** `--header-h`, `--color-bg`, `--color-text`, `--z-header`, `--font-body`, `--space-4`
 - **접근성:** `<header>` 랜드마크. 헤더 제목은 화면의 h1 (헤더가 없는 화면은 본문에 h1).
 - **코드 예시**
@@ -1118,7 +1189,7 @@ export function Button({ variant = 'primary', block = false, icon, children, ...
 ### 9.7 입장 인증 위젯 `SoloCheck` (D10)
 
 - **용도:** "로봇이 아닙니다" 패러디. 체크박스를 누르면 장난 측정 뒤 통과.
-- **구조:** `div.solo-check.u-px-box` > `button.solo-check__box.u-px-box[role=checkbox]`(32×32) + `div.solo-check__text`(라벨 16px Bold + 상태 문구 16px) + `p.solo-check__note`(장난 안내, muted)
+- **구조:** `div.solo-check.u-px-box` > `button.solo-check__box.u-px-box[role=checkbox]`(16×16, v1.3.6 — 라벨 글자 영역도 같이 눌린다. v1.3.8: 테두리 2px(`--dot-art`) + 모서리 1칸 계단, 테두리 색 = 면 위에 흰색 60%) + `div.solo-check__text`(라벨 16px Bold + 상태 문구 16px) + `p.solo-check__note`(장난 안내, muted)
 - **Variants:** default 1개.
 - **크기:** 폭 = 콘텐츠 폭(360px에서 320px), 안쪽 16px, 박스-텍스트 간격 16px, 높이는 내용에 맞춤(360px에서 112px). 체크 박스 시각 크기 32×32, 터치 영역은 `.solo-check` 전체(라벨 클릭 포함).
 - **상태:** `unchecked`(박스 비어 있음) → `checking`(박스 안 점 3개 `px-dot`, 문구 "솔로 기운 측정 중...", `--dur-verify` 1200ms) → `passed`(박스 안 `icon_check` 2x, 문구 "통과! 오늘 밤은 우리끼리예요.", 글자 `--color-text`). 박스는 focus-visible·active 규칙 9.0을 따른다. 통과 뒤에는 다시 누를 수 없다(`aria-disabled="true"`).
@@ -1342,6 +1413,41 @@ export function GameTile({ time, name, state, icon, stateIcon, onPress }) {
 - 모든 컴포넌트가 `.u-px-box`로 테두리·포커스를 그리고, 개별 `outline`·`border`를 쓰지 않는다.
 - 키보드 Tab으로 모든 상호작용 요소에 cyan 포커스 링이 보인다.
 - 새 컴포넌트가 필요하면 만들지 말고 디자이너에게 요청한다 (D12).
+
+---
+
+### 9.13 카드 `Card` (v1.1 초안)
+
+- **용도:** 게임판·결과·상점처럼 내용을 한 덩어리로 묶는 상자.
+- **구조:** `section.card.u-px-box` > `h2.card__title`(선택) + 내용
+- **Variants:** `bg` = **메인 카드**(면 `--color-surface-main` gray-900, 테두리 `--px-outline-main`, 기본 — v1.3.4) / `surface`(면 `--color-surface`). `raised`면 `--shadow-pixel`.
+- **사이트 적용 (v1.4.1):** 공용 `.card`(ui.css)도 메인 카드 — 게임판 게임 목록·결과·상점·트리 구경·랭킹. 게임 카드의 열림 노랑·완료 흰 테두리는 없애고 상태는 카드 안 글자로 보인다. 잠긴 카드(`aria-disabled`)와 내 트리(노랑)는 그대로.
+- **테두리:** 그래픽 아웃라인(6.5.1). 메인 카드는 면 위에 **검은색 `--color-bg` 60%**(`--px-outline-main`), 진초록 카드는 진한 회색 60%. `--card-outline: 0`이면 `--card-line` 색 그대로.
+- **크기:** 안쪽 `--space-4`, 안쪽 줄 간격 `--space-3`. 제목 16px Bold `--color-accent`.
+- **토큰:** `--color-surface`, `--color-bg`, `--color-border`, `--color-accent`, `--shadow-pixel`, `--space-3`, `--space-4`
+
+### 9.14 상태 문장 `StatusMessage` (v1.1 초안)
+
+- **용도:** 불러오는 중 · 비어 있음 · 오류를 모든 화면에서 같은 모양으로.
+- **구조:** `div.status-message[role=status|alert]` > `p.status-message__text`(표시 칸 + 문장, 불러오는 중은 점 3개) + 버튼(선택, secondary)
+- **Variants:** `loading`(점 3개 `px-dot`) / `empty`(진초록 표시 칸) / `error`(빨간 표시 칸 + **흰 글자**, 3장 빨강 16px 글자 금지)
+- **크기:** 위아래 `--space-7`, 가운데 정렬.
+- **접근성:** 오류는 `role="alert"`, 나머지는 `role="status"`.
+
+### 9.15 포인트 `Point` (v1.1 초안)
+
+- **용도:** 내 포인트·받은 포인트 표시 (헤더 오른쪽, 결과, 상점, 꾸미기, 완성).
+- **구조:** `span.point` > 라벨(선택) + 포인트 아이콘(`common/point`, 없으면 ⭐) + 숫자
+- **Variants:** `s`(16px) / `m`(24px). `delta`면 숫자 앞에 `+`.
+- **색:** 숫자 `--color-accent`, 라벨 `--color-text-muted`. 숫자는 `tabular-nums`, 천 단위 쉼표.
+
+### 9.16 순위 줄 `RankRow` (v1.1 초안)
+
+- **용도:** 랭킹·결과·게임판의 등수 목록.
+- **구조:** `ol.rank-list` > `li.rank-row` > 등수(2자리) + 닉네임(`#번호`) + 점수
+- **상태:** 1·2·3등 등수 색(`--color-accent` / `--px-gray-200` / `--px-tan-300`), 내 줄 `is-me`(면 `--color-surface` + "나" 배지).
+- **크기:** 줄 높이 최소 48px, 줄 사이 아래 선 `--px-gray-900`.
+- **접근성:** 내 줄은 `aria-current="true"`.
 
 ---
 

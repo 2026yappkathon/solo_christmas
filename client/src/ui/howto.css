@@ -1,6 +1,9 @@
 /* 게임 설명. 시트 모양은 components/BottomSheet, 여기는 위치와 본문만. */
-/* 게임 HUD 오른쪽 끝(SOLO 칸 자리) 위에 얹힌다. HUD 가 없는 게임은 위 오른쪽 48px 를 비워 둔다. */
+/* 게임 HUD 오른쪽 끝(SOLO 칸 자리) 위에 ? · × 두 버튼이 얹힌다. HUD 가 없는 게임은 위 오른쪽 100px 를 비워 둔다. */
 .howto-frame { position: relative; }
-.howto-open { position: absolute; top: var(--space-3); right: 0; z-index: var(--z-header); }
+.howto-open { position: absolute; top: var(--space-3); right: 0; z-index: var(--z-header); display: flex; gap: var(--space-1); }
 .howto-steps { max-inline-size: var(--measure); padding-left: var(--space-6); display: grid; gap: var(--space-2); }
 .howto-scoring { max-inline-size: var(--measure); margin-top: var(--space-4); color: var(--color-text-muted); }
+/* 시작 전 화면 — 커플템 부수기 무대와 같은 모양 (면 색 아웃라인, 3:4) */
+.howto-stage { position: relative; aspect-ratio: 3 / 4; --px-fill: var(--color-surface); background: var(--px-fill); --px-bc: var(--px-outline); }
+.howto-ready { position: absolute; inset: 0; padding: var(--space-6); align-content: center; justify-items: center; text-align: center; background: var(--color-bg); }

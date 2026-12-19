@@ -1,0 +1,7 @@
+/* 포인트 표시 (DESIGN.md 9.15 초안). 괄호 안 두 번째 값이 기본값. */
+.point { display: inline-flex; align-items: center; gap: var(--point-gap, var(--space-1));
+  font-weight: var(--font-weight-bold); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.point__value { color: var(--point-fg, var(--color-accent)); }
+.point__label { color: var(--point-label-fg, var(--color-text-muted)); font-weight: var(--font-weight-regular); margin-right: var(--space-1); }
+.point--s { font-size: var(--font-body); line-height: var(--lh-body); }
+.point--m { font-size: var(--point-m-size, var(--font-title-s)); line-height: var(--lh-title-s); }

@@ -1,6 +1,7 @@
 /* DESIGN.md 9.10 코드 그대로. */
 .hud { display: grid; grid-template-columns: var(--touch-min) repeat(3, 80px); column-gap: var(--space-2);
   align-items: center; height: var(--hud-h); padding-block: var(--space-2); background: var(--color-bg); }
+.hud--no-pause { grid-template-columns: repeat(3, 80px); } /* 일시정지 없으면 SCORE 부터 왼쪽 정렬 */
 .hud__cell { margin: 0; }
 .hud__cell dt { font-size: var(--font-body); line-height: var(--lh-body); font-weight: var(--font-weight-bold); }
 .hud__cell dd { margin: 0; font-size: var(--font-title-s); line-height: var(--lh-title-s);

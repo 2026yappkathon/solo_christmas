@@ -2,6 +2,6 @@
 .badge { display: inline-block; font-weight: var(--font-weight-bold); }
 .badge--s { height: 24px; padding: var(--space-1); font-size: var(--font-title-xs); line-height: var(--lh-title-xs); }
 .badge--m { height: 32px; padding-inline: var(--space-2); font-size: var(--font-title-s); line-height: var(--lh-title-s); }
-.badge--accent  { background: var(--color-accent);  color: var(--color-on-accent);  --px-bc: var(--color-accent); }
-.badge--success { background: var(--color-success); color: var(--color-on-accent);  --px-bc: var(--color-success); }
-.badge--muted   { background: var(--color-disabled); color: var(--color-on-disabled); --px-bc: var(--color-disabled); }
+.badge--accent  { --px-fill: var(--color-accent);   background: var(--px-fill); color: var(--color-on-accent);   --px-bc: var(--px-outline); }
+.badge--success { --px-fill: var(--color-success);  background: var(--px-fill); color: var(--color-on-accent);   --px-bc: var(--px-outline); }
+.badge--muted   { --px-fill: var(--color-disabled); background: var(--px-fill); color: var(--color-on-disabled); --px-bc: var(--px-outline); }

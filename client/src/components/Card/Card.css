@@ -1,0 +1,12 @@
+/* 카드 (DESIGN.md 9.13 초안). 괄호 안 두 번째 값이 기본값. */
+.card { display: grid; gap: var(--card-gap, var(--space-3)); padding: var(--card-pad, var(--space-4));
+  color: var(--color-text); --card-outline-color: var(--px-outline);
+  --px-bc: color-mix(in srgb, var(--card-outline-color) calc(var(--card-outline, 1) * 100%), var(--card-line, var(--color-border))); }
+/* 테두리 = 그래픽 아웃라인(면 색 + 진한 회색 60%, DESIGN.md 6.5.1). --card-outline 0 이면 --card-line 색 그대로 */
+.card--surface { --px-fill: var(--card-bg, var(--color-surface)); background: var(--px-fill); }
+.card--bg { --px-fill: var(--card-bg-alt, var(--color-surface-main)); background: var(--px-fill);
+  /* 메인 카드: 면 아주 진한 회색 + 테두리는 검은색 60%를 면 위에 (v1.3.4) */
+  --card-outline-color: var(--px-outline-main); }
+.card--raised { --px-drop: var(--shadow-pixel); }
+.card__title { margin: 0; color: var(--card-title-fg, var(--color-accent));
+  font-size: var(--card-title-size, var(--font-body)); line-height: var(--lh-body); font-weight: var(--font-weight-bold); }

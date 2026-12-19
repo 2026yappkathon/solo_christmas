@@ -1,0 +1,30 @@
+/* 프롤로그 — 하단 탭 없이 한 화면을 다 쓴다. 위: 솔로냥 무대, 아래: 말풍선(메인 상자) + [건너뛰기][다음] */
+body:has(.prologue) { --bottom-tabs-h: 0px; }
+body:has(.prologue) .bottom-tabs { display: none; }
+
+.prologue {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-block-size: calc(100dvh - 2 * var(--space-6) - env(safe-area-inset-bottom));
+}
+.prologue__count { align-self: flex-end; }
+.prologue__stage { flex: 1; display: grid; place-items: center; padding-block: var(--space-6); }
+.prologue__bubble {
+  display: grid;
+  gap: var(--space-2);
+  inline-size: 100%;
+  min-block-size: calc(4 * var(--lh-body) + 2 * var(--space-4));
+  align-content: start;
+  text-align: start;
+  font: inherit;
+  color: var(--color-text);
+  cursor: pointer;
+}
+.prologue__speaker { color: var(--color-accent); }
+.prologue__text { word-break: keep-all; }
+/* 아직 안 나온 글자도 자리를 차지해 줄바꿈이 흔들리지 않게 한다 */
+.prologue__rest { visibility: hidden; }
+/* 건너뛰기는 왼쪽(내용 폭), 다음은 오른쪽(남은 폭 전부) */
+.prologue__actions { display: flex; gap: var(--space-3); }
+.prologue__actions > :last-child { flex: 1; }

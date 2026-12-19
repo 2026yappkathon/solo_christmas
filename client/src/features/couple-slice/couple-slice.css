@@ -3,7 +3,9 @@
 .slice-stage {
   position: relative;
   aspect-ratio: 3 / 4;
-  background: var(--color-surface);
+  --px-fill: var(--color-surface);
+  background: var(--px-fill);
+  --px-bc: var(--px-outline); /* 테두리 = 면 색 아웃라인 (DESIGN.md 6.5.1) */
   overflow: hidden;
   touch-action: none;
   user-select: none;
