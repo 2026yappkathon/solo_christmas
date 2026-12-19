@@ -1,14 +1,16 @@
-// 5명을 다 찾은 뒤의 정오 결투 연출 — 시간표(순수 함수)와 연사 소리(Web Audio 합성, 음원 파일 없음).
-// 순서: "정오다." 정적(CALL_MS) → 커플 자리에 왼쪽부터 한 발씩 총알 구멍 → 잠깐 멈춤(TAIL_MS) → 끝 화면.
+// 5명을 다 찾은 뒤의 결투 연출 — 시간표(순수 함수)와 연사 소리(Web Audio 합성, 음원 파일 없음).
+// 순서: 장면이 베이지로 물들고 모래바람 속 "3 · 2 · 1"(CALL_MS) → 총소리와 함께 커플 자리에 왼쪽부터 한 발씩 총알 구멍 → 잠깐 멈춤(TAIL_MS) → 끝 화면.
 import { soundOn } from '../../ui/cheer.js';
 
-const CALL_MS = 600;
+export const COUNTDOWN = ['3', '2', '1'];
+export const COUNT_MS = 500; // 숫자 하나가 떠 있는 시간
+const CALL_MS = COUNTDOWN.length * COUNT_MS;
 const SHOT_SPAN_MS = 1100; // 모든 발이 이 시간 안에 끝난다
 const MAX_SHOT_GAP_MS = 90; // 커플이 적어도 한 발 간격은 이보다 길지 않다
 const TAIL_MS = 300;
 
 // decoys = 커플 자리 [{ x, y }]. reduced 면 모든 구멍이 한 번에 뚫린다.
-// 반환: callMs(정적 길이) · delays(커플 인덱스별 발사 시각, 정적 끝 기준 ms) · totalMs(끝 화면까지)
+// 반환: callMs(카운트다운 길이) · delays(커플 인덱스별 발사 시각, 정적 끝 기준 ms) · totalMs(끝 화면까지)
 export function duelPlan(decoys, reduced) {
   const count = decoys.length;
   const gap = reduced || count < 2 ? 0 : Math.min(MAX_SHOT_GAP_MS, SHOT_SPAN_MS / (count - 1));

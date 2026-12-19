@@ -1,4 +1,4 @@
-// G3 솔로 찾기 — 솔로 천국, 커플 지옥. 커플로 꽉 찬 장면에서 혼자인 사람 5명을 찾아 방어막을 씌우고, 다 찾으면 정오 결투로 커플 자리에 총알 구멍을 낸다(duel.js).
+// G3 솔로 찾기 — 솔로 천국, 커플 지옥. 커플로 꽉 찬 장면에서 혼자인 사람 5명을 찾아 방어막을 씌우고, 다 찾으면 3·2·1 결투로 커플 자리에 총알 구멍을 낸다(duel.js).
 // 점수는 틀린 횟수와 걸린 시간으로 깎는다. 장면은 판마다 무작위(scenes.js). 판정·점수는 game.js 의 순수 함수.
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { assetUrl } from '../../ui/Asset.jsx';
@@ -9,7 +9,15 @@ import Badge from '../../components/Badge/Badge.jsx';
 import Hud, { mmss } from '../../components/Hud/Hud.jsx';
 import Backdrop from './backdrops.jsx';
 import { Solo, Couple, Ring, BulletHole } from './pixels.jsx';
-import { duelPlan, primeGunfire, playGunfire } from './duel.js';
+import { duelPlan, primeGunfire, playGunfire, COUNTDOWN, COUNT_MS } from './duel.js';
+
+// 결투 동안 무대를 가로지르는 모래 알갱이 — 높이(%) · 크기(px) · 시작 지연(ms) · 색. 고정값이라 매번 같은 바람이 분다.
+const DUST = Array.from({ length: 28 }, (_, i) => ({
+  top: (i * 37) % 100,
+  size: i % 3 === 0 ? 8 : 4,
+  delay: (i * 173) % 1200,
+  color: i % 2 ? 'var(--px-tan-300)' : 'var(--px-brown-500)',
+}));
 import { SCENES } from './scenes.js';
 import {
   TARGET_COUNT, HINT_PENALTY_SECONDS,
@@ -80,7 +88,8 @@ function Round({ scene, onRestart }) {
   const [misses, setMisses] = useState([]); // 틀린 자리 ✕ 표시 [{ id, x, y }]
   const [hint, setHint] = useState(null); // 깜박이는 정답 인덱스
   const [hintUsed, setHintUsed] = useState(false);
-  const [duel, setDuel] = useState(null); // 다 찾은 뒤 결투 단계: null · 'call'(정적) · 'fire'(연사) · 'done'
+  const [duel, setDuel] = useState(null); // 다 찾은 뒤 결투 단계: null · 'call'(카운트다운) · 'fire'(연사) · 'done'
+  const [callText, setCallText] = useState(null); // 카운트다운 글자: '3' · '2' · '1'
   const [plan, setPlan] = useState(null);
   const sceneRef = useRef(null);
   const missId = useRef(0);
@@ -102,18 +111,21 @@ function Round({ scene, onRestart }) {
     return () => clearInterval(timer);
   }, [playing]);
 
-  // 다 찾으면 정오 결투: 정적 → 커플 자리에 총알 구멍(소리와 함께) → 끝 화면. 포기하면 결투 없이 바로 끝 화면.
+  // 다 찾으면 결투: 베이지 톤과 모래바람 속 3 · 2 · 1 → 총소리와 함께 커플 자리에 총알 구멍(소리와 함께) → 끝 화면. 포기하면 결투 없이 바로 끝 화면.
   useEffect(() => {
     if (status !== 'won') return undefined;
     const next = duelPlan(scene.decoys, window.matchMedia(REDUCED_MOTION).matches);
     setPlan(next);
     setDuel('call');
-    const fire = setTimeout(() => {
+    setCallText(COUNTDOWN[0]);
+    const timers = COUNTDOWN.slice(1).map((text, i) => setTimeout(() => setCallText(text), (i + 1) * COUNT_MS));
+    timers.push(setTimeout(() => {
       setDuel('fire');
+      setCallText(null);
       playGunfire(audioRef.current, next.delays);
-    }, next.callMs);
-    const done = setTimeout(() => setDuel('done'), next.totalMs);
-    return () => { clearTimeout(fire); clearTimeout(done); };
+    }, next.callMs));
+    timers.push(setTimeout(() => setDuel('done'), next.totalMs));
+    return () => timers.forEach(clearTimeout);
   }, [status, scene.decoys]);
 
   function find(index) {
@@ -203,6 +215,14 @@ function Round({ scene, onRestart }) {
             ✕
           </span>
         ))}
+        {duel && <div className="sf-western-tint" aria-hidden="true" />}
+        {(duel === 'call' || duel === 'fire') && (
+          <div className="sf-dust" aria-hidden="true">
+            {DUST.map((d, i) => (
+              <i key={i} style={{ top: `${d.top}%`, width: d.size, height: d.size, background: d.color, animationDelay: `-${d.delay}ms` }} />
+            ))}
+          </div>
+        )}
         {shooting && scene.decoys.map((decoy, i) => (
           <span
             key={`hole-${decoy.x}-${decoy.y}`}
@@ -213,7 +233,7 @@ function Round({ scene, onRestart }) {
             <BulletHole />
           </span>
         ))}
-        {duel === 'call' && <p className="sf-duel-call" role="status">정오다.</p>}
+        {duel === 'call' && callText && <p className="sf-duel-call" role="status">{callText}</p>}
       </div>
 
       {playing && (
