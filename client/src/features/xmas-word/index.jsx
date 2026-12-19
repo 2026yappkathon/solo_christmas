@@ -5,7 +5,7 @@ import Asset from '../../ui/Asset.jsx';
 import { KEY_ROWS, splitJamo } from './jamo.js';
 import { MAX_TRIES, judge, keyStates, scoreFor } from './judge.js';
 import { WORDS } from './words.js';
-import ScoreResult from './ScoreResult.jsx';
+import SaveScoreButton from '../../ui/SaveScoreButton.jsx';
 import './xmas-word.css';
 
 export const meta = { title: '단어 맞추기', order: 40 };
@@ -102,8 +102,7 @@ export default function XmasWord() {
         <div className="xw-end">
           <Asset name={won ? 'xmas-word/win' : 'xmas-word/lose'} fallback={won ? '🎁' : '☃️'} size={96} alt="" />
           <p>{won ? `${rows.length}번 만에 맞혔다!` : '아쉽다, 다음 기회에'} 정답은 <strong>{word}</strong></p>
-          <ScoreResult score={scoreFor(won, rows.length)} />
-          <button type="button" className="xw-again" onClick={() => setGame(newGame())}>한 판 더</button>
+          <SaveScoreButton gameId="xmas-word" score={scoreFor(won, rows.length)} />
         </div>
       ) : (
         <div className="xw-keyboard">

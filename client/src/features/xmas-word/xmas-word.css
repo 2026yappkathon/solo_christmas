@@ -37,10 +37,7 @@
 .xw-key.xw-correct, .xw-key.xw-present, .xw-key.xw-absent { color: #fff; }
 
 .xw-end { text-align: center; }
-.xw-result { margin: 12px 0; }
-.xw-join { display: flex; gap: 8px; align-items: center; justify-content: center; flex-wrap: wrap; }
-.xw-join input { padding: 6px 10px; border-radius: calc(var(--radius) / 2); border: 1px solid var(--xw-line); background: transparent; color: var(--fg); }
-.xw-join button, .xw-again {
+.xw-end button {
   padding: 8px 16px; border: 0; border-radius: var(--radius);
   background: var(--accent); color: var(--bg); font-weight: 600; cursor: pointer;
 }
