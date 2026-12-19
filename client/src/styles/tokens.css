@@ -24,7 +24,7 @@
   --color-bg:          var(--px-black-900);
   --color-surface:     var(--px-green-800);
   --color-text:        var(--px-white-100);
-  --color-text-muted:  var(--px-blue-200);
+  --color-text-muted:  var(--px-gray-200);
   --color-primary:     var(--px-green-600);
   --color-on-primary:  var(--px-white-100);
   --color-accent:      var(--px-yellow-400);
@@ -35,6 +35,7 @@
   --color-success:     var(--px-green-400);
   --color-disabled:    var(--px-gray-400);
   --color-on-disabled: var(--px-black-900);
+  --color-disabled-label: var(--px-gray-800); /* 못 누르는 버튼 글자 (v1.3.1) */
   --color-shadow:      var(--px-gray-400);
   --color-backdrop:    var(--px-black-900);
   --color-hud-score:   var(--px-blue-500);
@@ -44,6 +45,7 @@
   /* ── 그래픽 아웃라인 (6.5) ── */
   --color-outline:       var(--px-gray-900);
   --outline-opacity:     0.6;
+  --press-opacity:       0.1; /* 누른 버튼: 면 위에 --color-outline 을 10% 덮는다 (9.1) */
 
   /* ── 게임 상태 ── */
   --color-state-locked:  var(--px-gray-400);
@@ -85,7 +87,7 @@
 
   /* ── Shadow (블러 0) ── */
   --shadow-none: 0 0 0 0 transparent;
-  --shadow-pixel: 8px 8px 0 0 var(--color-shadow);
+  --shadow-pixel: var(--shadow-none); /* v1.2.5 그림자 전부 없앰 (예전 값: 8px 8px 0 0 var(--color-shadow)) */
   --shadow-focus:
     0 -8px 0 0 var(--color-focus), 0 8px 0 0 var(--color-focus),
     -8px 0 0 0 var(--color-focus), 8px 0 0 0 var(--color-focus),
