@@ -12,8 +12,8 @@
 | T3 | 화면 | G1 커플 잡기 `client/src/features/couple-catch/` | 30초 한 판 → `POST /api/scores` (gameId `couple-catch`) | 성주 | 완료 | 에셋: 소현 · 로컬 서버 점수 전송 확인, 폰 폭 미확인 |
 | T4 | 화면 | G2 커플템 부수기 `client/src/features/couple-slice/` | 1분 한 판 → 점수 전송 | 동현 | 완료 | 실제 폰 스와이프는 미확인 · 만점 100(서버 maxScore 40) |
 | T5 | 화면 | G3 솔로 찾기 `client/src/features/solo-find/` | 5명 찾거나 60초 끝 → 남은 초 전송 | 민석(Claude) | 완료 | 장면은 코드로 그림(에셋 오면 교체) · e2e 통과 |
-| T6 | 화면 | G4 크리스마스 단어 맞추기 `client/src/features/xmas-word/` | 6번 안에 맞히면 (남은 시도+1), 못 맞히면 0 전송 | 민석(Claude) | 완료 | 단어 46개 · API curl 확인, 폰 폭은 미확인 |
-| T7 | 화면 | G5 산타 배달지 찾기 `client/src/features/santa-map/` | 17개 시·도 점 지도에서 맞히면 (11−시도 수) 전송 | 민석(Claude) | 완료 | 빌드·테스트 통과, 브라우저 한 판은 미확인 |
+| T6 | 화면 | G4 크리스마스 단어 맞추기 `client/src/features/xmas-word/` | 맞히면 시도·시간 종합 점수(100 만점), 포기하면 0 전송 | 민석(Claude) | 완료 | 단어 46개 · API curl 확인, 폰 폭은 미확인 |
+| T7 | 화면 | G5 산타 배달지 찾기 `client/src/features/santa-map/` | 시군구 지도에서 맞히면 시도·시간 종합 점수(100 만점), 포기하면 0 전송 | 민석(Claude) | 완료 | 빌드·테스트 통과, 브라우저 한 판은 미확인 |
 | T8 | 화면 | 트리 꾸미기 `client/src/features/tree/` — 장식 사서 배치 | 포인트가 줄고 새로고침해도 장식이 남는다 | 민석(Claude) | 완료 | 디자인 전 기능만 · e2e 통과 |
 | T9 | 화면 | 완성 화면 — 칭호 + 기록증(닉네임·게임 수·판 수·포인트·최고 등수·내 트리) `client/src/features/finale/` | 트리 화면에서 "완성" 누르면 `GET /api/awards` 의 칭호와 기록증이 보인다 | 민석(Claude) | 완료 | 디자인 전 기능만 · e2e 통과 · 이미지 저장은 아직 |
 | T10 | 화면 | 디자인 연결 틀 — `<Asset>` 컴포넌트 + 파일명 목록 | 에셋이 없으면 이모지 자리표시, 파일을 넣으면 바로 그림으로 바뀐다 | 민석(Claude) | 완료 | 소현 작업물 받는 자리 |
