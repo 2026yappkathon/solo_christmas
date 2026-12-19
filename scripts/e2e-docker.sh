@@ -3,8 +3,8 @@
 # Claude 키는 넘기지 않는다 (e2e 에서 비용이 나지 않게, aiTitle 은 null).
 set -eu
 PORT="${E2E_PORT:-8090}"
-NAME=solo-christmas-e2e
-IMAGE=solo-christmas:e2e
+NAME="solo-christmas-e2e-$PORT" # 포트별로 따로 — 여러 세션이 동시에 돌려도 서로의 컨테이너를 지우지 않게
+IMAGE="solo-christmas:e2e-$PORT"
 HEALTH_WAIT_SEC=90
 
 docker build -q -t "$IMAGE" .
