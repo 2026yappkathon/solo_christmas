@@ -5,6 +5,13 @@
 
 <!-- 새 블록은 이 줄 바로 아래에 넣는다 -->
 
+## 2026-12-19 14:38 동현 — T42 DESIGN.md 적용: 트리 꾸미기 · 상점 · 트리 구경 · 랭킹
+- **Branch/Worktree**: `main`
+- **Changed**: `features/tree` · `shop` · `trees`(+`trees.css`) · `rankings`(+`rankings.css`) — 인라인 스타일·예전 토큰을 토큰 클래스로, `<button>` 을 `components/Button` 으로, 목록·표를 `card u-px-box` 로. 공용 `ui/ui.css`(클래스 추가: `screen-title` · `section-title` · `row-wrap` · `list-plain` · `field` · `button.is-selected` 등) · `ui/JoinLine.jsx`(입력창·버튼 모양) · `ui/TreeView.jsx`(선택 테두리 색 한 줄)
+- **Verified**: `npm run verify` 통과(단위 63). e2e 를 로컬 서버(`E2E_URL=http://localhost:5173`)로 decorate · tree-finale · tree-name · rankings · trees · share · responsive 18개(desktop·phone) 통과. 폰 폭(375) 브라우저로 네 화면 확인
+- **Next**: 민석 — 본인 화면이라 확인 부탁. 동작·문구·aria·testid 는 안 건드렸다. 고른 버튼은 `className="button button--secondary u-px-box is-selected"` 로 표시한다. 성주 — 커플 잡기 화면(예전 토큰 18곳)은 작업 중이라 제외했다
+- **Blocker/Note**: 남은 예전 토큰 — `features/finale/index.jsx` 한 곳(`var(--accent)`), `style.css`(소현), 커플 잡기. 트리·상점은 DESIGN.md 에 명세가 없어 배치는 그대로 두고 색·버튼·테두리만 맞췄다
+
 ## 2026-12-19 14:30 [Claude→Claude] T36 화면 문구 AI 티 빼기 완료 (#12 닫음)
 - **Branch/Worktree**: ~/playground/hackathon-starter-mvp (feature/mvp → main)
 - **Changed**: 트리·상점·트리 구경·랭킹·완성·결과 문구, tree-names 4개 교체, 좋아요 이모지 → '좋아요 N' 버튼, e2e 3개 링크·텍스트 갱신
