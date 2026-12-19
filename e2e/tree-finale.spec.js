@@ -24,7 +24,7 @@ test('상점 → 트리 달기·떼기 → 새로고침해도 남는다 → 완�
   await expect(available).toHaveText(String(before - 40));
   await expect(page.getByText('보관함 2')).toBeVisible();
 
-  await page.getByRole('link', { name: /트리에 달러/ }).click();
+  await page.getByRole('link', { name: /꾸미러 가기/ }).click();
   await page.getByRole('button', { name: '오너먼트 ×2' }).click();
   const tree = page.getByLabel('내 트리');
   let placed = treeChanged(page, 'POST');
