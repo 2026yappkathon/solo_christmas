@@ -5,6 +5,14 @@
 
 <!-- 새 블록은 이 줄 바로 아래에 넣는다 -->
 
+## 2026-12-19 11:54 민석 — 초기 세팅 완료 · 배포 주소 https://solo-christmas.onrender.com
+
+- **Branch/Worktree**: `main` · Render 가 main push 마다 자동 재배포 (빌드 5분 안팎)
+- **Changed**: Kotlin Spring Boot 서버 · Vite React 화면 · Dockerfile · render.yaml · 제출 도구(`report:pdf`, `history:zip`) · 정시 요약(이슈 #1)
+- **Verified**: 배포 주소 `/api/health` 200 · 화면 · JSON 404. CI 통과
+- **Next**: 아이디어 확정 → `/kickoff` → 각자 `/claim T번호`
+- **Blocker/Note**: 무료 플랜은 15분 무요청 시 잠들어 첫 접속 30~60초. 제출·발표 직전에 한 번 열어 깨운다
+
 ## YYYY-MM-DD HH:MM <이름> — <한 줄 제목>
 
 - **Branch/Worktree**: `main` · <누구의 어느 경로>
