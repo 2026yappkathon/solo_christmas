@@ -19,6 +19,6 @@ test('게임 설명: 첫 방문에 뜨고, 시작하기 뒤엔 안 뜨고, ? 로
 
   await page.getByRole('button', { name: '게임 방법' }).click();
   await expect(dialog).toBeVisible();
-  await page.getByRole('button', { name: '닫기' }).click();
+  await page.getByRole('button', { name: '닫기', exact: true }).click();
   await expect(dialog).toHaveCount(0);
 });
