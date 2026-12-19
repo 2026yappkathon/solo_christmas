@@ -14,9 +14,8 @@
 /* 줄 하나 = 누르는 칸 하나. 줄 사이 점선이 아래로 흘러 달리는 느낌을 준다 */
 .split-lane { height: 100%; border: 0; padding: 0; background: none; cursor: pointer; }
 .split-lane + .split-lane {
-  background: repeating-linear-gradient(var(--color-text) 0 24px, transparent 24px 48px) 0 0 / var(--dot) 48px repeat-y;
+  background: repeating-linear-gradient(var(--color-text) 0 24px, transparent 24px 48px) 0 var(--road) / var(--dot) 48px repeat-y;
 }
-.split.is-playing .split-lane + .split-lane { animation: split-road 0.3s steps(6) infinite; }
 
 .split-at { position: absolute; translate: -50% -50%; pointer-events: none; }
 .split-runner { transition: left var(--dur-1) steps(3, end); z-index: 1; }
@@ -25,6 +24,20 @@
 .split-run > * { grid-area: 1 / 1; animation: split-step 0.3s steps(1, end) infinite; }
 .split-run > :last-child { animation-delay: -0.15s; }
 .split-ouch { display: block; animation: split-blink 0.4s steps(1, end); }
+
+/* 솔로와 안 부딪히고 버틸수록 오르는 속도 단계 */
+.split-speed {
+  position: absolute;
+  left: var(--space-2);
+  top: var(--space-2);
+  z-index: 2;
+  padding: 0 var(--space-2);
+  background: var(--color-bg);
+  color: var(--color-text);
+  pointer-events: none;
+  animation: split-bump 0.2s steps(1, end);
+}
+.split-speed.is-max { background: var(--color-accent); color: var(--color-on-accent); }
 
 /* 커플: 둘이 붙어 있다가 부딪히면 양옆으로 밀려나고 하트가 쪼개진다 */
 .split-couple { position: relative; display: flex; }
@@ -78,7 +91,7 @@
 /* 게임 중에는 도움말(?) 버튼을 숨긴다 */
 .howto-frame:has(.split.is-playing) .howto-open { display: none; }
 
-@keyframes split-road { to { background-position: 0 48px; } }
+@keyframes split-bump { 0% { transform: scale(1.5); } }
 @keyframes split-step { 0% { opacity: 1; } 50%, 100% { opacity: 0; } }
 @keyframes split-blink { 0%, 50% { opacity: 1; } 25%, 75% { opacity: 0; } }
 @keyframes split-left { 50%, 100% { transform: translateX(-32px); } }

@@ -1,4 +1,5 @@
-// G4 커플 갈라놓기 — 세 줄로 내려오는 커플 사이로 달려가 갈라놓는다. 솔로는 피한다. 40초. 규칙은 game.js.
+// G4 커플 갈라놓기 — 세 줄로 내려오는 커플 사이로 달려가 갈라놓는다. 솔로는 피한다. 35초.
+// 솔로와 안 부딪히고 버틸수록 빨라지고, 부딪히면 처음 속도로 돌아간다. 규칙은 game.js.
 import { useEffect, useRef, useState } from 'react';
 import Asset from '../../ui/Asset.jsx';
 import Button from '../../components/Button/Button.jsx';
@@ -9,8 +10,8 @@ import { getPlayerId } from '../../ui/player.js';
 import '../../ui/ui.css';
 import './couple-split.css';
 import {
-  COUPLE_POINTS, GAME_SECONDS, LANES, RUNNER_Y, SOLO_PENALTY,
-  buildRows, finalScore, hitItem, isGone, moveLane, spawnRow, stepItem, touches,
+  COUPLE_POINTS, GAME_SECONDS, LANES, RUNNER_Y, SOLO_PENALTY, SPEED_LEVELS,
+  buildRows, finalScore, hitItem, isGone, moveLane, spawnRow, speedAt, speedLevel, stepItem, touches,
 } from './game.js';
 import { HOWTO } from './howto.js';
 
@@ -20,9 +21,11 @@ const GAME_ID = 'couple-split';
 const MAX_FRAME = 0.05; // 탭이 잠깐 멈췄다 돌아와도 순간이동하지 않게
 const LANE_NAMES = ['왼쪽 줄', '가운데 줄', '오른쪽 줄'];
 const KEY_MOVES = { ArrowLeft: -1, ArrowRight: 1 };
+const DASH = 48; // 줄 사이 점선 한 칸 (couple-split.css 와 같다)
+const ROAD_STEP = 4; // 길이 흐르는 도트 단위
 const laneCenter = (lane) => `${((lane + 0.5) / LANES) * 100}%`;
 
-const newGame = () => ({ rows: buildRows(), spawned: 0, items: [], elapsed: 0, lane: 1, couples: 0, solos: 0 });
+const newGame = () => ({ rows: buildRows(), spawned: 0, items: [], elapsed: 0, ran: 0, cleanFor: 0, lane: 1, couples: 0, solos: 0 });
 
 // 도트 원본 1px = 화면 2px. 세로는 그림 비율을 따른다.
 function Pixel({ name, fallback, width, className = '' }) {
@@ -63,6 +66,7 @@ function CoupleSplitGame() {
   const [status, setStatus] = useState(startedFromHowTo ? 'playing' : 'ready'); // ready · playing · done
   const [, setFrame] = useState(0);
   const game = useRef(null);
+  const stage = useRef(null);
   game.current ??= newGame();
   const g = game.current;
 
@@ -73,21 +77,28 @@ function CoupleSplitGame() {
       const dt = Math.min((now - last) / 1000, MAX_FRAME);
       last = now;
       const cur = game.current;
+      const moved = speedAt(cur.cleanFor) * dt;
       cur.elapsed += dt;
-      while (cur.spawned < cur.rows.length && cur.elapsed >= cur.rows[cur.spawned].at) {
+      cur.cleanFor += dt;
+      cur.ran += moved;
+      while (cur.spawned < cur.rows.length && cur.ran >= cur.rows[cur.spawned].at) {
         cur.items.push(...spawnRow(cur.rows[cur.spawned], cur.spawned));
         cur.spawned += 1;
       }
       cur.items = cur.items
-        .map((item) => stepItem(item, dt))
+        .map((item) => stepItem(item, dt, moved))
         .filter((item) => !isGone(item))
         .map((item) => {
           if (!touches(item, cur.lane)) return item;
           if (item.kind === 'couple') cur.couples += 1;
-          else cur.solos += 1;
+          else {
+            cur.solos += 1;
+            cur.cleanFor = 0;
+          }
           return hitItem(item);
         });
-      if (cur.elapsed >= GAME_SECONDS) {
+      const allPassed = cur.spawned === cur.rows.length && cur.items.length === 0;
+      if (cur.elapsed >= GAME_SECONDS || allPassed) {
         cur.items = [];
         setStatus('done');
         return;
@@ -114,12 +125,14 @@ function CoupleSplitGame() {
   }
 
   const playing = status === 'playing';
+  const level = speedLevel(g.cleanFor);
+  const road = Math.floor((g.ran * (stage.current?.clientHeight ?? 0)) / ROAD_STEP) * ROAD_STEP % DASH;
   const score = finalScore(g.couples, g.solos);
 
   return (
     <section className={`stack split${playing ? ' is-playing' : ''}`}>
       <Hud score={score} seconds={Math.ceil(GAME_SECONDS - g.elapsed)} hide={{ solo: true }} />
-      <div className="split-stage u-px-box">
+      <div ref={stage} className="split-stage u-px-box" style={{ '--road': `${road}px` }}>
         {Array.from({ length: LANES }, (_, lane) => (
           <button
             key={lane}
@@ -142,6 +155,9 @@ function CoupleSplitGame() {
             </span>
           </span>
         )}
+
+        {/* 단계가 바뀔 때마다 key 가 바뀌어 한 번 튄다 */}
+        {playing && <strong key={level} className={`split-speed${level === SPEED_LEVELS ? ' is-max' : ''}`}>속도 {level}</strong>}
 
         {g.items.map((item) => {
           const hit = item.hitFor !== null;

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   COUPLE_ROWS, GAME_SECONDS, LANES, MAX_SCORE, HIT_SECONDS,
-  buildRows, finalScore, hitItem, isGone, moveLane, spawnRow, stepItem, touches,
+  buildRows, finalScore, hitItem, speedAt, speedLevel, isGone, moveLane, spawnRow, stepItem, touches,
 } from '../client/src/features/couple-split/game.js';
 
 test('커플 갈라놓기 — 커플은 늘 50쌍, 한 줄에 한 쌍 이하, 솔로를 피할 라인이 늘 있다', () => {
@@ -23,11 +23,13 @@ test('커플 갈라놓기 — 커플은 늘 50쌍, 한 줄에 한 쌍 이하, �
 test('커플 갈라놓기 — 커플만 따라가면 끝나기 전에 솔로를 안 치고 만점이 나온다', () => {
   for (let n = 0; n < 50; n += 1) {
     const rows = buildRows();
-    let items = [], spawned = 0, couples = 0, solos = 0, lane = 1;
+    let items = [], spawned = 0, ran = 0, couples = 0, solos = 0, lane = 1;
     const dt = 1 / 60;
     for (let t = 0; t < GAME_SECONDS; t += dt) {
-      while (spawned < rows.length && t >= rows[spawned].at) { items.push(...spawnRow(rows[spawned], spawned)); spawned += 1; }
-      items = items.map((i) => stepItem(i, dt)).filter((i) => !isGone(i));
+      const moved = speedAt(t) * dt;
+      ran += moved;
+      while (spawned < rows.length && ran >= rows[spawned].at) { items.push(...spawnRow(rows[spawned], spawned)); spawned += 1; }
+      items = items.map((i) => stepItem(i, dt, moved)).filter((i) => !isGone(i));
       // 가장 앞 줄(아직 안 지나간 줄)을 보고 커플 라인, 없으면 빈 라인으로 간다
       const ahead = items.filter((i) => i.hitFor === null && i.y < 0.88).sort((a, b) => b.y - a.y);
       if (ahead[0]) {
@@ -49,13 +51,21 @@ test('커플 갈라놓기 — 커플만 따라가면 끝나기 전에 솔로를 
 });
 
 test('커플 갈라놓기 — 한 번 부딪힌 것은 다시 세지 않고 잠시 뒤 사라진다', () => {
-  const [item] = spawnRow({ fall: 1, items: [{ kind: 'solo', lane: 2 }] }, 0);
+  const [item] = spawnRow({ items: [{ kind: 'solo', lane: 2 }] }, 0);
   const near = { ...item, y: 0.8 };
   assert.equal(touches(near, 2), true);
   assert.equal(touches(near, 1), false);
   const hit = hitItem(near);
   assert.equal(touches(hit, 2), false);
-  assert.equal(isGone(stepItem(hit, HIT_SECONDS)), true);
+  assert.equal(isGone(stepItem(hit, HIT_SECONDS, 0)), true);
+});
+
+test('커플 갈라놓기 — 안 부딪히고 버틸수록 빨라지고 최고 속도에서 멈춘다', () => {
+  assert.ok(speedAt(10) > speedAt(0));
+  assert.ok(speedAt(20) > speedAt(10));
+  assert.equal(speedAt(25), speedAt(100));
+  assert.equal(speedLevel(0), 1);
+  assert.equal(speedLevel(100), 5);
 });
 
 test('커플 갈라놓기 — 점수는 0점 밑으로 안 내려가고 라인은 밖으로 안 나간다', () => {

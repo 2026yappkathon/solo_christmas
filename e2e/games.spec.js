@@ -29,7 +29,7 @@ test('서버가 뜨고 게임 5개가 열려 있다', async ({ request }) => {
 });
 
 test('커플 갈라놓기: 한 판이 끝나면 점수가 먼저 보이고 결과 보기를 누르면 저장된다', async ({ page, request }) => {
-  test.setTimeout(90_000); // 한 판 40초
+  test.setTimeout(90_000); // 한 판 35초
   await enterAs(page, await join(request, 'e2e갈라'));
   await page.goto('/#/couple-split');
   await page.getByRole('button', { name: '시작', exact: true }).click();
