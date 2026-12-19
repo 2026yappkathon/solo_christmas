@@ -1,12 +1,13 @@
 // T8·T17 꾸미기: 산 것으로 트리를 꾸민다 (사는 것은 상점 #/shop).
 // 나무·꼭대기·아래는 고정 자리라 골라 끼우기만 한다. 장식은 보관함에서 골라 원하는 곳을 눌러 달고,
-// 끌어서 옮기고(T16), 누르면 골라져서 뗄 수 있다. 디자인 전이라 기능만 둔다.
+// 끌어서 옮기고(T16), 누르면 골라져서 뗄 수 있다. 트리 이름은 짓거나 🎲 로 고른다(T23). 디자인 전이라 기능만 둔다.
 import { useEffect, useState } from 'react';
 import { api } from '../../api.js';
 import { forgetIfPlayerGone } from '../../player.js';
 import JoinLine from '../../ui/JoinLine.jsx';
 import TreeView from '../../ui/TreeView.jsx';
 import { SECTIONS } from '../../ui/tree-items.js';
+import { TREE_NAME_MAX_LENGTH, randomTreeName } from '../../ui/tree-names.js';
 
 export const meta = { title: '꾸미기', order: 60 };
 
@@ -19,6 +20,7 @@ export default function Tree() {
   const [treeOpen, setTreeOpen] = useState(true);
   const [selected, setSelected] = useState(null); // 보관함에서 고른 장식 itemId
   const [picked, setPicked] = useState(null); // 트리에 단 장식 중 고른 것의 순번
+  const [nameDraft, setNameDraft] = useState('');
   const [error, setError] = useState(null);
 
   function fail(e) {
@@ -42,12 +44,22 @@ export default function Tree() {
   }, []);
 
   useEffect(() => {
-    if (playerId) api(`/tree/${playerId}`).then(setTree, fail);
+    if (playerId) api(`/tree/${playerId}`).then((next) => { setTree(next); setNameDraft(next.name); }, fail);
   }, [playerId]);
 
   function send(path, method, body) {
     setError(null);
     return api(`/tree/${playerId}${path}`, { method, body }).then(update, fail);
+  }
+
+  // 이름은 꾸미는 시간과 상관없이 지을 수 있다. 비우고 저장하면 "<닉네임>의 트리"로 돌아간다.
+  function rename(event) {
+    event.preventDefault();
+    setError(null);
+    api(`/tree/${playerId}/name`, { method: 'PUT', body: { name: nameDraft } }).then((next) => {
+      update(next);
+      setNameDraft(next.name);
+    }, fail);
   }
 
   function place(x, y) {
@@ -76,6 +88,16 @@ export default function Tree() {
       <h1>트리 꾸미기</h1>
       <p>남은 포인트 <strong data-testid="available">{tree.points.available}</strong> · 단 장식 {tree.ornaments.length}개 · <a href="#/shop">상점</a>에서 더 사 올 수 있어요</p>
       {!treeOpen && <p style={{ color: 'var(--muted)' }}>트리는 22:00 에 열려요. 지금은 구경만 할 수 있어요.</p>}
+
+      <form onSubmit={rename} style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', margin: '8px 0' }}>
+        <label>
+          트리 이름{' '}
+          <input value={nameDraft} maxLength={TREE_NAME_MAX_LENGTH} placeholder="비우면 닉네임의 트리" onChange={(e) => setNameDraft(e.target.value)} />
+        </label>
+        <button type="button" aria-label="랜덤 이름" onClick={() => setNameDraft(randomTreeName(nameDraft))}>🎲</button>
+        <button type="submit" disabled={nameDraft.trim() === tree.name}>이름 저장</button>
+      </form>
+      <p style={{ textAlign: 'center', fontWeight: 'bold', margin: '8px 0 0' }} data-testid="tree-name">{tree.name}</p>
 
       <TreeView
         label="내 트리"

@@ -104,6 +104,7 @@ export default function Finale() {
           ))}
         </dl>
         <div style={{ marginTop: 16 }}>
+          <p style={{ textAlign: 'center', fontWeight: 'bold', margin: '0 0 8px' }} data-testid="tree-name">{tree.name}</p>
           <TreeView slots={tree.slots} ornaments={tree.ornaments} maxWidth={240} label="내 트리" />
         </div>
       </article>

@@ -39,10 +39,10 @@ export default function Trees() {
         {trees?.map((tree) => {
           const mine = tree.playerId === playerId;
           return (
-            <li key={tree.playerId} aria-label={`${tree.nickname} 트리`}>
+            <li key={tree.playerId} aria-label={tree.name}>
               <TreeView slots={tree.slots} ornaments={tree.ornaments} maxWidth={180} />
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginTop: 4 }}>
-                <span>{tree.nickname}{mine ? ' (나)' : ''}</span>
+                <span><strong>{tree.name}</strong><br /><small style={{ color: 'var(--muted)' }}>{tree.nickname}{mine ? ' (나)' : ''}</small></span>
                 <button type="button" disabled={!playerId || mine} aria-pressed={tree.likedByMe} onClick={() => toggle(tree)}>
                   {tree.likedByMe ? '❤️' : '🤍'} {tree.likes}
                 </button>
