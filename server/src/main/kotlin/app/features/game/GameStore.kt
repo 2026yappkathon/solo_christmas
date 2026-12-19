@@ -97,6 +97,10 @@ class GameStore(@Value("\${DEMO_MODE:true}") val demoMode: Boolean) {
     private val order = AtomicLong()
     // playerId → 쓰기 토큰 해시 (T45). 없는 사람은 토큰 도입 전 참가자·데모라 토큰 없이 허용한다.
     private val tokenHashes = ConcurrentHashMap<String, String>()
+    // 게임별 순위표 캐시. 순위는 점수 제출·닉네임 변경·스냅숏 복원 때만 바뀌므로 그때 지운다.
+    // 포인트를 셀 때마다 게임 5개를 전부 다시 정렬하면 무료 서버(CPU 0.1개)에 150명이 몰릴 때 쓰기 락을 쥔 채 수십 초가 걸렸다.
+    private class Ranked(val list: List<Standing>, val byPlayer: Map<String, Standing>)
+    private val rankedCache = ConcurrentHashMap<String, Ranked>()
 
     init {
         if (demoMode) seedDemoPlayers()
@@ -159,6 +163,7 @@ class GameStore(@Value("\${DEMO_MODE:true}") val demoMode: Boolean) {
         if (nickname == current.nickname) return current
         val renamed = current.copy(nickname = nickname, tag = newTag(nickname))
         players[playerId] = renamed
+        rankedCache.clear() // 순위표의 Standing 이 옛 닉네임을 들고 있다
         return renamed
     }
 
@@ -178,21 +183,28 @@ class GameStore(@Value("\${DEMO_MODE:true}") val demoMode: Boolean) {
         val previous = gameBests[playerId]
         if (previous != null && previous.score >= score) return SubmitResult(previous.score, false)
         gameBests[playerId] = Best(score, order.incrementAndGet())
+        rankedCache.remove(game.gameId)
         return SubmitResult(score, true)
     }
 
+    fun standings(gameId: String): List<Standing> = ranked(gameId).list
+
+    fun standing(gameId: String, playerId: String): Standing? = ranked(gameId).byPlayer[playerId]
+
+    private fun ranked(gameId: String): Ranked = rankedCache[gameId] ?: computeRanked(gameId)
+
+    // 순위표를 바꾸는 쓰기(submit·rename·importState)와 같은 락에서 계산한다 — 계산 도중 바뀐 점수로 낡은 표가 캐시에 남지 않게.
     // 실제 참가자가 REAL_PLAYERS_TO_HIDE_DEMO 명 이상이면 데모 참가자는 순위·포인트 계산에서 빠진다.
-    fun standings(gameId: String): List<Standing> {
+    @Synchronized
+    private fun computeRanked(gameId: String): Ranked = rankedCache.getOrPut(gameId) {
         val entries = bests[gameId].orEmpty().entries
         val realCount = entries.count { !player(it.key).demo }
-        return entries
+        val list = entries
             .filter { realCount < REAL_PLAYERS_TO_HIDE_DEMO || !player(it.key).demo }
             .sortedWith(compareByDescending<Map.Entry<String, Best>> { it.value.score }.thenBy { it.value.reachedOrder })
             .mapIndexed { index, (playerId, best) -> Standing(player(playerId), best.score, index + 1) }
+        Ranked(list, list.associateBy { it.player.playerId })
     }
-
-    fun standing(gameId: String, playerId: String): Standing? =
-        standings(gameId).find { it.player.playerId == playerId }
 
     fun gamePoints(game: GameInfo, best: Int, rank: Int): Int {
         val scorePoints = (SCORE_POINTS.toDouble() * min(best, game.maxScore) / game.maxScore).roundToInt()
@@ -358,6 +370,7 @@ class GameStore(@Value("\${DEMO_MODE:true}") val demoMode: Boolean) {
             p.tokenHash?.let { tokenHashes[id] = it }
         }
         order.set(state.order)
+        rankedCache.clear()
     }
 
     // 무료 호스팅이 재시작돼도 순위표가 비지 않게 하는 가짜 참가자. 만점은 주지 않아 실제 참가자가 1위를 할 수 있다.
