@@ -5,6 +5,13 @@
 
 <!-- 새 블록은 이 줄 바로 아래에 넣는다 -->
 
+## 2026-12-19 14:02 [Claude] T30 꾸미기 도트 자리표시 · DESIGN.md 충돌 문의
+- **Branch/Worktree**: ~/playground/hackathon-starter-mvp (feature/mvp → origin main)
+- **Changed**: client/src/assets/tree/*.svg 12개(DESIGN 팔레트·아웃라인), TreeView 장식 크기 16도트 정수 배율·카드 폭 비율
+- **Verified**: Docker e2e 26/26 · 폰 스크린샷으로 구경·꾸미기 확인
+- **Next**: #2 에서 소현 답 받기 — ① T25 증서를 Canvas 솔로 인증서로 다시(칭호 자리) ② 순위 안착 M8 px-climb
+- **Blocker/Note**: T25(그라데이션 메달·명조·반짝임·DOM 증서)는 DESIGN.md v1.0 [NEVER] 위반 상태로 남아 있다
+
 ## 2026-12-19 13:53 동현 — 계약: couple-slice maxScore 40 → 100
 - **Branch/Worktree**: `main`
 - **Changed**: `docs/contract.md` 게임 id 표의 `couple-slice` maxScore 를 100 으로 (계약만, 서버 코드는 안 건드림)
