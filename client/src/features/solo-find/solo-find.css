@@ -1,0 +1,101 @@
+/* G3 솔로 찾기 화면 전용. 색은 style.css 토큰만 쓴다. 장면 안 크기는 cqw(장면 너비 비율)라 화면 폭과 함께 늘고 준다. */
+.sf-intro { margin: 8px 0; }
+
+.sf-hud { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 8px 0; }
+.sf-lives { font-size: 1.2rem; letter-spacing: 2px; }
+.sf-hint-button { font-size: 0.85rem; }
+
+.sf-time { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.sf-timebar { flex: 1; height: 8px; border: 1px solid var(--muted); border-radius: 999px; overflow: hidden; }
+.sf-timefill { height: 100%; background: var(--accent); transition: width 0.3s linear; }
+.sf-timefill.sf-low { background: var(--danger); }
+
+.sf-scene {
+  position: relative;
+  width: 100%;
+  container-type: inline-size;
+  overflow: hidden;
+  border-radius: var(--radius);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.sf-scene.sf-playing, .sf-scene.sf-editing { cursor: crosshair; }
+.sf-art { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: fill; pointer-events: none; }
+
+.sf-person {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font-size: 7.5cqw;
+  line-height: 1;
+  pointer-events: none;
+}
+.sf-pop { animation: sf-pop 0.35s ease-out; }
+
+/* 정답 판정 원. 평소에는 안 보이고, 찾으면 실선 · 힌트면 깜박 · 끝났는데 못 찾았으면 점선. */
+.sf-target {
+  position: absolute;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  padding: 0;
+  border: 3px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  cursor: inherit;
+}
+.sf-target:focus-visible { outline: 2px dashed var(--accent); outline-offset: 2px; }
+.sf-found { border-color: var(--accent); animation: sf-pop 0.35s ease-out; }
+.sf-hint { border-color: var(--accent); animation: sf-blink 0.25s ease-in-out 8 alternate; }
+.sf-missed { border: 3px dashed var(--danger); }
+.sf-wave { position: absolute; top: -40%; right: -40%; font-size: 5cqw; line-height: 1; }
+
+.sf-miss {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  color: var(--danger);
+  font-size: 9cqw;
+  font-weight: 800;
+  line-height: 1;
+  pointer-events: none;
+  animation: sf-fade 0.7s ease-out forwards;
+}
+
+.sf-end { margin-top: 12px; text-align: center; }
+.sf-end-message { margin: 0 0 8px; }
+.sf-end-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; }
+
+.sf-edit-toggle { display: block; margin: 24px auto 0; border: 0; background: none; color: var(--muted); font-size: 0.75rem; text-decoration: underline; cursor: pointer; }
+.sf-edit-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; }
+.sf-edit-bar input { width: 72px; }
+.sf-ring {
+  position: absolute;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-size: 3.5cqw;
+  font-weight: 700;
+  pointer-events: none;
+}
+.sf-ring-current { border: 2px solid var(--accent); }
+.sf-ring-new { border: 2px dashed var(--danger); color: var(--danger); }
+.sf-edit-legend { margin: 6px 0; color: var(--muted); font-size: 0.8rem; }
+.sf-edit-output { overflow-x: auto; padding: 8px; border: 1px solid var(--muted); border-radius: var(--radius); font-size: 0.8rem; }
+
+@keyframes sf-pop {
+  0% { scale: 0.6; }
+  70% { scale: 1.2; }
+  100% { scale: 1; }
+}
+@keyframes sf-blink {
+  from { opacity: 1; }
+  to { opacity: 0.1; }
+}
+@keyframes sf-fade {
+  0% { opacity: 0; scale: 0.5; }
+  20% { opacity: 1; scale: 1.1; }
+  100% { opacity: 0; scale: 1; }
+}
