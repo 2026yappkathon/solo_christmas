@@ -21,7 +21,7 @@ done
 [ "$empty" -eq 0 ] || { echo "빈 조원 폴더가 있다. 전원 기록을 받은 뒤 다시 돌린다."; exit 1; }
 
 # 키가 섞였는지 본다. 걸리면 해당 줄을 가리고 다시 돌린다.
-if grep -rIlE 'sk-ant-[A-Za-z0-9_-]{20,}|sk-(proj-)?[A-Za-z0-9]{32,}|AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{36,}|AIza[0-9A-Za-z_-]{35}' "$SRC"; then
+if grep -rIlE 'sk-ant-[A-Za-z0-9_-]{20,}|sk-(proj-)?[A-Za-z0-9]{32,}|AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{36,}|AIza[0-9A-Za-z_-]{35}|api\.render\.com/deploy/srv-[A-Za-z0-9]+\?key=' "$SRC"; then
   echo "위 파일에 API 키로 보이는 값이 있다. 가린 뒤 다시 돌린다."
   exit 1
 fi

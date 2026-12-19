@@ -5,6 +5,14 @@
 
 <!-- 새 블록은 이 줄 바로 아래에 넣는다 -->
 
+## 2026-12-19 12:02 민석 — 기획·화면 초안 표시, 디자인 토큰 규칙, 정각 배포
+
+- **Branch/Worktree**: `main`
+- **Changed**: `docs/spec.md` 초안 표시 · `/replan` 추가 · `style.css`·`assets/` 디자이너 소유 · Render 배포를 매시 정각 1회로
+- **Verified**: 진행 요약 반복 재시작(다음 12:30), 스크립트 테스트 3/3
+- **Next**: @전원: 색·글꼴은 `var(--토큰)` 만 · 기획 바뀌면 `/replan` · 세션 닫기 전 `/export`
+- **Blocker/Note**: 마지막 정각 배포 16:00. 급한 배포는 민석에게 요청
+
 ## 2026-12-19 11:54 민석 — 초기 세팅 완료 · 배포 주소 https://solo-christmas.onrender.com
 
 - **Branch/Worktree**: `main` · Render 가 main push 마다 자동 재배포 (빌드 5분 안팎)
