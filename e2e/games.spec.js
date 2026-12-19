@@ -1,14 +1,22 @@
 // 핵심 흐름: 입장 → 게임 한 판 → 점수 저장 → 칭호. 디자인이 바뀌어도 깨지지 않게 글자·역할 위주로 찾는다.
 import { test, expect } from '@playwright/test';
 
+// playerId → 쓰기 토큰 (T45). 입장 때 받아 두었다가 화면에 넣는다.
+const tokens = new Map();
+
 async function join(request, nickname) {
   const res = await request.post('/api/players', { data: { nickname } });
   expect(res.ok()).toBeTruthy();
-  return (await res.json()).playerId;
+  const { playerId, token } = await res.json();
+  tokens.set(playerId, token);
+  return playerId;
 }
 
 async function enterAs(page, playerId) {
-  await page.addInitScript((id) => localStorage.setItem('playerId', id), playerId);
+  await page.addInitScript(([id, token]) => {
+    localStorage.setItem('playerId', id);
+    localStorage.setItem('playerToken', token);
+  }, [playerId, tokens.get(playerId)]);
 }
 
 const scoreSaved = (page, gameId) =>

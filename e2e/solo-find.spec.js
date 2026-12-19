@@ -4,11 +4,12 @@ import { test, expect } from '@playwright/test';
 async function enterGame(page, request, nickname) {
   const join = await request.post('/api/players', { data: { nickname } });
   expect(join.ok()).toBeTruthy();
-  const { playerId } = await join.json();
-  await page.addInitScript(([id, name]) => {
+  const { playerId, token } = await join.json();
+  await page.addInitScript(([id, name, t]) => {
     localStorage.setItem('playerId', id);
     localStorage.setItem('nickname', name);
-  }, [playerId, nickname]);
+    localStorage.setItem('playerToken', t); // 쓰기 토큰 (T45)
+  }, [playerId, nickname, token]);
   await page.goto('/#/solo-find');
 }
 

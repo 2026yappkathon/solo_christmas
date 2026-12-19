@@ -1,10 +1,11 @@
 package app.features.tree
 
+import app.withToken
+import app.TokenClient
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.boot.test.context.SpringBootTest
 import java.net.URI
-import java.net.http.HttpClient
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 import kotlin.test.assertContains
@@ -12,14 +13,14 @@ import kotlin.test.assertEquals
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 class TreeControllerTest(@Value("\${local.server.port}") private val port: Int) {
-    private val http = HttpClient.newHttpClient()
+    private val http = TokenClient()
 
     private fun get(path: String): HttpResponse<String> =
-        http.send(HttpRequest.newBuilder(URI("http://localhost:$port$path")).build(), HttpResponse.BodyHandlers.ofString())
+        http.send(HttpRequest.newBuilder(URI("http://localhost:$port$path")).withToken(path, null).build(), HttpResponse.BodyHandlers.ofString())
 
     private fun post(path: String, json: String): HttpResponse<String> =
         http.send(
-            HttpRequest.newBuilder(URI("http://localhost:$port$path"))
+            HttpRequest.newBuilder(URI("http://localhost:$port$path")).withToken(path, json)
                 .header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(json)).build(),
             HttpResponse.BodyHandlers.ofString(),
@@ -59,7 +60,7 @@ class TreeControllerTest(@Value("\${local.server.port}") private val port: Int) 
     }
 
     private fun delete(path: String): HttpResponse<String> =
-        http.send(HttpRequest.newBuilder(URI("http://localhost:$port$path")).DELETE().build(), HttpResponse.BodyHandlers.ofString())
+        http.send(HttpRequest.newBuilder(URI("http://localhost:$port$path")).withToken(path, null).DELETE().build(), HttpResponse.BodyHandlers.ofString())
 
     @Test
     fun `상점에서 사면 포인트가 줄고 보관함에 담긴다, 보관함 장식은 포인트 없이 단다`() {
@@ -98,7 +99,7 @@ class TreeControllerTest(@Value("\${local.server.port}") private val port: Int) 
 
     private fun patch(path: String, json: String): HttpResponse<String> =
         http.send(
-            HttpRequest.newBuilder(URI("http://localhost:$port$path")).header("Content-Type", "application/json")
+            HttpRequest.newBuilder(URI("http://localhost:$port$path")).withToken(path, json).header("Content-Type", "application/json")
                 .method("PATCH", HttpRequest.BodyPublishers.ofString(json)).build(),
             HttpResponse.BodyHandlers.ofString(),
         )
@@ -118,7 +119,7 @@ class TreeControllerTest(@Value("\${local.server.port}") private val port: Int) 
 
     private fun put(path: String, json: String): HttpResponse<String> =
         http.send(
-            HttpRequest.newBuilder(URI("http://localhost:$port$path")).header("Content-Type", "application/json")
+            HttpRequest.newBuilder(URI("http://localhost:$port$path")).withToken(path, json).header("Content-Type", "application/json")
                 .PUT(HttpRequest.BodyPublishers.ofString(json)).build(),
             HttpResponse.BodyHandlers.ofString(),
         )

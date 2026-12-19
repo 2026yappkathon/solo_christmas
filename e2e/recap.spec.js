@@ -2,9 +2,10 @@
 import { test, expect } from '@playwright/test';
 
 test('결산 카드: 게임 수 → 등수 → 포인트 → 칭호 → 트리 → 기록증, 다시 보기', async ({ page, request }) => {
-  const { playerId } = await (await request.post('/api/players', { data: { nickname: 'e2e결산' } })).json();
-  await request.post('/api/scores', { data: { playerId, gameId: 'xmas-word', score: 6 } });
-  await request.post(`/api/tree/${playerId}/ornaments`, { data: { itemId: 'ball', x: 0.5, y: 0.5 } });
+  const { playerId, token } = await (await request.post('/api/players', { data: { nickname: 'e2e결산' } })).json();
+  await page.addInitScript((t) => localStorage.setItem('playerToken', t), token); // 쓰기 토큰 (T45)
+  await request.post('/api/scores', { headers: { 'X-Player-Token': token }, data: { playerId, gameId: 'xmas-word', score: 6 } });
+  await request.post(`/api/tree/${playerId}/ornaments`, { headers: { 'X-Player-Token': token }, data: { itemId: 'ball', x: 0.5, y: 0.5 } });
   await page.addInitScript((id) => localStorage.setItem('playerId', id), playerId);
 
   await page.goto('/#/finale');

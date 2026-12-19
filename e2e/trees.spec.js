@@ -2,7 +2,8 @@
 import { test, expect } from '@playwright/test';
 
 test('트리 구경: 좋아요를 누르면 오르고 다시 누르면 내려간다', async ({ page, request }) => {
-  const { playerId } = await (await request.post('/api/players', { data: { nickname: 'e2e구경' } })).json();
+  const { playerId, token } = await (await request.post('/api/players', { data: { nickname: 'e2e구경' } })).json();
+  await page.addInitScript((t) => localStorage.setItem('playerToken', t), token); // 쓰기 토큰 (T45)
   await page.addInitScript((id) => localStorage.setItem('playerId', id), playerId);
   await page.goto('/#/trees');
 

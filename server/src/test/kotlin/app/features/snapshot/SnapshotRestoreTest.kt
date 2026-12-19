@@ -1,5 +1,7 @@
 package app.features.snapshot
 
+import app.withToken
+import app.TokenClient
 import com.sun.net.httpserver.HttpServer
 import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.Test
@@ -9,7 +11,6 @@ import org.springframework.test.context.DynamicPropertyRegistry
 import org.springframework.test.context.DynamicPropertySource
 import java.net.InetSocketAddress
 import java.net.URI
-import java.net.http.HttpClient
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 import kotlin.test.assertContains
@@ -45,10 +46,10 @@ class SnapshotRestoreTest(@Value("\${local.server.port}") private val port: Int)
         fun stop() = source.stop(0)
     }
 
-    private val http = HttpClient.newHttpClient()
+    private val http = TokenClient()
 
     private fun get(path: String): HttpResponse<String> =
-        http.send(HttpRequest.newBuilder(URI("http://localhost:$port$path")).build(), HttpResponse.BodyHandlers.ofString())
+        http.send(HttpRequest.newBuilder(URI("http://localhost:$port$path")).withToken(path, null).build(), HttpResponse.BodyHandlers.ofString())
 
     @Test
     fun `순번이 가장 큰 스냅숏으로 참가자·점수·트리·좋아요가 돌아온다`() {

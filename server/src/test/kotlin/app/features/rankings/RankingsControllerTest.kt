@@ -1,10 +1,11 @@
 package app.features.rankings
 
+import app.withToken
+import app.TokenClient
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.boot.test.context.SpringBootTest
 import java.net.URI
-import java.net.http.HttpClient
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 import kotlin.test.assertContains
@@ -13,14 +14,14 @@ import kotlin.test.assertTrue
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 class RankingsControllerTest(@Value("\${local.server.port}") private val port: Int) {
-    private val http = HttpClient.newHttpClient()
+    private val http = TokenClient()
 
     private fun get(path: String): HttpResponse<String> =
-        http.send(HttpRequest.newBuilder(URI("http://localhost:$port$path")).build(), HttpResponse.BodyHandlers.ofString())
+        http.send(HttpRequest.newBuilder(URI("http://localhost:$port$path")).withToken(path, null).build(), HttpResponse.BodyHandlers.ofString())
 
     private fun post(path: String, json: String): HttpResponse<String> =
         http.send(
-            HttpRequest.newBuilder(URI("http://localhost:$port$path"))
+            HttpRequest.newBuilder(URI("http://localhost:$port$path")).withToken(path, json)
                 .header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(json)).build(),
             HttpResponse.BodyHandlers.ofString(),

@@ -41,6 +41,8 @@ data class PlayerState(
     val purchases: List<String> = emptyList(),
     val equipped: Map<String, String> = emptyMap(),
     val treeName: String? = null,
+    // 쓰기 토큰의 해시 (T45). 이 필드가 생기기 전 스냅숏에는 없으므로 기본값을 둔다.
+    val tokenHash: String? = null,
 )
 
 data class GameState(val order: Long = 0, val players: List<PlayerState> = emptyList())
@@ -93,6 +95,8 @@ class GameStore(@Value("\${DEMO_MODE:true}") val demoMode: Boolean) {
     // playerId → gameId → 판 수. 칭호(오뚝이상·꾸준상)와 기록증에 쓴다.
     private val plays = ConcurrentHashMap<String, ConcurrentHashMap<String, Int>>()
     private val order = AtomicLong()
+    // playerId → 쓰기 토큰 해시 (T45). 없는 사람은 토큰 도입 전 참가자·데모라 토큰 없이 허용한다.
+    private val tokenHashes = ConcurrentHashMap<String, String>()
 
     init {
         if (demoMode) seedDemoPlayers()
@@ -126,6 +130,19 @@ class GameStore(@Value("\${DEMO_MODE:true}") val demoMode: Boolean) {
         val taken = players.values.filter { it.nickname == nickname }.map { it.tag }.toSet()
         require(taken.size < TAG_COUNT) { "이 닉네임은 번호가 다 찼어요. 다른 닉네임을 써 주세요" }
         return generateSequence { Random.nextInt(TAG_COUNT).toString().padStart(TAG_DIGITS, '0') }.first { it !in taken }
+    }
+
+    // 새 토큰을 발급하고 예전 토큰은 무효로 만든다 (입장·이어 하기).
+    fun issueToken(playerId: String): String {
+        player(playerId)
+        return newPlayerToken().also { tokenHashes[playerId] = hashPlayerToken(it) }
+    }
+
+    // 쓰기 요청 직전에 부른다. 없는 플레이어는 404, 토큰이 틀리면 401.
+    fun requireToken(playerId: String, token: String?) {
+        player(playerId)
+        val expected = tokenHashes[playerId] ?: return
+        if (!tokenMatches(token, expected)) throw ResponseStatusException(HttpStatus.UNAUTHORIZED, "다시 입장해 주세요")
     }
 
     fun player(playerId: String): Player =
@@ -320,6 +337,7 @@ class GameStore(@Value("\${DEMO_MODE:true}") val demoMode: Boolean) {
                 purchases = purchases[id].orEmpty().toList(),
                 equipped = equipped[id].orEmpty().toMap(),
                 treeName = treeNames[id],
+                tokenHash = tokenHashes[id],
             )
         },
     )
@@ -327,7 +345,7 @@ class GameStore(@Value("\${DEMO_MODE:true}") val demoMode: Boolean) {
     // 지금 상태(데모 씨앗 포함)를 지우고 스냅숏으로 갈아 끼운다.
     @Synchronized
     fun importState(state: GameState) {
-        listOf(players, bests, ornaments, purchases, equipped, treeNames, plays).forEach { it.clear() }
+        listOf(players, bests, ornaments, purchases, equipped, treeNames, plays, tokenHashes).forEach { it.clear() }
         for (p in state.players) {
             val id = p.playerId
             players[id] = Player(id, p.nickname, p.tag, p.demo)
@@ -337,6 +355,7 @@ class GameStore(@Value("\${DEMO_MODE:true}") val demoMode: Boolean) {
             if (p.purchases.isNotEmpty()) purchases[id] = CopyOnWriteArrayList(p.purchases)
             if (p.equipped.isNotEmpty()) equipped[id] = ConcurrentHashMap(p.equipped)
             p.treeName?.let { treeNames[id] = it }
+            p.tokenHash?.let { tokenHashes[id] = it }
         }
         order.set(state.order)
     }

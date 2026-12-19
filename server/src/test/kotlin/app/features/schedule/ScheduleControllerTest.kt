@@ -1,10 +1,11 @@
 package app.features.schedule
 
+import app.withToken
+import app.TokenClient
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.boot.test.context.SpringBootTest
 import java.net.URI
-import java.net.http.HttpClient
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 import kotlin.test.assertContains
@@ -12,10 +13,10 @@ import kotlin.test.assertEquals
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 class ScheduleControllerTest(@Value("\${local.server.port}") private val port: Int) {
-    private val http = HttpClient.newHttpClient()
+    private val http = TokenClient()
 
     private fun get(path: String): HttpResponse<String> =
-        http.send(HttpRequest.newBuilder(URI("http://localhost:$port$path")).build(), HttpResponse.BodyHandlers.ofString())
+        http.send(HttpRequest.newBuilder(URI("http://localhost:$port$path")).withToken(path, null).build(), HttpResponse.BodyHandlers.ofString())
 
     @Test
     fun `데모 모드면 게임 5개와 트리가 모두 열려 있다`() {

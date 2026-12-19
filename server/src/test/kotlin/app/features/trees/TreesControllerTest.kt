@@ -1,10 +1,11 @@
 package app.features.trees
 
+import app.withToken
+import app.TokenClient
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.boot.test.context.SpringBootTest
 import java.net.URI
-import java.net.http.HttpClient
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 import kotlin.test.assertContains
@@ -14,11 +15,11 @@ import kotlin.test.assertFalse
 // 공유 메모리 상태라 다른 테스트와 겹쳐도 성립하는 것만 확인한다. 한 트리에 좋아요는 최대 1개만 준다(칭호 동점 유지).
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = ["ANTHROPIC_API_KEY="])
 class TreesControllerTest(@Value("\${local.server.port}") private val port: Int) {
-    private val http = HttpClient.newHttpClient()
+    private val http = TokenClient()
 
     private fun send(method: String, path: String, json: String? = null): HttpResponse<String> {
         val body = json?.let { HttpRequest.BodyPublishers.ofString(it) } ?: HttpRequest.BodyPublishers.noBody()
-        val request = HttpRequest.newBuilder(URI("http://localhost:$port$path"))
+        val request = HttpRequest.newBuilder(URI("http://localhost:$port$path")).withToken(path, json)
             .header("Content-Type", "application/json").method(method, body).build()
         return http.send(request, HttpResponse.BodyHandlers.ofString())
     }

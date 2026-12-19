@@ -4,7 +4,8 @@ import { test, expect } from '@playwright/test';
 const SCREENS = ['board', 'couple-catch', 'solo-find', 'xmas-word', 'santa-map', 'tree', 'shop', 'trees', 'rankings', 'finale', 'result'];
 
 test('반응형: 모든 화면 본문이 화면 폭 안에 들어온다', async ({ page, request }) => {
-  const { playerId } = await (await request.post('/api/players', { data: { nickname: 'e2e폭' } })).json();
+  const { playerId, token } = await (await request.post('/api/players', { data: { nickname: 'e2e폭' } })).json();
+  await page.addInitScript((t) => localStorage.setItem('playerToken', t), token); // 쓰기 토큰 (T45)
   await page.addInitScript((id) => localStorage.setItem('playerId', id), playerId);
   const overflow = [];
   for (const name of SCREENS) {

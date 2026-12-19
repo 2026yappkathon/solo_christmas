@@ -1,8 +1,17 @@
 // 모든 서버 호출은 여기를 거친다. 실패는 삼키지 않고 Error 로 올린다.
+// 입장·이어 하기 때 받은 쓰기 토큰(T45)이 있으면 모든 요청에 붙인다. 서버는 쓰기 요청에서만 본다.
+export const TOKEN_KEY = 'playerToken';
+const TOKEN_HEADER = 'X-Player-Token';
+
 export async function api(path, { method = 'GET', body } = {}) {
+  const token = localStorage.getItem(TOKEN_KEY);
+  const headers = {
+    ...(body ? { 'Content-Type': 'application/json' } : {}),
+    ...(token ? { [TOKEN_HEADER]: token } : {}),
+  };
   const res = await fetch(`/api${path}`, {
     method,
-    headers: body ? { 'Content-Type': 'application/json' } : undefined,
+    headers,
     body: body ? JSON.stringify(body) : undefined,
   });
   const data = await readJson(res, method, path);

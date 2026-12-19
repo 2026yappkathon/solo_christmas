@@ -2,9 +2,10 @@
 import { test, expect } from '@playwright/test';
 
 test('기록증 공유 링크 → 입장 없이 증서 보기 → 나도 하러 가기', async ({ page, request, browser }) => {
-  const { playerId, tag } = await (await request.post('/api/players', { data: { nickname: 'e2e증서' } })).json();
-  await request.post('/api/scores', { data: { playerId, gameId: 'xmas-word', score: 6 } });
-  await request.post(`/api/tree/${playerId}/ornaments`, { data: { itemId: 'ball', x: 0.5, y: 0.5 } });
+  const { playerId, tag, token } = await (await request.post('/api/players', { data: { nickname: 'e2e증서' } })).json();
+  await page.addInitScript((t) => localStorage.setItem('playerToken', t), token); // 쓰기 토큰 (T45)
+  await request.post('/api/scores', { headers: { 'X-Player-Token': token }, data: { playerId, gameId: 'xmas-word', score: 6 } });
+  await request.post(`/api/tree/${playerId}/ornaments`, { headers: { 'X-Player-Token': token }, data: { itemId: 'ball', x: 0.5, y: 0.5 } });
 
   await page.addInitScript((id) => {
     localStorage.setItem('playerId', id);

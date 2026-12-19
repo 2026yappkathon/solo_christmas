@@ -2,7 +2,7 @@
 //   await submitScore('couple-catch', 28);
 // POST /api/scores 응답을 저장하고 결과 화면(#/result)으로 이동한다.
 // 입장 전이면(공유 링크로 게임부터 온 사람) 점수를 잠시 맡겨 두고 게임판(#/board)으로 보낸다. 입장하면 게임판이 그 점수를 보낸다.
-import { api } from '../api.js';
+import { TOKEN_KEY, api } from '../api.js';
 import { forgetIfPlayerGone } from '../player.js';
 import { primeSound } from './cheer.js';
 
@@ -38,14 +38,17 @@ export function getPlayerId() {
   return localStorage.getItem('playerId');
 }
 
-export function setPlayer({ playerId, nickname }) {
+// token 은 입장·이어 하기 응답에만 온다. 닉네임 바꾸기처럼 token 없는 응답으로 부르면 기존 토큰을 그대로 둔다.
+export function setPlayer({ playerId, nickname, token }) {
   localStorage.setItem('playerId', playerId);
   localStorage.setItem('nickname', nickname);
+  if (token) localStorage.setItem(TOKEN_KEY, token);
 }
 
 export function clearPlayer() {
   localStorage.removeItem('playerId');
   localStorage.removeItem('nickname');
+  localStorage.removeItem(TOKEN_KEY);
 }
 
 export async function submitScore(gameId, score) {

@@ -1,10 +1,11 @@
 package app.features.health
 
+import app.withToken
+import app.TokenClient
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.boot.test.context.SpringBootTest
 import java.net.URI
-import java.net.http.HttpClient
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 import kotlin.test.assertContains
@@ -14,10 +15,10 @@ import kotlin.test.assertEquals
 // 새 API 를 만들면 이 파일을 복사해 응답의 필수 필드만 확인한다 (해커톤이라 그 이상은 쓰지 않는다).
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 class HealthControllerTest(@Value("\${local.server.port}") private val port: Int) {
-    private val http = HttpClient.newHttpClient()
+    private val http = TokenClient()
 
     private fun get(path: String): HttpResponse<String> =
-        http.send(HttpRequest.newBuilder(URI("http://localhost:$port$path")).build(), HttpResponse.BodyHandlers.ofString())
+        http.send(HttpRequest.newBuilder(URI("http://localhost:$port$path")).withToken(path, null).build(), HttpResponse.BodyHandlers.ofString())
 
     @Test
     fun `GET api health 는 ok 와 time 을 준다`() {

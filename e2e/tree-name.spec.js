@@ -2,9 +2,10 @@
 import { test, expect } from '@playwright/test';
 
 test('트리 이름을 랜덤으로 넣고 고쳐 저장하면 구경·완성 화면에 보이고, 비우면 기본 이름', async ({ page, request }, testInfo) => {
-  const { playerId } = await (await request.post('/api/players', { data: { nickname: 'e2e이름' } })).json();
-  await request.post('/api/scores', { data: { playerId, gameId: 'xmas-word', score: 6 } });
-  await request.post(`/api/tree/${playerId}/ornaments`, { data: { itemId: 'snow', x: 0.5, y: 0.5 } });
+  const { playerId, token } = await (await request.post('/api/players', { data: { nickname: 'e2e이름' } })).json();
+  await page.addInitScript((t) => localStorage.setItem('playerToken', t), token); // 쓰기 토큰 (T45)
+  await request.post('/api/scores', { headers: { 'X-Player-Token': token }, data: { playerId, gameId: 'xmas-word', score: 6 } });
+  await request.post(`/api/tree/${playerId}/ornaments`, { headers: { 'X-Player-Token': token }, data: { itemId: 'snow', x: 0.5, y: 0.5 } });
   await page.addInitScript((id) => localStorage.setItem('playerId', id), playerId);
 
   await page.goto('/#/tree');

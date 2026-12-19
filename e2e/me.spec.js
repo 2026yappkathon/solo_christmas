@@ -2,7 +2,8 @@
 import { test, expect } from '@playwright/test';
 
 test('내 정보: 비밀번호를 정하면 다른 기기에서 닉네임#번호로 이어 한다', async ({ page, browser, request }) => {
-  const { playerId, nickname, tag } = await (await request.post('/api/players', { data: { nickname: 'e2e이어' } })).json();
+  const { playerId, nickname, tag, token } = await (await request.post('/api/players', { data: { nickname: 'e2e이어' } })).json();
+  await page.addInitScript((t) => localStorage.setItem('playerToken', t), token); // 쓰기 토큰 (T45)
   await page.addInitScript((id) => localStorage.setItem('playerId', id), playerId);
 
   await page.goto('/#/me');

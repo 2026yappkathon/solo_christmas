@@ -3,11 +3,13 @@ package app.features.trees
 import app.features.game.GameStore
 import app.features.game.Ornament
 import app.features.game.Slots
+import app.features.game.TOKEN_HEADER
 import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
+import org.springframework.web.bind.annotation.RequestHeader
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
@@ -38,18 +40,18 @@ class TreesController(private val store: GameStore, private val likes: LikeStore
     }
 
     @PostMapping("/{ownerId}/likes")
-    fun like(@PathVariable ownerId: String, @RequestBody request: LikeRequest): LikeResponse {
+    fun like(@PathVariable ownerId: String, @RequestBody request: LikeRequest, @RequestHeader(TOKEN_HEADER, required = false) token: String?): LikeResponse {
         val playerId = requireNotNull(request.playerId) { "playerId 가 필요합니다" }
         store.player(ownerId)
-        store.player(playerId)
+        store.requireToken(playerId, token)
         likes.like(ownerId, playerId)
         return LikeResponse(likes.count(ownerId), true)
     }
 
     @DeleteMapping("/{ownerId}/likes")
-    fun unlike(@PathVariable ownerId: String, @RequestParam playerId: String): LikeResponse {
+    fun unlike(@PathVariable ownerId: String, @RequestParam playerId: String, @RequestHeader(TOKEN_HEADER, required = false) token: String?): LikeResponse {
         store.player(ownerId)
-        store.player(playerId)
+        store.requireToken(playerId, token)
         likes.unlike(ownerId, playerId)
         return LikeResponse(likes.count(ownerId), false)
     }

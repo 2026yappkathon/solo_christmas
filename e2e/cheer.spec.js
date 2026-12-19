@@ -2,8 +2,9 @@
 import { test, expect } from '@playwright/test';
 
 async function finishGame(page, request, nickname, score) {
-  const { playerId } = await (await request.post('/api/players', { data: { nickname } })).json();
-  const result = await (await request.post('/api/scores', { data: { playerId, gameId: 'xmas-word', score } })).json();
+  const { playerId, token } = await (await request.post('/api/players', { data: { nickname } })).json();
+  await page.addInitScript((t) => localStorage.setItem('playerToken', t), token); // 쓰기 토큰 (T45)
+  const result = await (await request.post('/api/scores', { headers: { 'X-Player-Token': token }, data: { playerId, gameId: 'xmas-word', score } })).json();
   await page.addInitScript(([id, last]) => {
     localStorage.setItem('playerId', id);
     sessionStorage.setItem('lastResult', JSON.stringify(last));

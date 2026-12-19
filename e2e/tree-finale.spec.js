@@ -1,10 +1,14 @@
 // 게임 다음 흐름: 상점에서 사기 → 트리에 달기·옮기기·떼기 → 새로고침해도 남는다 → 완성 화면에 칭호와 기록증.
 import { test, expect } from '@playwright/test';
 
+// playerId → 쓰기 토큰 (T45)
+const tokens = new Map();
+
 async function playerWithPoints(request, nickname) {
   const join = await request.post('/api/players', { data: { nickname } });
-  const { playerId } = await join.json();
-  const score = await request.post('/api/scores', { data: { playerId, gameId: 'xmas-word', score: 6 } });
+  const { playerId, token } = await join.json();
+  tokens.set(playerId, token);
+  const score = await request.post('/api/scores', { headers: { 'X-Player-Token': token }, data: { playerId, gameId: 'xmas-word', score: 6 } });
   expect(score.ok()).toBeTruthy();
   return playerId;
 }
@@ -14,7 +18,10 @@ const treeChanged = (page, method) =>
 
 test('상점 → 트리 달기·떼기 → 새로고침해도 남는다 → 완성 화면 기록증', async ({ page, request }) => {
   const playerId = await playerWithPoints(request, 'e2e트리');
-  await page.addInitScript((id) => localStorage.setItem('playerId', id), playerId);
+  await page.addInitScript(([id, t]) => {
+    localStorage.setItem('playerId', id);
+    localStorage.setItem('playerToken', t);
+  }, [playerId, tokens.get(playerId)]);
 
   await page.goto('/#/shop');
   const available = page.getByTestId('available');

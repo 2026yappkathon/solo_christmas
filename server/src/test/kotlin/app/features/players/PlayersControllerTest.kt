@@ -1,10 +1,11 @@
 package app.features.players
 
+import app.withToken
+import app.TokenClient
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.boot.test.context.SpringBootTest
 import java.net.URI
-import java.net.http.HttpClient
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 import kotlin.test.assertContains
@@ -15,14 +16,14 @@ import kotlin.test.assertNotEquals
 // 공유 메모리 상태라 테스트끼리 서로 다른 게임·아주 큰 점수를 써서 순위가 겹치지 않게 한다.
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 class PlayersControllerTest(@Value("\${local.server.port}") private val port: Int) {
-    private val http = HttpClient.newHttpClient()
+    private val http = TokenClient()
 
     private fun get(path: String): HttpResponse<String> =
-        http.send(HttpRequest.newBuilder(URI("http://localhost:$port$path")).build(), HttpResponse.BodyHandlers.ofString())
+        http.send(HttpRequest.newBuilder(URI("http://localhost:$port$path")).withToken(path, null).build(), HttpResponse.BodyHandlers.ofString())
 
     private fun post(path: String, json: String): HttpResponse<String> =
         http.send(
-            HttpRequest.newBuilder(URI("http://localhost:$port$path"))
+            HttpRequest.newBuilder(URI("http://localhost:$port$path")).withToken(path, json)
                 .header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(json)).build(),
             HttpResponse.BodyHandlers.ofString(),
@@ -72,7 +73,7 @@ class PlayersControllerTest(@Value("\${local.server.port}") private val port: In
 
     private fun put(path: String, json: String): HttpResponse<String> =
         http.send(
-            HttpRequest.newBuilder(URI("http://localhost:$port$path"))
+            HttpRequest.newBuilder(URI("http://localhost:$port$path")).withToken(path, json)
                 .header("Content-Type", "application/json")
                 .PUT(HttpRequest.BodyPublishers.ofString(json)).build(),
             HttpResponse.BodyHandlers.ofString(),
@@ -126,7 +127,8 @@ class PlayersControllerTest(@Value("\${local.server.port}") private val port: In
         put("/api/players/$id/pin", """{"pin":"7391"}""")
         val snapshot = get("/api/snapshot").body().lowercase()
         assertContains(snapshot, "\"nickname\":\"스냅숏후\",\"tag\":\"${tagOf(renamed)}\"")
-        listOf("pin", "salt", "hash", "7391").forEach { assertFalse(snapshot.contains(it), "스냅숏에 $it 가 있으면 안 된다") }
+        // 쓰기 토큰 해시(tokenHash)는 들어가도 된다 — 32바이트 무작위라 되돌릴 수 없다 (T45). 비밀번호는 4자리라 해시도 빼야 한다.
+        listOf("pin", "salt", "7391").forEach { assertFalse(snapshot.contains(it), "스냅숏에 $it 가 있으면 안 된다") }
     }
 
     private fun send(method: String, path: String, json: String?): HttpResponse<String> =
