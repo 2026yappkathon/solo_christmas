@@ -11,12 +11,14 @@ export const ORNAMENT_FALLBACK = {
   gift: '🎁', skirt: '🧣',
   ball: '🔴', light: '💡', snow: '❄️', bell: '🔔', candy: '🍭',
 };
-const ORNAMENT_SIZE = 32;
-const TOPPER_SIZE = 52;
-const BASE_SIZE = 72;
+const ORNAMENT_SIZE = 32; // 16도트 그림의 2배
+const TOPPER_SIZE = 48; // 16도트 그림의 3배
+const BASE_SIZE = 64; // 16도트 그림의 4배
 // 고정 자리 위치 (트리 상자 안 비율)
 const TOPPER_AT = { x: 0.5, y: 0.07 };
-const BASE_AT = { x: 0.5, y: 0.92 };
+const BASE_AT = { x: 0.5, y: 0.88 }; // 그림 아래 끝이 밑동(92%) 근처에 오게
+// 장식 크기는 이 폭의 트리 기준. 트리 구경 카드처럼 작게 그리면 같은 비율로 줄인다.
+const FULL_WIDTH = 360;
 const DEFAULT_SLOTS = { tree: 'fir', topper: null, base: null };
 
 // 그림이 없을 때 나무별 색
@@ -59,6 +61,7 @@ function SlotItem({ itemId, at, size, testId }) {
 // onPlace(x, y): 빈 곳을 누르면 · onMove(index, x, y): 단 장식을 끌어 놓으면(Promise 를 돌려주면 끝날 때까지 그 자리에 둔다) · onSelect(index): 단 장식을 누르면.
 // 셋 다 없으면 구경만 한다.
 export default function TreeView({ slots = DEFAULT_SLOTS, ornaments, onPlace, onMove, onSelect, selectedIndex = null, maxWidth = 360, label = '트리' }) {
+  const scale = Math.min(1, maxWidth / FULL_WIDTH);
   const treeUrl = assetUrl(`tree/${slots.tree}`);
   const boxRef = useRef(null);
   const pressRef = useRef(null);
@@ -113,7 +116,7 @@ export default function TreeView({ slots = DEFAULT_SLOTS, ornaments, onPlace, on
       }}
     >
       {!treeUrl && <FallbackTree treeId={slots.tree} />}
-      {slots.base && <SlotItem itemId={slots.base} at={BASE_AT} size={BASE_SIZE} testId="base" />}
+      {slots.base && <SlotItem itemId={slots.base} at={BASE_AT} size={Math.round(BASE_SIZE * scale)} testId="base" />}
       {ornaments.map((o, i) => {
         const at = drag?.index === i ? drag : o;
         const selected = selectedIndex === i;
@@ -134,11 +137,11 @@ export default function TreeView({ slots = DEFAULT_SLOTS, ornaments, onPlace, on
               outline: selected ? '2px solid var(--accent)' : undefined, borderRadius: '50%',
             }}
           >
-            <Asset name={`tree/${o.itemId}`} fallback={ORNAMENT_FALLBACK[o.itemId] ?? '✨'} size={ORNAMENT_SIZE} alt={o.itemId} />
+            <Asset name={`tree/${o.itemId}`} fallback={ORNAMENT_FALLBACK[o.itemId] ?? '✨'} size={Math.round(ORNAMENT_SIZE * scale)} alt={o.itemId} />
           </span>
         );
       })}
-      {slots.topper && <SlotItem itemId={slots.topper} at={TOPPER_AT} size={TOPPER_SIZE} testId="topper" />}
+      {slots.topper && <SlotItem itemId={slots.topper} at={TOPPER_AT} size={Math.round(TOPPER_SIZE * scale)} testId="topper" />}
     </div>
   );
 }
