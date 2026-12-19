@@ -10,7 +10,7 @@ test('랭킹: 게임을 바꾸면 순위가 바뀌고 내 줄이 닉네임#번�
   await page.goto('/#/rankings');
   await expect(page.getByLabel('순위').locator('tbody tr').first()).toBeVisible();
 
-  await page.getByRole('tab', { name: '산타 배달지 찾기' }).click();
-  await expect(page.getByRole('tab', { name: '산타 배달지 찾기' })).toHaveAttribute('aria-selected', 'true');
+  await page.getByRole('tab', { name: '커플 번개 배달지 찾기' }).click();
+  await expect(page.getByRole('tab', { name: '커플 번개 배달지 찾기' })).toHaveAttribute('aria-selected', 'true');
   await expect(page.getByTestId('my-rank')).toContainText(`e2e랭킹#${tag}`);
 });

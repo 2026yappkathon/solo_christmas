@@ -1,0 +1,5 @@
+.ending { padding: var(--space-4); margin-block-end: var(--space-4); text-align: center; }
+.ending h2 { margin: 0; }
+.ending__citation { margin: 0; padding: var(--space-3); border: 2px solid var(--color-border, currentColor); }
+.ending__citation figcaption { font-weight: 700; margin-block-end: var(--space-2); }
+.ending__citation p { margin: 0; line-height: 1.6; word-break: keep-all; }

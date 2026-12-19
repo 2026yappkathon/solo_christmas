@@ -75,8 +75,16 @@
   white-space: nowrap;
   pointer-events: none;
 }
+/* 서부극 톤 — 다 찾으면 장면이 베이지로 물들고(곱하기 혼합) 모래 알갱이가 왼쪽에서 오른쪽으로 쓸려 간다. */
+.sf-western-tint { position: absolute; inset: 0; background: var(--px-tan-300); mix-blend-mode: multiply; pointer-events: none;
+  animation: sf-tint 600ms steps(3) both; }
+@keyframes sf-tint { from { opacity: 0; } to { opacity: 0.7; } }
+.sf-dust { position: absolute; inset: 0; overflow: hidden; pointer-events: none; container-type: size; }
+.sf-dust i { position: absolute; left: 0; translate: -12px 0; animation: sf-sand 1200ms steps(12) infinite; }
+@keyframes sf-sand { to { transform: translate(calc(100cqw + 24px), 8px); } }
 @media (prefers-reduced-motion: reduce) {
-  .sf-shot, .sf-hole { animation-duration: var(--dur-0); }
+  .sf-shot, .sf-hole, .sf-western-tint { animation-duration: var(--dur-0); }
+  .sf-dust { display: none; }
 }
 
 .sf-tools { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: var(--space-4); margin-top: var(--space-6); }

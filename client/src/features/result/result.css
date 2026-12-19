@@ -1,7 +1,12 @@
 /* 결과 화면. 색·간격은 토큰만 쓴다 (DESIGN.md). */
 .result-title { font-size: var(--font-title-s); line-height: var(--lh-title-s); }
 .result-score { text-align: center; }
-.result-score strong { display: block; font-size: var(--font-title-l); line-height: var(--lh-title-l); font-variant-numeric: tabular-nums; }
+/* T53 결과 머리말: "커플 N쌍 지옥행 확정" 이 화면에서 가장 크다. 점수·순위·포인트는 그 아래 보조 정보. */
+.result-headline { margin: 0; font-size: var(--font-title-s); line-height: var(--lh-title-s); }
+.result-headline strong { display: block; font-size: var(--font-title-l); line-height: var(--lh-title-l); color: var(--color-accent); font-variant-numeric: tabular-nums; }
+.result-headline--console { color: var(--color-text-muted); }
+.result-operation { margin: var(--space-2) 0 0; font-weight: var(--font-weight-bold); }
+.result-score__points { margin-top: var(--space-1); }
 .result-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-3); text-align: center; }
 .result-stats .card { padding: var(--space-3) var(--space-1); }
 .result-stats strong { display: block; font-size: var(--font-title-s); line-height: var(--lh-title-s); }

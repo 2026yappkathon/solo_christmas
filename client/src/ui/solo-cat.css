@@ -1,0 +1,7 @@
+.solo-cat { display: block; flex: none; }
+.solo-cat--bob { animation: solo-cat-bob 1.2s steps(2) infinite; }
+@keyframes solo-cat-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(calc(-1 * var(--dot, 4px))); }
+}
+@media (prefers-reduced-motion: reduce) { .solo-cat--bob { animation: none; } }

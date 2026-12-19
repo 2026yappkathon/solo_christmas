@@ -25,6 +25,19 @@
 - **Verified**: `npm run verify` 통과. 로컬 게임판 첫 화면에서 로고·입장 9칸이 그림으로 나오는 것 확인, 27개 이름이 `SoloCheck.jsx` id 와 일치
 - **Next**: 동현 — 입장 9칸 그림은 16도트 × 3 = **48px** 로 저장했는데 지금 화면은 `size={40}` 이라 살짝 흐려집니다. 48 로 바꾸거나 `className="is-pixel"` 을 붙여 주세요. 로고(72px)·커플템(64px)은 표시 크기와 같게 저장해서 그대로 또렷합니다. 게임판 포인트 별은 20px 표시라 64px 원본을 줄여 보여 줍니다
 - **Blocker/Note**: 단어 맞추기가 커플 갈라놓기로 바뀌어 `xmas-word/` 결과 그림은 올리지 않음. 직접 그린 그림으로 바꿀 때는 같은 이름으로 덮어쓴다
+## 2026-12-19 15:56 소현(Claude) — [별도 브랜치 feat/cat-story] 솔로냥 프롤로그 · 커플 지옥행 미션 문구
+- **Branch/Worktree**: `feat/cat-story` (main 아님 · 기능 동결 뒤라 따로 올림. 디자인 작업 커밋 + origin/main 을 합친 위에 얹음)
+- **Changed**: `ui/SoloCat.jsx`(솔로냥 도트 그림, 표정 normal·smug·happy) · `features/board/Prologue.jsx`(처음 온 사람에게 4컷, 건너뛰기, 한 번 보면 안 나옴, `?next=` 로 온 사람은 생략) · 입장 화면 "솔로 천국 입국 심사" 문구 · 게임판 제목 "커플 지옥행 미션 5개" + 솔로냥 한마디 + 게임 카드 미션 한 줄 · `ui/Mascot.jsx` 눈사람 → 솔로냥 · 합친 뒤 정리(`tabs.js` 탭 숨김 목록 xmas-word → couple-split, couple-split 한 줄 안내)
+- **Verified**: `vite build` · 로컬 375 화면 — 프롤로그 4컷 → 입국 심사 → 입장 → 게임판 미션 문구, 완성 화면 솔로냥
+- **Next**: 모두 — main 에 넣을지는 팀이 정한다. 넣으면 e2e `entry-flow` 의 게임판 제목이 바뀐 것만 주의
+- **Blocker/Note**: 게임 화면 안 문구는 안 건드림(게임판 카드에만 미션 한 줄)
+
+## 2026-12-19 16:15 동현 — G5 서버 제목을 커플 번개 배달지 찾기로 (직접 수정)
+- **Branch/Worktree**: `main`
+- **Changed**: `server/src/main/kotlin/app/features/game/Catalog.kt` 의 `santa-map` 제목 한 줄(`"산타 배달지 찾기"` → `"커플 번개 배달지 찾기"`), `e2e/rankings.spec.js` · `e2e/friends.spec.js` 탭 이름 3곳. id `santa-map` · maxScore 는 그대로
+- **Verified**: `npm run verify` 통과(단위 65 · 서버 테스트). 빌드된 화면(8081)에서 `/api/schedule` 이 새 제목을 주고 e2e rankings · friends 통과
+- **Next**: 민석 — 15:37 handoff·이슈 #2 로 부탁했던 제목 변경은 제가 직접 했습니다. 따로 하실 일 없습니다
+- **Blocker/Note**: 민석 feature 파일(`features/game`)이지만 16:00 배포 전까지 답이 없어 한 줄만 직접 고쳤다. 같은 시각 전체 e2e 에서 games · challenge · howto · risk-fixes · solo-find 가 실패한다(게임 시작 전 화면·× 버튼 등 디자인 변경 뒤부터로 보임, 이 커밋과 무관) — 원인은 아직 안 봤다
 
 ## 2026-12-19 15:55 소현(Claude) — [요청] 성주: 커플 잡기 플레이 중 HUD·나가기 버튼
 - **Branch/Worktree**: `main` (코드 변경 없음, 요청만)

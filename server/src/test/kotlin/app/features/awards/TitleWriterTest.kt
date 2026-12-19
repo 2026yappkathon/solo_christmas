@@ -27,4 +27,10 @@ class TitleWriterTest {
     fun `키가 없으면 부르지 않고 null`() {
         assertNull(TitleWriter("").write("p_1", "참여한 게임: 0/5개"))
     }
+
+    @Test
+    fun `표창 줄이 있으면 함께 읽는다`() {
+        assertEquals(AiTitle("커플 사냥꾼", "오늘 밤 거리는 당신 덕에 조용해요.", "위 요원은 커플 42쌍을 지옥으로 보냈기에 이 상을 드립니다."),
+            parseAiTitle("칭호: 커플 사냥꾼\n한마디: 오늘 밤 거리는 당신 덕에 조용해요.\n표창: 위 요원은 커플 42쌍을 지옥으로 보냈기에 이 상을 드립니다."))
+    }
 }

@@ -2,15 +2,14 @@
 // screens: 이 탭에 속한 화면 이름. 그 화면에 있으면 탭이 켜지고, 첫 번째가 탭을 눌렀을 때 가는 화면이다.
 // glyph: 탭 아이콘 SVG(DESIGN.md 8.5)가 오기 전까지 보여 줄 글자.
 export const TABS = [
-  { label: '게임판', glyph: '🎮', screens: ['board', 'couple-catch', 'couple-slice', 'solo-find', 'couple-split', 'santa-map', 'result'] },
-  { label: '트리', glyph: '🎄', screens: ['tree', 'shop', 'finale'] },
-  { label: '구경', glyph: '👀', screens: ['trees', 'certificate'] },
-  { label: '랭킹', glyph: '🏆', screens: ['rankings', 'friends'] },
+// 트리·구경 탭은 숨겼다(발표 전 결정: 작전 이야기에 집중). 화면은 남아 있어 결과 화면·게임판·친구 카드의 링크로 들어간다.
+  { label: '게임판', glyph: '🎮', screens: ['board', 'couple-catch', 'couple-slice', 'solo-find', 'couple-split', 'santa-map', 'result', 'tree', 'shop', 'finale'] },
+  { label: '랭킹', glyph: '🏆', screens: ['rankings', 'friends', 'trees', 'certificate'] },
   { label: '내 정보', glyph: '👤', screens: ['me'] },
 ];
 
 // 게임을 하는 동안은 하단 탭을 숨겨 게임이 화면을 다 쓰게 한다. 나가기는 게임 오른쪽 위 × (ui/HowToPlay).
-export const NO_TABS_SCREENS = ['couple-catch', 'couple-slice', 'solo-find', 'xmas-word', 'santa-map'];
+export const NO_TABS_SCREENS = ['couple-catch', 'couple-slice', 'solo-find', 'couple-split', 'santa-map'];
 
 // 화면이 실제로 있는 탭만 남긴다 (탭 목록이 화면보다 먼저 바뀌어도 없는 화면으로 가지 않게).
 export function visibleTabs(screenNames) {

@@ -6,8 +6,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Button from '../../components/Button/Button.jsx';
 import Asset, { assetUrl } from '../../ui/Asset.jsx';
+import Hud from '../../components/Hud/Hud.jsx';
 import HowToPlay, { useStartedFromHowTo } from '../../ui/HowToPlay.jsx';
+import { GrudgeBubble, GrudgePicker, GrudgeResult, currentGrudge } from '../../ui/Grudge.jsx';
 import SaveScoreButton from '../../ui/SaveScoreButton.jsx';
+import TargetGuide from '../../ui/TargetGuide.jsx';
 import { getPlayerId } from '../../ui/player.js';
 import { HOWTO } from './howto.js';
 import './style.css';
@@ -15,6 +18,11 @@ import './style.css';
 export const meta = { title: '커플 잡기', order: 10 };
 
 const GAME_ID = 'couple-catch';
+// 시작 전 화면의 그림 안내
+const GUIDE = {
+  hit: { label: '잡기', pictures: [{ name: 'couple-catch/couple', fallback: '💑', width: 80 }] },
+  avoid: { label: '피하기', pictures: [{ name: 'couple-catch/santa', fallback: '🎅', width: 64 }, { name: 'couple-catch/solo_friend', fallback: '🧍', width: 64 }] },
+};
 const DURATION_MS = 30_000;
 const HOLES = 9;
 const PENALTY_CHANCE = 0.25;
@@ -76,7 +84,7 @@ function HitFx({ points }) {
 
 export default function CoupleCatch() {
   return (
-    <HowToPlay {...HOWTO}>
+    <HowToPlay {...HOWTO} extra={<><TargetGuide {...GUIDE} /><GrudgePicker /></>}>
       <CoupleCatchGame />
     </HowToPlay>
   );
@@ -86,6 +94,8 @@ function CoupleCatchGame() {
   // 설명 창의 시작하기로 들어왔으면 바로 시작한다 (시작 버튼을 두 번 누르지 않게).
   const startedFromHowTo = useStartedFromHowTo();
   const [phase, setPhase] = useState(startedFromHowTo ? 'playing' : 'ready'); // ready · playing · done
+  const [grudge] = useState(currentGrudge); // 커플 머리 위 말풍선에 붙는 열받는 말
+  const [caught, setCaught] = useState(0); // 이번 판에 잡은 커플 수
   const [score, setScore] = useState(0);
   const [timeLeft, setTimeLeft] = useState(DURATION_MS);
   const [holes, setHoles] = useState(() => Array(HOLES).fill(null));
@@ -159,6 +169,7 @@ function CoupleCatchGame() {
   }, [phase, later, clearAll, changeCombo]);
 
   function start() {
+    setCaught(0);
     scoreRef.current = 0;
     setScore(0);
     changeCombo(0);
@@ -184,6 +195,7 @@ function CoupleCatchGame() {
     const points = bad ? h.item.points : comboPoints(comboRef.current);
     scoreRef.current = Math.max(0, scoreRef.current + points);
     setScore(scoreRef.current);
+    if (!bad) setCaught((n) => n + 1);
     setLastHit((prev) => ({ n: prev.n + 1, bad }));
     setJolt(bad ? 'bad' : 'good');
     later(() => setJolt(false), JOLT_MS);
@@ -195,16 +207,9 @@ function CoupleCatchGame() {
   const sceneStyle = bg ? { backgroundImage: `url(${bg})` } : undefined;
 
   return (
-    <section ref={sceneRef} className={`cc${bg ? ' is-pixel' : ''}${phase === 'playing' ? ' is-playing' : ''}`} style={sceneStyle}>
-      <header className="cc-hud">
-        <span>
-          점수{' '}
-          <b key={lastHit.n} className={lastHit.n === 0 ? '' : lastHit.bad ? 'cc-score-bad' : 'cc-score-good'}>
-            {score}
-          </b>
-        </span>
-        <span className={timeLeft < 5000 ? 'cc-hurry' : ''}>⏱ {Math.ceil(timeLeft / 1000)}초</span>
-      </header>
+    <section className="stack">
+      <Hud score={score} seconds={Math.ceil(timeLeft / 1000)} hide={{ solo: true }} />
+      <div ref={sceneRef} className={`cc${bg ? ' is-pixel' : ''}${phase === 'playing' ? ' is-playing' : ''}`} style={sceneStyle}>
 
       {/* 감점이면 하늘이 빨갛게 두 번 깜빡 (굴뚝·캐릭터는 그 위에 그대로 보인다) */}
       {jolt === 'bad' && <div key={lastHit.n} className="cc-flash" />}
@@ -220,6 +225,7 @@ function CoupleCatchGame() {
             aria-label={h ? h.item.alt : '빈 굴뚝'}
           >
             {h && <Sprite item={h.item} hit={h.hit} />}
+            {h?.item.name === 'couple' && <GrudgeBubble text={grudge} broken={h.hit} />}
             {/* 굴뚝은 캐릭터 앞에 그린다. 그림이 없을 때의 🎁 자리표시는 캐릭터와 겹치므로 빈 구멍에만 */}
             {(!h || assetUrl('couple-catch/hole')) && (
               <Asset name="couple-catch/hole" fallback="🎁" size={64} className="cc-chimney is-pixel" style={{ height: 'auto' }} />
@@ -260,10 +266,12 @@ function CoupleCatchGame() {
         <div className="cc-overlay cc-done">
           <h1>끝!</h1>
           <p className="cc-final">{score}점</p>
+          <GrudgeResult text={grudge} count={caught} />
           {!getPlayerId() && <p>닉네임을 정하면 이 점수가 저장돼요.</p>}
           <SaveScoreButton gameId={GAME_ID} score={score} />
         </div>
       )}
+      </div>
     </section>
   );
 }

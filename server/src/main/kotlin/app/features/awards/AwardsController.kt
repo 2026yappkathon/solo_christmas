@@ -64,6 +64,7 @@ class AwardsController(private val store: GameStore, private val titleWriter: Ti
         val facts = buildString {
             appendLine("참여한 게임: ${standings.size}/${GAMES.size}개, 총 ${record.plays}판")
             standings.forEach { (game, s) -> appendLine("- ${game.title}: ${plays[game.gameId] ?: 0}판, 최고 점수 ${s.best}점(만점 ${game.maxScore}점), 최고 ${s.rank}위") }
+            appendLine("지옥 보낸 커플: ${record.couplesSent}쌍")
             appendLine("트리 장식: ${record.ornaments}개, 모은 포인트(장식을 사는 돈, 게임 점수 아님): ${record.totalPoints}P")
             append("받은 상: ${titles.joinToString { it.name }}")
         }
