@@ -13,7 +13,8 @@ const GAME_ID = 'couple-catch';
 const DURATION_MS = 30_000;
 const HOLES = 9;
 const PENALTY_CHANCE = 0.25;
-const HIT_SHOW_MS = 300;
+const HIT_SHOW_MS = 450;
+const JOLT_MS = 300;
 const SPRITE_SIZE = 72;
 
 // 그림 이름은 client/src/assets/README.md 의 couple-catch/ 표와 같다
@@ -37,16 +38,20 @@ function pick(list) {
   return list[Math.floor(Math.random() * list.length)];
 }
 
+// 잘 잡으면 💥 + 파란 +1, 감점이면 ❌ + 빨간 −1 + 흔들림. 둘이 한눈에 달라 보이게 한다.
 function Sprite({ item, hit }) {
+  const bad = item.points < 0;
   const hitName = `couple-catch/${item.name}-hit`;
-  if (hit && assetUrl(hitName)) {
-    return <Asset name={hitName} fallback={item.fallback} size={SPRITE_SIZE} alt={item.alt} className="cc-sprite" />;
-  }
+  const body = hit && !bad && assetUrl(hitName) ? hitName : `couple-catch/${item.name}`;
   return (
-    <span className="cc-sprite">
-      <Asset name={`couple-catch/${item.name}`} fallback={item.fallback} size={SPRITE_SIZE} alt={item.alt} />
-      {hit && <Asset name="couple-catch/hit-effect" fallback="💥" size={SPRITE_SIZE / 2} className="cc-hit-fx" />}
-    </span>
+    <>
+      <span className="cc-sprite">
+        <Asset name={body} fallback={item.fallback} size={SPRITE_SIZE} alt={item.alt} />
+        {hit && !bad && <Asset name="couple-catch/hit-effect" fallback="💥" size={SPRITE_SIZE / 2} className="cc-hit-fx" />}
+        {hit && bad && <span className="cc-hit-fx cc-miss-fx">❌</span>}
+      </span>
+      {hit && <span className="cc-float">{bad ? `−${-item.points}` : `+${item.points}`}</span>}
+    </>
   );
 }
 
@@ -64,6 +69,8 @@ function CoupleCatchGame() {
   const [timeLeft, setTimeLeft] = useState(DURATION_MS);
   const [holes, setHoles] = useState(() => Array(HOLES).fill(null));
   const [error, setError] = useState(null);
+  const [lastHit, setLastHit] = useState({ n: 0, bad: false }); // 점수 깜빡임을 매번 다시 틀기 위한 번호
+  const [jolt, setJolt] = useState(false);
   const timers = useRef(new Set());
   const scoreRef = useRef(0);
   const submitted = useRef(false); // StrictMode 의 이중 effect 로 같은 판을 두 번 올리지 않게
@@ -137,8 +144,14 @@ function CoupleCatchGame() {
   function whack(index) {
     const h = holes[index];
     if (phase !== 'playing' || !h || h.hit) return;
+    const bad = h.item.points < 0;
     scoreRef.current = Math.max(0, scoreRef.current + h.item.points);
     setScore(scoreRef.current);
+    setLastHit((prev) => ({ n: prev.n + 1, bad }));
+    if (bad) {
+      setJolt(true);
+      later(() => setJolt(false), JOLT_MS);
+    }
     setHoles((cur) => cur.map((x, i) => (i === index ? { ...x, hit: true } : x)));
     later(() => setHoles((cur) => cur.map((x, i) => (i === index && x?.key === h.key ? null : x))), HIT_SHOW_MS);
   }
@@ -153,16 +166,21 @@ function CoupleCatchGame() {
   return (
     <section className="cc" style={sceneStyle}>
       <header className="cc-hud">
-        <span>점수 <b>{score}</b></span>
+        <span>
+          점수{' '}
+          <b key={lastHit.n} className={lastHit.n === 0 ? '' : lastHit.bad ? 'cc-score-bad' : 'cc-score-good'}>
+            {score}
+          </b>
+        </span>
         <span className={timeLeft < 5000 ? 'cc-hurry' : ''}>⏱ {Math.ceil(timeLeft / 1000)}초</span>
       </header>
 
-      <div className="cc-grid">
+      <div className={`cc-grid${jolt ? ' cc-jolt' : ''}`}>
         {holes.map((h, i) => (
           <button
             key={i}
             type="button"
-            className={`cc-hole${h?.hit ? ' cc-hit' : ''}${h?.hit && h.item.points < 0 ? ' cc-bad' : ''}`}
+            className={`cc-hole${h?.hit ? (h.item.points < 0 ? ' cc-hit cc-bad' : ' cc-hit cc-good') : ''}`}
             onPointerDown={() => whack(i)}
             aria-label={h ? h.item.alt : '빈 굴뚝'}
           >
