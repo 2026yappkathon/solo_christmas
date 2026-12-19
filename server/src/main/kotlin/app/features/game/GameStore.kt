@@ -1,0 +1,122 @@
+package app.features.game
+
+import org.springframework.beans.factory.annotation.Value
+import org.springframework.http.HttpStatus
+import org.springframework.stereotype.Service
+import org.springframework.web.server.ResponseStatusException
+import java.time.ZonedDateTime
+import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.atomic.AtomicLong
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.roundToInt
+
+data class Player(val playerId: String, val nickname: String)
+
+data class Ornament(val itemId: String, val x: Double, val y: Double)
+
+data class Points(val total: Int, val spent: Int, val available: Int)
+
+data class Standing(val player: Player, val best: Int, val rank: Int)
+
+data class SubmitResult(val best: Int, val isNewBest: Boolean)
+
+private const val NICKNAME_MAX_LENGTH = 12
+private const val PARTICIPATION_POINTS = 50
+private const val SCORE_POINTS = 100
+private const val TOP_TEN_BONUS = 10
+private val PODIUM_BONUS = mapOf(1 to 50, 2 to 30, 3 to 20)
+
+// 서버 메모리가 유일한 저장소다. 재시작하면 사라진다 (해커톤 데모 범위).
+// 포인트는 쌓지 않고 게임별 최고 점수·등수·단 장식에서 매번 계산한다 (contract 포인트 규칙).
+@Service
+class GameStore(@Value("\${DEMO_MODE:true}") val demoMode: Boolean) {
+    // 같은 점수면 먼저 도달한 사람이 앞선다. 그 "먼저"를 정하는 순번.
+    private class Best(val score: Int, val reachedOrder: Long)
+
+    private val players = ConcurrentHashMap<String, Player>()
+    private val bests = ConcurrentHashMap<String, ConcurrentHashMap<String, Best>>()
+    private val ornaments = ConcurrentHashMap<String, CopyOnWriteArrayList<Ornament>>()
+    private val order = AtomicLong()
+
+    init {
+        if (demoMode) seedDemoPlayers()
+    }
+
+    fun isOpen(opensAt: ZonedDateTime) = demoMode || !ZonedDateTime.now().isBefore(opensAt)
+
+    fun join(rawNickname: String?): Player {
+        val nickname = rawNickname?.trim().orEmpty()
+        val length = nickname.codePointCount(0, nickname.length)
+        require(length in 1..NICKNAME_MAX_LENGTH) { "닉네임은 1~${NICKNAME_MAX_LENGTH}자로 입력해 주세요" }
+        val player = Player("p_" + UUID.randomUUID().toString().take(8), nickname)
+        players[player.playerId] = player
+        return player
+    }
+
+    fun player(playerId: String): Player =
+        players[playerId] ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "없는 플레이어: $playerId")
+
+    fun game(gameId: String?): GameInfo =
+        GAMES.find { it.gameId == gameId } ?: throw IllegalArgumentException("없는 게임: $gameId")
+
+    @Synchronized
+    fun submit(playerId: String, game: GameInfo, score: Int): SubmitResult {
+        val gameBests = bests.getOrPut(game.gameId) { ConcurrentHashMap() }
+        val previous = gameBests[playerId]
+        if (previous != null && previous.score >= score) return SubmitResult(previous.score, false)
+        gameBests[playerId] = Best(score, order.incrementAndGet())
+        return SubmitResult(score, true)
+    }
+
+    fun standings(gameId: String): List<Standing> =
+        bests[gameId].orEmpty().entries
+            .sortedWith(compareByDescending<Map.Entry<String, Best>> { it.value.score }.thenBy { it.value.reachedOrder })
+            .mapIndexed { index, (playerId, best) -> Standing(player(playerId), best.score, index + 1) }
+
+    fun standing(gameId: String, playerId: String): Standing? =
+        standings(gameId).find { it.player.playerId == playerId }
+
+    fun gamePoints(game: GameInfo, best: Int, rank: Int): Int {
+        val scorePoints = (SCORE_POINTS.toDouble() * min(best, game.maxScore) / game.maxScore).roundToInt()
+        val rankBonus = PODIUM_BONUS[rank] ?: if (rank <= 10) TOP_TEN_BONUS else 0
+        return PARTICIPATION_POINTS + scorePoints + rankBonus
+    }
+
+    fun points(playerId: String): Points {
+        val total = GAMES.sumOf { game -> standing(game.gameId, playerId)?.let { gamePoints(game, it.best, it.rank) } ?: 0 }
+        val spent = ornaments(playerId).sumOf { ornament -> SHOP_ITEMS.first { it.itemId == ornament.itemId }.price }
+        return Points(total, spent, max(0, total - spent))
+    }
+
+    fun ornaments(playerId: String): List<Ornament> = ornaments[playerId].orEmpty()
+
+    @Synchronized
+    fun addOrnament(playerId: String, itemId: String?, x: Double?, y: Double?) {
+        val item = SHOP_ITEMS.find { it.itemId == itemId } ?: throw IllegalArgumentException("없는 장식: $itemId")
+        require(x != null && y != null && x in 0.0..1.0 && y in 0.0..1.0) { "x, y 는 0~1 사이여야 합니다" }
+        require(isOpen(TREE_OPENS_AT)) { "아직 트리를 꾸밀 시간이 아닙니다" }
+        require(points(playerId).available >= item.price) { "포인트가 부족합니다" }
+        ornaments.getOrPut(playerId) { CopyOnWriteArrayList() }.add(Ornament(item.itemId, x, y))
+    }
+
+    // 무료 호스팅이 재시작돼도 순위표가 비지 않게 하는 가짜 참가자. 만점은 주지 않아 실제 참가자가 1위를 할 수 있다.
+    private fun seedDemoPlayers() {
+        val seeds = listOf(
+            "루돌프" to listOf(33, 30, 41, 5, 8),
+            "눈사람" to listOf(28, 25, 35, 4, 7),
+            "진저브레드" to listOf(25, 31, 28, 3, 6),
+            "산타조수" to listOf(21, 19, 22, 4, 5),
+            "캐럴요정" to listOf(18, 22, 30, 2, null),
+            "썰매꾼" to listOf(15, 14, null, 3, 4),
+            "호빵" to listOf(12, null, 18, null, 3),
+            "겨울왕자" to listOf(null, 10, 12, 1, 2),
+        )
+        for ((nickname, scores) in seeds) {
+            val player = join(nickname)
+            GAMES.zip(scores).forEach { (game, score) -> if (score != null) submit(player.playerId, game, score) }
+        }
+    }
+}

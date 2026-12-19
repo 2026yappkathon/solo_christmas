@@ -1,0 +1,39 @@
+package app.features.tree
+
+import app.features.game.GameStore
+import app.features.game.Ornament
+import app.features.game.Points
+import app.features.game.SHOP_ITEMS
+import app.features.game.ShopItem
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.RequestBody
+import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RestController
+
+data class ShopResponse(val items: List<ShopItem>)
+
+data class TreeResponse(val ornaments: List<Ornament>, val points: Points)
+
+data class OrnamentRequest(val itemId: String? = null, val x: Double? = null, val y: Double? = null)
+
+@RestController
+@RequestMapping("/api/tree")
+class TreeController(private val store: GameStore) {
+    @GetMapping("/shop")
+    fun shop() = ShopResponse(SHOP_ITEMS)
+
+    @GetMapping("/{playerId}")
+    fun tree(@PathVariable playerId: String): TreeResponse {
+        store.player(playerId)
+        return TreeResponse(store.ornaments(playerId), store.points(playerId))
+    }
+
+    @PostMapping("/{playerId}/ornaments")
+    fun addOrnament(@PathVariable playerId: String, @RequestBody request: OrnamentRequest): TreeResponse {
+        store.player(playerId)
+        store.addOrnament(playerId, request.itemId, request.x, request.y)
+        return tree(playerId)
+    }
+}
