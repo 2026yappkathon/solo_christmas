@@ -9,13 +9,20 @@ body:has(.landing) .bottom-tabs { display: none; }
   margin: calc(-1 * var(--space-6)) calc(-1 * var(--space-4)) calc(-1 * (var(--space-6) + env(safe-area-inset-bottom)));
 }
 
+/* 밤하늘 = 로고 하늘 + 그림. 별은 둘 뒤에 한 장으로 깔고, 그림의 하늘은 투명이라 별이 비친다 */
+.landing__night {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.landing__stars { position: absolute; inset: 0; overflow: hidden; }
 .landing__sky {
   position: relative;
   flex: 1;
   min-block-size: calc(var(--lh-title-l) + 72px + 2 * var(--lh-body) + 2 * var(--space-6));
   display: grid;
   place-items: center;
-  overflow: hidden;
 }
 .landing__logo { position: relative; display: grid; justify-items: center; gap: var(--space-2); }
 .landing__logo img { image-rendering: pixelated; }
@@ -35,7 +42,7 @@ body:has(.landing) .bottom-tabs { display: none; }
 }
 .landing__star--big { inline-size: var(--dot); block-size: var(--dot); }
 .landing__star--yellow { background: var(--px-yellow-400); }
-.landing__star--twinkle { animation: landing-twinkle 1.6s steps(1) infinite; }
+.landing__star--twinkle { animation: landing-twinkle 2s steps(1) infinite; } /* 빠르기·시작은 별마다 다르게(코드) */
 @keyframes landing-twinkle {
   0%, 100% { opacity: 1; }
   50% { opacity: 0; }
@@ -43,6 +50,7 @@ body:has(.landing) .bottom-tabs { display: none; }
 @media (prefers-reduced-motion: reduce) { .landing__star--twinkle { animation: none; } }
 
 .landing__art {
+  position: relative;
   display: block;
   inline-size: 100%;
   block-size: auto;
