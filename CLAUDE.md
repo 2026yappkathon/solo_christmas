@@ -21,7 +21,16 @@
 | `ServerApplication.kt` · `app/common/` · `build.gradle.kts` · `client/src/App.jsx` · `api.js` · `client/src/ui/` | **공용** | 거의 고칠 일이 없게 만들어 뒀다. 고치면 handoff 에 남긴다 |
 | `package.json` · `package-lock.json` · `server/build.gradle.kts` | **공용** | 의존성 추가는 그 변경만 단독 커밋 → 바로 push. 다른 변경과 섞지 않는다 |
 
-남의 feature 파일을 고쳐야 하면 직접 고치지 말고 handoff 에 요청을 남긴다. 급하면 말로 먼저 묻는다.
+남의 feature 파일을 고쳐야 하면 직접 고치지 말고 handoff 에 요청을 남기고, 이슈 #2 에 `@아이디` 로 알린다.
+
+**소통 채널은 GitHub 이슈뿐이다** (팀 채팅 없음). 사람 공지·요청은 이슈 #2, 자동 진행 요약은 이슈 #1. md 파일 안의 `@이름` 은 알림이 가지 않으니, 부탁은 꼭 이슈 #2 댓글로 `@아이디` 를 붙인다.
+
+| 사람 | GitHub |
+|---|---|
+| 민석 | `colamong` |
+| 성주 | `Sungju1204` |
+| 동현 | `GwonDongHyeon21` |
+| 소현 (디자인) | `maengsso` |
 
 ## 3. 계약 먼저, 목(mock) 먼저
 

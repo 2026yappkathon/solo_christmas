@@ -122,6 +122,29 @@
 요청 `{ "itemId": "ball", "x": 0.42, "y": 0.55 }` → 응답 200 은 `GET /api/tree/{playerId}` 와 같은 모양.
 에러: 400 포인트 부족 · 없는 itemId · 트리 시간이 아님(데모 모드면 항상 가능).
 
+## GET /api/awards/{playerId} — 칭호 · 기록증
+
+| 항목 | 값 |
+|---|---|
+| 담당 | 서버 (T12) |
+| 상태 | 목 |
+
+```json
+{
+  "titles": [ { "id": "all-clear", "name": "완주상", "reason": "5개 게임을 모두 했다" } ],
+  "record": {
+    "nickname": "솔로산타",
+    "gamesPlayed": 5,
+    "plays": 12,
+    "totalPoints": 410,
+    "bestRank": { "gameId": "couple-catch", "rank": 3 },
+    "ornaments": 7
+  }
+}
+```
+
+`titles` 는 최소 1개 (없으면 `survivor` "솔로 크리스마스 생존자"). 칭호 기준은 `docs/spec.md` 시상식 표. `bestRank` 는 한 게임이 없으면 `null`.
+
 <!-- 새 API 는 아래 틀을 복사한다
 
 ## METHOD /api/<기능>/<경로>

@@ -15,4 +15,4 @@ argument-hint: <무엇이 어떻게 바뀌었나>
 6. **계약** — API 모양이 바뀌면 `docs/contract.md` 를 고치고 이 커밋을 `contract:` 로 시작한다.
 7. 커밋 `docs: replan — <한 줄>` (계약이 바뀌면 `contract: replan — <한 줄>`) → push.
 8. `/handoff` 로 블록을 남긴다. Next 에 영향받는 사람마다 `@이름: 무엇을 확인` 을 적는다.
-9. 팀 채팅에 붙일 한 줄 공지를 만들어 보여준다.
+9. 이슈 #2 에 한 줄 공지를 댓글로 단다 (`gh issue comment 2 --body ...`). 영향받는 사람은 `@아이디` 로 부른다 (아이디 표는 `CLAUDE.md` 5장 위).
