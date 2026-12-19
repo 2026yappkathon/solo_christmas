@@ -284,7 +284,7 @@ input { font-size: var(--font-body); border-radius: var(--radius-0); }
 
 | 항목 | 값 |
 |---|---|
-| 버전 | v1.3.2 |
+| 버전 | v1.3.3 |
 | 수정일 | 2026-12-19 |
 | 소유자 | 디자이너 (D12) |
 | 기준 | 문서와 코드가 다르면 이 문서가 기준 (D8) |
@@ -305,6 +305,7 @@ input { font-size: var(--font-body); border-radius: var(--radius-0); }
 | v1.0 | 2026-12-19 | 6.5 그래픽 아웃라인 추가(gray-900 #2D3239, 60%, 안쪽 1도트). 반투명 금지·외곽선 금지·SVG opacity 금지 규칙에 아웃라인 예외 추가, 아이콘 3:1 기준을 아웃라인 안쪽 도트로 변경 |  |  |
 | v1.1 | 2026-12-19 | 공용 컴포넌트 초안 추가: 9.13 카드 `Card`, 9.14 상태 문장 `StatusMessage`, 9.15 포인트 `Point`, 9.16 순위 줄 `RankRow`. 9.6 헤더 오른쪽 슬롯에 요소(포인트 등) 허용. 값은 미리보기(`/playground.html`)에서 디자이너가 확정 |  |  |
 | v1.2 | 2026-12-19 | 6.5.1 추가: 그래픽 아웃라인(면 색 + 진한 회색 60%)을 UI 박스에도 쓰는 방식. `--px-fill`·`--px-outline`·`.u-px-box--outline`, 버튼 `--btn-outline` |  |  |
+| v1.3.3 | 2026-12-19 | 메인(검정) 카드 테두리 = 면 위에 검은색 60% (`--card-outline-color`) |  |  |
 | v1.3.2 | 2026-12-19 | 카드 기본 모양을 검정 면(`bg`)으로, 진초록(`surface`)은 두 번째 모양 |  |  |
 | v1.3.1 | 2026-12-19 | 못 누르는 버튼 글자 검정 → gray-800 (`--color-disabled-label` 추가). 배지·단어 타일의 `--color-on-disabled`는 그대로 |  |  |
 | v1.3 | 2026-12-19 | 계단 모서리 1칸 → 2칸 (`.u-px-box`). 바깥 테두리를 모서리에서 한 칸씩 짧게, 면 귀퉁이 한 칸은 테두리 색으로. 모든 네모 요소에 적용 |  |  |
@@ -1402,7 +1403,7 @@ export function GameTile({ time, name, state, icon, stateIcon, onPress }) {
 - **용도:** 게임판·결과·상점처럼 내용을 한 덩어리로 묶는 상자.
 - **구조:** `section.card.u-px-box` > `h2.card__title`(선택) + 내용
 - **Variants:** `bg`(면 `--color-bg`, **기본** — v1.3.2) / `surface`(면 `--color-surface`). `raised`면 `--shadow-pixel`.
-- **테두리:** 그래픽 아웃라인(면 색 + 진한 회색 60%, 6.5.1). `--card-outline: 0`이면 `--card-line` 색 그대로.
+- **테두리:** 그래픽 아웃라인(6.5.1). 메인(검정 `bg`) 카드는 면 위에 **검은색 `--color-bg` 60%**, 진초록 카드는 진한 회색 60%. `--card-outline: 0`이면 `--card-line` 색 그대로.
 - **크기:** 안쪽 `--space-4`, 안쪽 줄 간격 `--space-3`. 제목 16px Bold `--color-accent`.
 - **토큰:** `--color-surface`, `--color-bg`, `--color-border`, `--color-accent`, `--shadow-pixel`, `--space-3`, `--space-4`
 
