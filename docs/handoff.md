@@ -3,6 +3,13 @@
 > 최신 블록이 맨 위. 결정의 이유는 `docs/decisions.md`, 할 일은 `docs/tasks.md`.
 > 5필드 외 다른 항목을 넣지 않는다. 남에게 부탁할 일은 **Next** 에 이름을 붙여 쓴다.
 
+## 2026-12-19 17:00 소현(Claude) — 칭호 메달·기록증 도트 스타일
+- **Branch/Worktree**: `main` (design/landing-graphic-drafts 에서 rebase)
+- **Changed**: `ui/Emblem.jsx` 메달을 코드가 칸을 계산해 그리는 도트 SVG 로(팔레트 HEX·바깥 1도트 아웃라인, 별·눈송이·반짝 글리프도 도트, 반짝임은 도트 별 깜빡임). props·`.emblem__name` 그대로. `ui/emblem.css` 메달 그라데이션·그림자·명조 변수 삭제, 기록증을 메인 카드 면 + 노랑 계단 테두리(`u-px-box`)·갈무리·토큰 크기로, 도장은 노랑 네모. `ui/Certificate.jsx` 클래스에 `u-px-box` 추가만
+- **Verified**: `npm run build` · 로컬 375 화면에서 큰 메달·작은 금/은 메달·기록증 전체 확인
+- **Next**: 결산 담당 — 칭호 카드의 두근(scale) 연출은 도트가 잠깐 뭉개진다, 정수 배율이나 opacity 깜빡임으로 바꿔도 된다. DESIGN.md 10장(인증서 1080×1920 캔버스 저장)은 아직 안 함
+- **Blocker/Note**: 없음
+
 ## 2026-12-19 16:02 소현(Claude) — 이동 탭을 화면 위 색인 탭으로
 - **Branch/Worktree**: `design/landing-graphic-drafts`
 - **Changed**: `ui/bottom-tabs.css` 화면 맨 위 고정 · 서류철 색인 탭 모양(고른 탭은 본문 면과 이어지고 나머지는 gray-900 으로 뒤에 꽂힘) · 글자만(아이콘 숨김), `style.css` `main` 여백을 아래 → 위로, `tokens.css` `--color-tab-idle`·`--color-tab-line` 추가. 클래스 이름·JSX 는 그대로(`bottom-tabs`)
