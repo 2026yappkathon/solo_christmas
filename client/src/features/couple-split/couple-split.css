@@ -31,10 +31,10 @@
 .split-heart { position: absolute; left: 24px; top: 28px; }
 .split-heart-left, .split-heart-right { position: absolute; left: 24px; top: 16px; }
 .split-heart-right { left: 40px; }
-.is-split .split-man { animation: split-left 0.8s steps(4, end) forwards; }
-.is-split .split-woman { animation: split-right 0.8s steps(4, end) forwards; }
-.is-split .split-heart-left { animation: split-drop-left 0.8s steps(5, end) forwards; }
-.is-split .split-heart-right { animation: split-drop-right 0.8s steps(5, end) forwards; }
+.is-split .split-man { animation: split-left 0.6s steps(4, end) forwards; }
+.is-split .split-woman { animation: split-right 0.6s steps(4, end) forwards; }
+.is-split .split-heart-left { animation: split-drop-left 0.6s steps(5, end) forwards; }
+.is-split .split-heart-right { animation: split-drop-right 0.6s steps(5, end) forwards; }
 
 /* 솔로: 인어공주 자세로 주저앉아 흐느낀다 */
 .split-cry { animation: split-sob 0.4s steps(1, end) infinite; }
@@ -49,7 +49,7 @@
   color: var(--color-accent);
   font-size: var(--font-title-s);
   line-height: var(--lh-title-s);
-  animation: split-rise 0.8s steps(4, end) forwards;
+  animation: split-rise 0.6s steps(4, end) forwards;
 }
 .split-pop.is-bad { background: var(--color-danger); color: var(--color-text); }
 

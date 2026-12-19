@@ -1,4 +1,4 @@
-// G4 커플 갈라놓기 — 세 줄로 내려오는 커플 사이로 달려가 갈라놓는다. 솔로는 피한다. 50초. 규칙은 game.js.
+// G4 커플 갈라놓기 — 세 줄로 내려오는 커플 사이로 달려가 갈라놓는다. 솔로는 피한다. 40초. 규칙은 game.js.
 import { useEffect, useRef, useState } from 'react';
 import Asset from '../../ui/Asset.jsx';
 import Button from '../../components/Button/Button.jsx';
