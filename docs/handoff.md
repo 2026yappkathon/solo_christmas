@@ -5,6 +5,13 @@
 
 <!-- 새 블록은 이 줄 바로 아래에 넣는다 -->
 
+## 2026-12-19 15:20 소현(Claude) — 입장 인증 문제 상자 = 메인 상자, 노란 질문 상자 없앰
+- **Branch/Worktree**: `main`
+- **Changed**: **동현** `features/board/SoloCheck.jsx` — 문제 카드에 `check-card` 클래스, 질문 상자에서 `u-px-box` 뺌, 문장을 한 줄(`prompt + suffix`)로, 1번 문제 문장 "1인분에 해당하는 음식을 모두 고르세요"(`suffix`). **동현** `features/board/board.css` — `.check-card` 메인 상자(면 gray-900 + 검은색 60% 테두리), `.check-prompt` 노란 면 제거
+- **Verified**: `npm run build` · 화면 테스트 66/66 · 로컬 게임판에서 1/3 문제 화면 확인
+- **Next**: 동현 — 문제 2·3도 "○○에 해당하는 칸을 모두 고르세요" 한 문장으로 바뀌었다. pull 후 확인 부탁
+- **Blocker/Note**: 판정·칸·동작은 안 건드렸다
+
 ## 2026-12-19 15:22 소현(Claude) — 메인 상자 토큰 + 게임판 솔로 체크 칸 적용
 - **Branch/Worktree**: `main`
 - **Changed**: `tokens.css` `--color-surface-main`(gray-900) 추가 · `base.css` `--px-outline-main`(면 위 검은색 60%) · `components/Card` 메인 카드 기본 면 · **동현** `features/board/board.css` `.solo-check` 를 메인 상자로(면 gray-900 + 검은색 60% 테두리) · DESIGN.md v1.3.4

@@ -5,9 +5,11 @@ import Asset from '../../ui/Asset.jsx';
 import Button from '../../components/Button/Button.jsx';
 
 // solo: true 인 칸이 솔로의 답. 그림은 assets/entry/<id>.png 가 있으면 그걸 쓴다.
+// 문제 문장 = prompt + suffix (suffix 가 없으면 "에 해당하는 칸을 모두 고르세요").
 const QUESTIONS = [
   {
     prompt: '1인분',
+    suffix: '에 해당하는 음식을 모두 고르세요',
     tiles: [
       { id: 'cup-ramen', emoji: '🍜', label: '컵라면', solo: true },
       { id: 'whole-cake', emoji: '🎂', label: '홀케이크', solo: false },
@@ -102,11 +104,10 @@ export default function SoloCheck({ onDone }) {
   }
 
   return (
-    <div className="card u-px-box stack">
-      <div className="check-prompt u-px-box">
-        <div>커플이 아님을 증명하세요</div>
-        <strong>{question.prompt}</strong>
-        <div>에 해당하는 칸을 모두 고르세요</div>
+    <div className="card check-card u-px-box stack">
+      <div className="check-prompt">
+        <div className="muted">커플이 아님을 증명하세요</div>
+        <strong>{question.prompt}{question.suffix ?? '에 해당하는 칸을 모두 고르세요'}</strong>
       </div>
       <div className="check-grid">
         {question.tiles.map((tile) => (

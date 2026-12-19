@@ -13,8 +13,10 @@
 .solo-check__note { grid-column: 1 / -1; color: var(--color-text-muted); }
 
 /* 9칸 그림 문제 */
-.check-prompt { padding: var(--space-3); background: var(--color-accent); color: var(--color-on-accent); --px-bc: var(--color-accent); }
-.check-prompt strong { display: block; font-size: var(--font-title-s); line-height: var(--lh-title-s); }
+/* 문제 상자 3개 = 메인 상자 (DESIGN.md 9.13). 노란 질문 상자는 없애고 문장만 둔다 */
+.check-card { --px-fill: var(--color-surface-main); background: var(--px-fill); --px-bc: var(--px-outline-main); }
+.check-prompt { display: grid; gap: var(--space-1); }
+.check-prompt strong { display: block; font-size: var(--font-title-s); line-height: var(--lh-title-s); word-break: keep-all; }
 .check-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-3); }
 .check-tile {
   display: grid; justify-items: center; align-content: start; gap: var(--space-1); padding: var(--space-2) var(--space-1);
