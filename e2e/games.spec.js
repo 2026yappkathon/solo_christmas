@@ -20,18 +20,22 @@ test('서버가 뜨고 게임 5개가 열려 있다', async ({ request }) => {
   expect(schedule.games).toHaveLength(5);
 });
 
-test('단어 맞추기: 6번 다 틀리고 결과 보기를 누르면 0점이 저장되고 결과 화면으로 간다', async ({ page, request }) => {
+test('단어 맞추기: 몇 줄 틀리고 포기한 뒤 결과 보기를 누르면 0점이 저장되고 결과 화면으로 간다', async ({ page, request }) => {
   await enterAs(page, await join(request, 'e2e단어'));
   await page.goto('/#/xmas-word');
   const hint = await page.getByText(/자모 \d+칸/).textContent();
   const cells = Number(hint.match(/자모 (\d+)칸/)[1]);
   const firstKey = page.locator('.xw-key:not(.xw-wide)').first();
 
-  for (let row = 0; row < 6; row += 1) {
+  // 횟수 제한이 없으므로 몇 줄 틀린 뒤 스스로 포기한다.
+  for (let row = 0; row < 3; row += 1) {
     for (let i = 0; i < cells; i += 1) await firstKey.click();
     await page.getByRole('button', { name: '입력' }).click();
   }
+  await expect(page.getByText('시도 3번')).toBeVisible();
 
+  await page.getByRole('button', { name: '포기하기' }).click();
+  await expect(page.getByText('0점', { exact: true })).toBeVisible();
   const saved = scoreSaved(page, 'xmas-word');
   await page.getByRole('button', { name: '결과 보기' }).click();
   const res = await saved;

@@ -1,8 +1,9 @@
-// G4 단어 맞추기 — 판정이 틀리면 점수가 틀리므로 자모 분리와 워들 판정만 검사한다.
+// G4 단어 맞추기 — 판정이 틀리면 점수가 틀리므로 자모 분리·워들 판정·점수 산식을 검사한다.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { splitJamo, KEY_ROWS } from '../client/src/features/xmas-word/jamo.js';
-import { judge, keyStates, scoreFor } from '../client/src/features/xmas-word/judge.js';
+import { MAX_SCORE, judge, keyStates, scoreFor } from '../client/src/features/xmas-word/judge.js';
 import { WORDS } from '../client/src/features/xmas-word/words.js';
 
 const marks = (answer, guess) => judge([...answer], [...guess]).map((m) => m[0]).join('');
@@ -64,8 +65,26 @@ test('키보드 색 — 자모마다 가장 좋은 판정을 남긴다', () => {
   assert.deepEqual(states, { a: 'correct', b: 'absent' });
 });
 
-test('점수 — 맞히면 남은 시도 + 1, 못 맞히면 0', () => {
-  assert.equal(scoreFor(true, 1), 6);
-  assert.equal(scoreFor(true, 6), 1);
-  assert.equal(scoreFor(false, 6), 0);
+test('점수 — 첫 시도에 0초면 100, 시도 한 번에 8점·3초에 1점 감점', () => {
+  assert.equal(scoreFor(true, 1, 0), 100);
+  assert.equal(scoreFor(true, 1, 2), 100);
+  assert.equal(scoreFor(true, 1, 3), 99);
+  assert.equal(scoreFor(true, 2, 0), 92);
+  assert.equal(scoreFor(true, 3, 30), 74);
+});
+
+test('점수 — 아무리 오래 걸려도 맞히면 10점, 포기하면 0', () => {
+  assert.equal(scoreFor(true, 12, 0), 12);
+  assert.equal(scoreFor(true, 13, 0), 10);
+  assert.equal(scoreFor(true, 1, 600), 10);
+  assert.equal(scoreFor(false, 3, 40), 0);
+  assert.equal(scoreFor(false, 0, 0), 0);
+});
+
+test('점수 — 만점 100 이 계약 게임 표·Catalog.kt 의 maxScore 와 같다', () => {
+  const contract = readFileSync(new URL('../docs/contract.md', import.meta.url), 'utf8');
+  const catalog = readFileSync(new URL('../server/src/main/kotlin/app/features/game/Catalog.kt', import.meta.url), 'utf8');
+  assert.equal(MAX_SCORE, 100);
+  assert.equal(Number(contract.match(/\| `xmas-word` \| [^|]+\| (\d+)/)[1]), MAX_SCORE);
+  assert.equal(Number(catalog.match(/GameInfo\("xmas-word", "[^"]+", (\d+)/)[1]), MAX_SCORE);
 });

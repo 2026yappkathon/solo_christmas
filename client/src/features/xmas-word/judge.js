@@ -1,5 +1,9 @@
-// 워들 판정. 화면과 떨어진 순수 함수라 test/xmas-word.test.js 가 직접 검사한다.
-export const MAX_TRIES = 6;
+// 워들 판정과 점수. 화면과 떨어진 순수 함수라 test/xmas-word.test.js 가 직접 검사한다.
+// 점수 기준은 docs/contract.md 게임 표·Catalog.kt 의 maxScore 와 같아야 한다.
+export const MAX_SCORE = 100;
+const MIN_SCORE = 10;
+const TRY_PENALTY = 8;
+const SECONDS_PER_PENALTY = 3;
 
 const RANK = { absent: 1, present: 2, correct: 3 };
 
@@ -31,7 +35,9 @@ export function keyStates(rows) {
   return states;
 }
 
-// 맞히면 남은 시도 수 + 1 (첫 시도에 맞히면 6), 못 맞히면 0.
-export function scoreFor(won, triesUsed) {
-  return won ? MAX_TRIES - triesUsed + 1 : 0;
+// 맞히면 100 에서 시도 한 번 더할 때마다 8점, 3초마다 1점을 뺀다 (최소 10). 포기하면 0.
+export function scoreFor(won, triesUsed, secondsTaken) {
+  if (!won) return 0;
+  const penalty = TRY_PENALTY * (triesUsed - 1) + Math.floor(secondsTaken / SECONDS_PER_PENALTY);
+  return Math.max(MIN_SCORE, MAX_SCORE - penalty);
 }

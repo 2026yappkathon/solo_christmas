@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 
 test('나무와 꼭대기를 사서 끼우면 새로고침·완성 화면에도 남는다', async ({ page, request }) => {
   const { playerId } = await (await request.post('/api/players', { data: { nickname: 'e2e꾸미기' } })).json();
-  await request.post('/api/scores', { data: { playerId, gameId: 'xmas-word', score: 6 } });
+  await request.post('/api/scores', { data: { playerId, gameId: 'xmas-word', score: 100 } });
   await page.addInitScript((id) => localStorage.setItem('playerId', id), playerId);
 
   await page.goto('/#/shop');
