@@ -5,6 +5,13 @@
 
 <!-- 새 블록은 이 줄 바로 아래에 넣는다 -->
 
+## 2026-12-19 14:10 [Claude] T31 공유 — 트리·순위·칭호·게임 결과
+- **Branch/Worktree**: ~/playground/hackathon-starter-mvp (feature/mvp → origin main)
+- **Changed**: ui/share.js·ShareButton·tree-image.js·tree-layout.js, 꾸미기·트리 구경·랭킹·완성·결과 화면, App.jsx 해시 ?쿼리 무시
+- **Verified**: 단위 테스트 57 · Docker e2e 32/32 · 저장 PNG 720×960 눈으로 확인
+- **Next**: 기록증 공유 화면(다른 세션 포크)이 들어오면 finale 칭호 공유 링크가 그쪽으로 바뀌었는지 확인
+- **Blocker/Note**: finale 135줄 shareUrl('board') 는 그 포크가 바꾸기로 함 — 손대지 않는다
+
 ## 2026-12-19 14:07 동현 — T28 DESIGN.md 적용: 입장 인증 · 게임판 · 결과 · 커플템 부수기
 - **Branch/Worktree**: `main`
 - **Changed**: `features/board`(입장 위젯 9.7 문구·모양, 9칸 문제, 게임판 카드) · `features/result` · `features/couple-slice`(공통 Hud + 시간 막대, 효과를 steps·opacity 0/1 로) · 공용 `client/src/ui/ui.css`(토큰으로 교체, `.btn`·`.badge` 삭제 → components/Button·Badge 사용)
