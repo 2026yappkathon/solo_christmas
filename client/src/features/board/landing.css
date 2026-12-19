@@ -1,0 +1,35 @@
+/* 랜딩 — 하단 탭 없이 한 화면. 그림 위로는 밤하늘(배경색과 같음), 아래로는 눈밭이 화면 끝까지 이어지고 버튼은 눈밭 위에 */
+body:has(.landing) { --bottom-tabs-h: 0px; }
+body:has(.landing) .bottom-tabs { display: none; }
+
+.landing {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 100dvh;
+  margin: calc(-1 * var(--space-6)) calc(-1 * var(--space-4)) calc(-1 * (var(--space-6) + env(safe-area-inset-bottom)));
+}
+.landing__art {
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.landing__art img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  image-rendering: pixelated;
+}
+/* 그림의 눈밭 색(흰색)을 이어 받는다 */
+.landing__actions {
+  display: grid;
+  gap: var(--space-4);
+  justify-items: center;
+  padding: var(--space-6) var(--space-4) calc(var(--space-6) + env(safe-area-inset-bottom));
+  background: var(--px-white-100);
+}
+.landing__continue {
+  color: var(--px-gray-800);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}

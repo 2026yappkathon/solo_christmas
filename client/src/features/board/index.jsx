@@ -8,6 +8,7 @@ import { clearPlayer, getPendingScore, getPlayerId, nextScreen, setPlayer, submi
 import '../../ui/ui.css';
 import SoloCheck from './SoloCheck.jsx';
 import Prologue, { prologueSeen } from './Prologue.jsx';
+import Landing from './Landing.jsx';
 import SoloCat from '../../ui/SoloCat.jsx';
 import './board.css';
 import Name from '../../ui/Name.jsx';
@@ -227,8 +228,11 @@ function Progress({ games, played, decorations }) {
 export default function BoardScreen() {
   useState(() => rememberInvite()); // 첫 렌더 때 한 번만: 초대 링크의 ?invite= 를 맡겨 둔다
   const [playerId, setPlayerId] = useState(getPlayerId);
-  // 처음 온 사람만 프롤로그. 다른 화면에서 입장하러 온 사람(?next=)은 바로 입국 심사로.
-  const [story, setStory] = useState(() => !prologueSeen() && !window.location.hash.includes('next='));
+  // 입장 전 흐름: 랜딩 → (처음이면) 프롤로그 → 입국 심사.
+  // 다른 화면에서 입장하러 왔거나(?next=) 입장 전에 끝낸 판이 있으면 바로 입국 심사로.
+  const [step, setStep] = useState(() =>
+    window.location.hash.includes('next=') || getPendingScore() ? 'entry' : 'landing',
+  );
 
   function leave() {
     clearPlayer();
@@ -244,6 +248,7 @@ export default function BoardScreen() {
   }
 
   if (playerId) return <Board playerId={playerId} onLeave={leave} />;
-  if (story) return <Prologue onDone={() => setStory(false)} />;
-  return <Entry onEnter={enter} onReplay={() => setStory(true)} />;
+  if (step === 'landing') return <Landing onStart={() => setStep(prologueSeen() ? 'entry' : 'story')} />;
+  if (step === 'story') return <Prologue onDone={() => setStep('entry')} />;
+  return <Entry onEnter={enter} onReplay={() => setStep('story')} />;
 }
