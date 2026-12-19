@@ -18,7 +18,7 @@
 | `server/src/test/kotlin/app/features/<이름>/` | 태스크 담당자 | 새 API 마다 응답 필수 필드만 확인 (`HealthControllerTest` 복사) |
 | `docs/contract.md` | **공용** | API 모양의 유일한 약속. 바꾸려면 여기부터 고치고 handoff 로 알린다 |
 | `client/src/style.css` · `client/src/assets/` | **디자이너** | 색·글꼴·간격·그림자는 CSS 변수(토큰)로만 정의한다. 개발자는 값을 직접 쓰지 않고 `var(--accent)` 같은 토큰과 클래스만 쓴다 → 디자이너가 토큰을 바꾸면 전 화면이 한 번에 바뀐다 |
-| `ServerApplication.kt` · `app/common/` · `build.gradle.kts` · `client/src/App.jsx` · `api.js` | **공용** | 거의 고칠 일이 없게 만들어 뒀다. 고치면 handoff 에 남긴다 |
+| `ServerApplication.kt` · `app/common/` · `build.gradle.kts` · `client/src/App.jsx` · `api.js` · `client/src/ui/` | **공용** | 거의 고칠 일이 없게 만들어 뒀다. 고치면 handoff 에 남긴다 |
 | `package.json` · `package-lock.json` · `server/build.gradle.kts` | **공용** | 의존성 추가는 그 변경만 단독 커밋 → 바로 push. 다른 변경과 섞지 않는다 |
 
 남의 feature 파일을 고쳐야 하면 직접 고치지 말고 handoff 에 요청을 남긴다. 급하면 말로 먼저 묻는다.
@@ -51,6 +51,7 @@
 
 ## 6. 에이전트 행동 규칙
 
+- **그림은 `<Asset name="게임/파일명" fallback="이모지" />` 로만 부른다** (`client/src/ui/Asset.jsx`). 파일명 목록은 `client/src/assets/README.md`. 그림 파일을 직접 import 하지 않는다 — 디자이너가 파일을 넣으면 코드 수정 없이 바뀌게 하려는 것이다.
 - **기획·디자인은 초안이다.** `docs/spec.md` 가 바뀌면 그쪽을 따른다. 화면은 구조와 동작을 먼저 만들고, 꾸밈은 토큰으로 디자이너에게 맡긴다.
 - **데모 우선.** 데모 시나리오를 통과시키는 최소 코드만 쓴다. 추측성 추상화·설정 옵션·불가능한 경우의 에러 처리 금지.
 - **외과수술식.** 태스크와 무관한 코드·포맷을 고치지 않는다. 남의 feature 파일은 손대지 않는다.
