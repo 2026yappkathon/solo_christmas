@@ -1,7 +1,10 @@
 // G4 크리스마스 단어 맞추기 — 한글 자모 워들. 횟수 제한 없이 맞힐 때까지 하고, 걸린 시간과 시도 수로 점수를 매긴다.
 // 입력은 화면 자모 키보드가 주. 실제 키보드는 Enter·Backspace 와 IME 를 끈 영문 키(두벌식 자리)만 받는다.
 import { useEffect, useRef, useState } from 'react';
-import Asset from '../../ui/Asset.jsx';
+import Asset, { assetUrl } from '../../ui/Asset.jsx';
+import Badge from '../../components/Badge/Badge.jsx';
+import Button from '../../components/Button/Button.jsx';
+import Hud, { mmss } from '../../components/Hud/Hud.jsx';
 import { KEY_ROWS, splitJamo } from './jamo.js';
 import { judge, keyStates, scoreFor } from './judge.js';
 import { WORDS } from './words.js';
@@ -17,6 +20,10 @@ const LATIN_TO_JAMO = Object.fromEntries(
 );
 const JAMO_KEYS = new Set(KEY_ROWS.flat());
 const TICK_MS = 1000;
+// 색만으로 구분하지 않도록(DESIGN.md 12장) 칸·키에 숨겨 읽히는 판정 문장.
+const MARK_TEXT = { correct: '자리까지 맞음', present: '자리가 다름', absent: '없음' };
+const WIN_IMAGE = 'xmas-word/win';
+const LOSE_IMAGE = 'xmas-word/lose';
 
 // 게임 화면이 뜬 때(설명 창 "시작하기" 뒤)부터 시간을 잰다. endedAt 은 맞히거나 포기한 시각.
 function newGame() {
@@ -24,8 +31,8 @@ function newGame() {
   return { word, answer: splitJamo(word), rows: [], current: [], startedAt: Date.now(), endedAt: null, gaveUp: false };
 }
 
-function clock(seconds) {
-  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+function MarkText({ mark }) {
+  return mark ? <span className="u-visually-hidden">{` ${MARK_TEXT[mark]}`}</span> : null;
 }
 
 export default function XmasWord() {
@@ -71,7 +78,7 @@ function XmasWordGame() {
   function enter() {
     if (finished) return;
     if (current.length < answer.length) {
-      setNotice(`자모 ${answer.length}칸을 모두 채워야 한다`);
+      setNotice(`자모 ${answer.length}칸을 모두 채워 주세요.`);
       return;
     }
     setGame((g) => {
@@ -103,62 +110,73 @@ function XmasWordGame() {
 
   const keys = keyStates(rows);
   const score = scoreFor(won, rows.length, seconds);
+  // HUD 의 SCORE 는 다음 입력에서 맞히면 받을 점수다. 시간이 지나면 줄어든다.
+  const hudScore = finished ? score : scoreFor(true, rows.length + 1, seconds);
+  const endImage = won ? WIN_IMAGE : LOSE_IMAGE;
 
   return (
     <section className="xw">
-      <header className="xw-head">
-        <Asset name="xmas-word/title" fallback="🎄" size={48} alt="" />
-        <div>
-          <h1>크리스마스 단어 맞추기</h1>
-          <p className="xw-hint">{word.length}글자 · 자모 {answer.length}칸</p>
-        </div>
-      </header>
+      <h1 className="u-visually-hidden">크리스마스 단어 맞추기</h1>
+      <Hud score={hudScore} seconds={seconds} timeKind="elapsed" hide={{ solo: true }} />
 
       <div className="xw-stats">
-        <span>⏱ {clock(seconds)}</span>
-        <span>시도 {rows.length}번</span>
-        {!finished && <button type="button" className="xw-giveup" onClick={giveUp}>포기하기</button>}
+        <p>
+          <span>{word.length}글자 · 자모 {answer.length}칸</span>
+          <br />
+          <span>시도 {rows.length}번</span>
+        </p>
+        {!finished && <Button variant="secondary" onClick={giveUp}>포기하기</Button>}
       </div>
 
       <div className="xw-board" ref={board} style={{ '--xw-cols': answer.length }}>
         {rows.map((row, r) => (
           <div className="xw-row" key={r}>
             {row.guess.map((jamo, i) => (
-              <span className={`xw-tile xw-${row.marks[i]}`} key={i}>{jamo}</span>
+              <span className={`xw-tile u-px-box xw-${row.marks[i]}`} key={i}>
+                {jamo}
+                <MarkText mark={row.marks[i]} />
+              </span>
             ))}
           </div>
         ))}
         {!finished && (
           <div className="xw-row">
             {answer.map((_, i) => (
-              <span className={`xw-tile${current[i] ? ' xw-filled' : ''}`} key={i}>{current[i] ?? ''}</span>
+              <span className={`xw-tile u-px-box${current[i] ? ' xw-filled' : ''}`} key={i}>{current[i] ?? ''}</span>
             ))}
           </div>
         )}
       </div>
 
-      {notice && <p className="error">{notice}</p>}
+      {notice && <p className="xw-notice u-px-box" role="alert">{notice}</p>}
 
       {finished ? (
         <div className="xw-end">
-          <Asset name={won ? 'xmas-word/win' : 'xmas-word/lose'} fallback={won ? '🎁' : '☃️'} size={96} alt="" />
-          <p>{won ? `${rows.length}번 만에 ${clock(seconds)} 걸려 맞혔다!` : '포기했다.'} 정답은 <strong>{word}</strong></p>
-          <p className="xw-score">{score}점</p>
+          {assetUrl(endImage) && <Asset name={endImage} size={96} alt="" />}
+          {won ? <Badge size="m" variant="accent">CLEAR!</Badge> : <Badge size="m" variant="muted">아깝다</Badge>}
+          <p>{won ? '산타보다 손이 빨라요.' : '눈사람도 한 번에는 못 쌓아요.'}</p>
+          <p>
+            {won && <>{rows.length}번 만에 <span className="xw-num">{mmss(seconds)}</span> 걸렸어요.<br /></>}
+            정답 <strong>{word}</strong> · 받은 점수 <strong className="xw-num">{score}점</strong>
+          </p>
           <SaveScoreButton gameId="xmas-word" score={score} />
         </div>
       ) : (
         <div className="xw-keyboard">
           {KEY_ROWS.map((row, r) => (
             <div className="xw-keyrow" key={r}>
-              {r === KEY_ROWS.length - 1 && <button type="button" className="xw-key xw-wide" onClick={enter}>입력</button>}
               {row.map((jamo) => (
-                <button type="button" className={`xw-key${keys[jamo] ? ` xw-${keys[jamo]}` : ''}`} key={jamo} onClick={() => type(jamo)}>
+                <button type="button" className={`xw-key u-px-box${keys[jamo] ? ` xw-${keys[jamo]}` : ''}`} key={jamo} onClick={() => type(jamo)}>
                   {jamo}
+                  <MarkText mark={keys[jamo]} />
                 </button>
               ))}
-              {r === KEY_ROWS.length - 1 && <button type="button" className="xw-key xw-wide" onClick={erase}>지우기</button>}
             </div>
           ))}
+          <div className="xw-actions">
+            <Button variant="secondary" onClick={erase}>지우기</Button>
+            <Button onClick={enter}>입력</Button>
+          </div>
         </div>
       )}
     </section>
