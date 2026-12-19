@@ -5,6 +5,14 @@
 
 <!-- 새 블록은 이 줄 바로 아래에 넣는다 -->
 
+## 2026-12-19 12:55 민석 — T13 랭킹 · T14 상점·보관함 · T15 트리 구경·좋아요 (디자인 전 기능만)
+
+- **Branch/Worktree**: `main` (작업은 `~/playground/hackathon-starter-mvp` worktree)
+- **Changed**: `#/rankings` · `#/shop` + 트리 떼기 · `#/trees` + 트리 인기상 · 데모 참가자 3명 트리 · API 는 `docs/contract.md` 트리 절
+- **Verified**: 서버 테스트 26개, `E2E_PORT=8091 npm run e2e:docker` 7개 통과
+- **Next**: 디자인 기조가 나오면 화면 입히기 · 기록증 이미지 저장은 디자인 뒤
+- **Blocker/Note**: 데모 트리 때문에 "트리 장인상"은 장식 5개 이상부터 받는다(루돌프 4개)
+
 ## 2026-12-19 12:38 동현 — T2 공통 껍데기: 입장 인증 · 게임판 · 결과 화면
 
 - **Branch/Worktree**: `main`
