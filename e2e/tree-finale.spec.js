@@ -1,4 +1,4 @@
-// 게임 다음 흐름: 상점에서 사기 → 트리에 달기·떼기 → 새로고침해도 남는다 → 완성 화면에 칭호와 기록증.
+// 게임 다음 흐름: 상점에서 사기 → 트리에 달기·옮기기·떼기 → 새로고침해도 남는다 → 완성 화면에 칭호와 기록증.
 import { test, expect } from '@playwright/test';
 
 async function playerWithPoints(request, nickname) {
@@ -35,8 +35,22 @@ test('상점 → 트리 달기·떼기 → 새로고침해도 남는다 → 완�
   expect((await placed).status()).toBe(200);
   await expect(page.getByText('단 장식 2개')).toBeVisible();
 
+  // 끌어서 옮기기 (T16): 놓은 자리가 서버에 남는다
+  const first = page.getByTestId('ornament').first();
+  const box = await first.boundingBox();
+  const moved = treeChanged(page, 'PATCH');
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2 + 40, box.y + box.height / 2 + 30, { steps: 5 });
+  await page.mouse.up();
+  expect((await moved).status()).toBe(200);
+  const afterMove = await (await request.get(`/api/tree/${playerId}`)).json();
+  expect(afterMove.ornaments[0].x).not.toBe(0.5);
+
+  // 누르면 골라지고, 떼기 버튼으로 뗀다
+  await first.click();
   const removed = treeChanged(page, 'DELETE');
-  await page.getByTestId('ornament').first().click();
+  await page.getByRole('button', { name: '떼기' }).click();
   expect((await removed).status()).toBe(200);
   await expect(page.getByText('단 장식 1개')).toBeVisible();
   await expect(page.getByRole('button', { name: '오너먼트 ×1' })).toBeVisible();
