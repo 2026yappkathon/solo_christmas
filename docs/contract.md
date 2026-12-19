@@ -244,7 +244,8 @@ POST 요청 `{ "playerId": "p_8f3a" }` → `{ "likes": 4, "likedByMe": true }`. 
     "plays": 12,
     "totalPoints": 410,
     "bestRank": { "gameId": "couple-catch", "rank": 3 },
-    "ornaments": 7
+    "ornaments": 7,
+    "couplesSent": 286
   },
   "aiTitle": { "name": "굴뚝 정복자", "line": "다섯 굴뚝을 모두 넘은 당신, 올해의 산타입니다." }
 }
@@ -262,7 +263,7 @@ POST 요청 `{ "playerId": "p_8f3a" }` → `{ "likes": 4, "likedByMe": true }`. 
 |---|---|
 | 상태 | 구현됨 |
 
-서버끼리·GitHub Actions 가 기록을 옮기는 내부 형식이다. `{ "version": 1, "takenAt", "game": { "order", "players": [ { "playerId", "nickname", "tag", "demo", "bests", "plays", "ornaments", "purchases", "equipped", "treeName" } ] }, "likes": { ownerId: [playerId] }, "friends": { playerId: [friendId] } }`. `friends`(T48)는 없으면 빈 값으로 읽는다. 이 응답은 공개 repo `data` 브랜치에 그대로 저장되므로 비밀번호 같은 값을 넣지 않는다. 새 상태를 서버에 추가하면 `GameStore.exportState`·`importState` 에도 넣어야 재시작 뒤에 남는다.
+서버끼리·GitHub Actions 가 기록을 옮기는 내부 형식이다. `{ "version": 1, "takenAt", "game": { "order", "players": [ { "playerId", "nickname", "tag", "demo", "bests", "plays", "ornaments", "purchases", "equipped", "treeName", "couplesSent" } ] }, "likes": { ownerId: [playerId] }, "friends": { playerId: [friendId] } }`. `friends`(T48)는 없으면 빈 값으로 읽는다. 이 응답은 공개 repo `data` 브랜치에 그대로 저장되므로 비밀번호 같은 값을 넣지 않는다. 새 상태를 서버에 추가하면 `GameStore.exportState`·`importState` 에도 넣어야 재시작 뒤에 남는다.
 
 ## METHOD /api/<기능>/<경로>
 

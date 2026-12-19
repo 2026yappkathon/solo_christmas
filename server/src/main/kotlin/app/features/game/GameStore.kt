@@ -43,6 +43,8 @@ data class PlayerState(
     val treeName: String? = null,
     // 쓰기 토큰의 해시 (T45). 이 필드가 생기기 전 스냅숏에는 없으므로 기본값을 둔다.
     val tokenHash: String? = null,
+    // 이 사람이 지옥 보낸 커플 수 (커플 헌터 자격증). 옛 스냅숏에는 없어 기본값을 둔다.
+    val couplesSent: Long = 0,
 )
 
 // couplesSent (T51): 지옥 보낸 커플 수. 기본값이 있어 이 필드가 없던 옛 사본도 그대로 읽힌다.
@@ -85,6 +87,10 @@ class GameStore(@Value("\${DEMO_MODE:true}") val demoMode: Boolean) {
     private val couplesSent = AtomicLong(0)
 
     fun couplesSentToHell(): Long = couplesSent.get()
+
+    private val couplesSentByPlayer = ConcurrentHashMap<String, AtomicLong>()
+
+    fun couplesSentBy(playerId: String): Long = couplesSentByPlayer[playerId]?.get() ?: 0
 
     // 같은 점수면 먼저 도달한 사람이 앞선다. 그 "먼저"를 정하는 순번.
     private class Best(val score: Int, val reachedOrder: Long)
@@ -185,6 +191,7 @@ class GameStore(@Value("\${DEMO_MODE:true}") val demoMode: Boolean) {
     fun submit(playerId: String, game: GameInfo, sentScore: Int): SubmitResult {
         val score = min(sentScore, game.maxScore)
         couplesSent.addAndGet(max(score, 0).toLong())
+        couplesSentByPlayer.getOrPut(playerId) { AtomicLong(0) }.addAndGet(max(score, 0).toLong())
         plays.getOrPut(playerId) { ConcurrentHashMap() }.merge(game.gameId, 1, Int::plus)
         val gameBests = bests.getOrPut(game.gameId) { ConcurrentHashMap() }
         val previous = gameBests[playerId]
@@ -357,6 +364,7 @@ class GameStore(@Value("\${DEMO_MODE:true}") val demoMode: Boolean) {
                 equipped = equipped[id].orEmpty().toMap(),
                 treeName = treeNames[id],
                 tokenHash = tokenHashes[id],
+                couplesSent = couplesSentBy(id),
             )
         },
         couplesSent = couplesSent.get(),
@@ -365,7 +373,7 @@ class GameStore(@Value("\${DEMO_MODE:true}") val demoMode: Boolean) {
     // 지금 상태(데모 씨앗 포함)를 지우고 스냅숏으로 갈아 끼운다.
     @Synchronized
     fun importState(state: GameState) {
-        listOf(players, bests, ornaments, purchases, equipped, treeNames, plays, tokenHashes).forEach { it.clear() }
+        listOf(players, bests, ornaments, purchases, equipped, treeNames, plays, tokenHashes, couplesSentByPlayer).forEach { it.clear() }
         for (p in state.players) {
             val id = p.playerId
             players[id] = Player(id, p.nickname, p.tag, p.demo)
@@ -376,6 +384,7 @@ class GameStore(@Value("\${DEMO_MODE:true}") val demoMode: Boolean) {
             if (p.equipped.isNotEmpty()) equipped[id] = ConcurrentHashMap(p.equipped)
             p.treeName?.let { treeNames[id] = it }
             p.tokenHash?.let { tokenHashes[id] = it }
+            if (p.couplesSent > 0) couplesSentByPlayer[id] = AtomicLong(p.couplesSent)
         }
         order.set(state.order)
         couplesSent.set(state.couplesSent)
