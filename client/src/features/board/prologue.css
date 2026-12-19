@@ -8,7 +8,42 @@ body:has(.prologue) .bottom-tabs { display: none; }
   gap: var(--space-4);
   min-block-size: calc(100dvh - 2 * var(--space-6) - env(safe-area-inset-bottom));
 }
-.prologue__stage { flex: 1; display: grid; place-items: center; padding-block: var(--space-6); }
+/* 무대 = 밤하늘(별) + 배경 그림(눈밭·트리·집, 하늘 투명) + 솔로냥. 좌우 끝까지 깔아 그림이 화면 밖으로 걸치게 한다 */
+.prologue__stage {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  margin-inline: calc(-1 * var(--space-4));
+  padding-block-start: var(--space-6);
+}
+.prologue__stars { position: absolute; inset: 0; overflow: hidden; }
+.prologue__star {
+  position: absolute;
+  inline-size: var(--dot-art);
+  block-size: var(--dot-art);
+  background: var(--px-white-100);
+  color: var(--px-white-100);
+}
+.prologue__star--big { inline-size: var(--dot); block-size: var(--dot); }
+/* 십자 반짝 별: 가운데 한 칸 + 상하좌우 한 칸씩 */
+.prologue__star--sparkle {
+  box-shadow: var(--dot-art) 0 currentColor, calc(-1 * var(--dot-art)) 0 currentColor,
+    0 var(--dot-art) currentColor, 0 calc(-1 * var(--dot-art)) currentColor;
+}
+.prologue__star--yellow { background: var(--px-yellow-400); color: var(--px-yellow-400); }
+.prologue__star--twinkle { animation: prologue-twinkle 2s steps(1) infinite; } /* 빠르기·시작은 별마다 다르게(코드) */
+@keyframes prologue-twinkle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .prologue__star--twinkle { animation: none; } }
+
+/* 배경 그림 192×170 도트. 눈밭 윗선(y=146)에 솔로냥 발을 맞춘다 */
+.prologue__scene { position: relative; inline-size: 100%; aspect-ratio: 192 / 170; }
+.prologue__bg { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; image-rendering: pixelated; }
+.prologue__cat { position: absolute; left: 50%; bottom: calc(100% * 24 / 170 - var(--space-2)); transform: translateX(-50%); }
 .prologue__bubble {
   display: grid;
   gap: var(--space-2);

@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import Button from '../../components/Button/Button.jsx';
 import Header from '../../components/Header/Header.jsx';
+import { assetUrl } from '../../ui/Asset.jsx';
 import SoloCat from '../../ui/SoloCat.jsx';
 import './prologue.css';
 
@@ -16,6 +17,23 @@ export const LINES = [
   { mood: 'smug', text: '그 작전의 요원으로 너를 뽑겠다냥. …근데 너, 솔로 맞지?' },
 ];
 
+// 무대 뒤 밤하늘의 도트 별. 고정 씨앗이라 매번 같은 자리, 별마다 반짝이는 빠르기·시작이 다르다.
+// sparkle = 십자 모양 큰 별 몇 개. 눈밭·나무·집 뒤로 간 별은 그림에 가려진다.
+function makeStars(count, seed) {
+  let s = seed;
+  const rand = () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646;
+  return Array.from({ length: count }, (_, i) => ({
+    x: rand() * 100,
+    y: rand() * 80,
+    kind: i % 9 === 0 ? 'sparkle' : rand() < 0.2 ? 'big' : '',
+    yellow: rand() < 0.35,
+    twinkle: i % 5 !== 0,
+    delay: Math.round(rand() * 3000),
+    duration: 1200 + Math.round(rand() * 2400),
+  }));
+}
+const STARS = makeStars(60, 1224);
+
 export function prologueSeen() {
   return localStorage.getItem(SEEN_KEY) === '1';
 }
@@ -27,6 +45,7 @@ export default function Prologue({ onDone, onBack, startAt = 0 }) {
   const line = LINES[index];
   const typing = shown < line.text.length;
   const last = index === LINES.length - 1;
+  const bg = assetUrl('prologue/bg');
 
   useEffect(() => {
     if (!typing) return undefined;
@@ -62,7 +81,21 @@ export default function Prologue({ onDone, onBack, startAt = 0 }) {
         right={!last && <button type="button" className="text-button" onClick={finish}>건너뛰기</button>}
       />
       <div className="prologue__stage">
-        <SoloCat mood={line.mood} size={8} />
+        <div className="prologue__stars" aria-hidden="true">
+          {STARS.map((star, i) => (
+            <span
+              key={i}
+              className={`prologue__star${star.kind ? ` prologue__star--${star.kind}` : ''}${star.yellow ? ' prologue__star--yellow' : ''}${star.twinkle ? ' prologue__star--twinkle' : ''}`}
+              style={{ left: `${star.x}%`, top: `${star.y}%`, animationDelay: `${star.delay}ms`, animationDuration: `${star.duration}ms` }}
+            />
+          ))}
+        </div>
+        <div className="prologue__scene">
+          {bg && <img className="prologue__bg" src={bg} alt="" draggable={false} />}
+          <div className="prologue__cat">
+            <SoloCat mood={line.mood} size={8} />
+          </div>
+        </div>
       </div>
       <button type="button" className="card u-px-box prologue__bubble" onClick={next} aria-live="polite">
         <strong className="prologue__speaker">솔로냥</strong>
