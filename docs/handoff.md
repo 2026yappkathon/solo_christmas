@@ -5,6 +5,13 @@
 
 <!-- 새 블록은 이 줄 바로 아래에 넣는다 -->
 
+## 2026-12-19 14:03 [Claude] T26 디자인 공통 바탕 + T27 G3·G4·G5 디자인 적용
+- **Branch/Worktree**: ~/playground/hackathon-starter-merge (merge-tune → origin main)
+- **Changed**: 갈무리11·tokens.css·base.css·components(Button·Badge·BottomSheet·Hud) / 하는 법 → 바텀시트 / 세 게임 HUD·팔레트·도트 사람(솔로 찾기)·판정 색(단어)·거리 5단계 색(산타)
+- **Verified**: 서버 테스트 · 단위 51 · Docker e2e 26/26 · 390px 스크린샷 확인
+- **Next**: 소현 — 상단 nav 가로 넘침·`.error` 빨간 16px(style.css), 아이콘 SVG(8.5) 오면 glyph → icon 교체, Asset 이모지 자리표시(5.4 위반) 정리
+- **Blocker/Note**: D3 어긴 곳 — 산타 지도는 벡터 1px 선(2배 도트 아님), 솔로 찾기 배경 SVG 는 무대 폭에 맞춰 늘어남, 단어 자모 키 폭 ~28px·간격 12px(10키가 320px 에 안 들어감), 게임 화면 100dvh 미적용(nav 때문)
+
 ## 2026-12-19 13:53 동현 — 계약: couple-slice maxScore 40 → 100
 - **Branch/Worktree**: `main`
 - **Changed**: `docs/contract.md` 게임 id 표의 `couple-slice` maxScore 를 100 으로 (계약만, 서버 코드는 안 건드림)
