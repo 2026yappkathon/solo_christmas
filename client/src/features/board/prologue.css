@@ -1,4 +1,4 @@
-/* 프롤로그 — 하단 탭 없이 한 화면을 다 쓴다. 위: 솔로냥 무대, 아래: 말풍선(메인 상자) + [건너뛰기][다음] */
+/* 프롤로그 — 하단 탭 없이 한 화면을 다 쓴다. 위: 머리줄(뒤로 · 쪽수 · 건너뛰기), 솔로냥 무대, 아래: 말풍선(메인 상자) + 다음 */
 body:has(.prologue) { --bottom-tabs-h: 0px; }
 body:has(.prologue) .bottom-tabs { display: none; }
 
@@ -8,8 +8,42 @@ body:has(.prologue) .bottom-tabs { display: none; }
   gap: var(--space-4);
   min-block-size: calc(100dvh - 2 * var(--space-6) - env(safe-area-inset-bottom));
 }
-.prologue__count { align-self: flex-end; }
-.prologue__stage { flex: 1; display: grid; place-items: center; padding-block: var(--space-6); }
+/* 무대 = 밤하늘(별) + 배경 그림(눈밭·트리·집, 하늘 투명) + 솔로냥. 좌우 끝까지 깔아 그림이 화면 밖으로 걸치게 한다 */
+.prologue__stage {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  margin-inline: calc(-1 * var(--space-4));
+  padding-block-start: var(--space-6);
+}
+.prologue__stars { position: absolute; inset: 0; overflow: hidden; }
+.prologue__star {
+  position: absolute;
+  inline-size: var(--dot-art);
+  block-size: var(--dot-art);
+  background: var(--px-white-100);
+  color: var(--px-white-100);
+}
+.prologue__star--big { inline-size: var(--dot); block-size: var(--dot); }
+/* 십자 반짝 별: 가운데 한 칸 + 상하좌우 한 칸씩 */
+.prologue__star--sparkle {
+  box-shadow: var(--dot-art) 0 currentColor, calc(-1 * var(--dot-art)) 0 currentColor,
+    0 var(--dot-art) currentColor, 0 calc(-1 * var(--dot-art)) currentColor;
+}
+.prologue__star--yellow { background: var(--px-yellow-400); color: var(--px-yellow-400); }
+.prologue__star--twinkle { animation: prologue-twinkle 2s steps(1) infinite; } /* 빠르기·시작은 별마다 다르게(코드) */
+@keyframes prologue-twinkle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .prologue__star--twinkle { animation: none; } }
+
+/* 배경 그림 192×170 도트. 눈밭 윗선(y=146)에 솔로냥 발을 맞춘다 */
+.prologue__scene { position: relative; inline-size: 100%; aspect-ratio: 192 / 170; }
+.prologue__bg { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; image-rendering: pixelated; }
+.prologue__cat { position: absolute; left: 50%; bottom: calc(100% * 24 / 170 - var(--space-2)); transform: translateX(-50%); }
 .prologue__bubble {
   display: grid;
   gap: var(--space-2);
@@ -25,6 +59,6 @@ body:has(.prologue) .bottom-tabs { display: none; }
 .prologue__text { word-break: keep-all; }
 /* 아직 안 나온 글자도 자리를 차지해 줄바꿈이 흔들리지 않게 한다 */
 .prologue__rest { visibility: hidden; }
-/* 건너뛰기는 왼쪽(내용 폭), 다음은 오른쪽(남은 폭 전부) */
-.prologue__actions { display: flex; gap: var(--space-3); }
-.prologue__actions > :last-child { flex: 1; }
+/* 머리줄은 아래 여백을 따로 두지 않는다(프롤로그 gap 으로) · 쪽수는 보조 글자 */
+.prologue .header { margin-bottom: 0; }
+.prologue .header__title { color: var(--color-text-muted); font-weight: normal; }

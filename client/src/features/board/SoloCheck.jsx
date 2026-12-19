@@ -53,33 +53,10 @@ const QUESTIONS = [
 ];
 
 // onDone(isSolo) — 커플 칸을 솔로 칸보다 많이 고르면 커플 판정.
+// 입국 심사 화면에 들어오면 "저는 커플이 아닙니다" 체크 없이 바로 첫 문제를 보여 준다.
 export default function SoloCheck({ onDone }) {
-  const [started, setStarted] = useState(false);
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState([]); // 문제별로 고른 칸 id. 이전으로 돌아가도 고른 칸이 남는다
-
-  if (!started) {
-    return (
-      // DESIGN.md 9.7 — 실제 인증 서비스의 이름·로고·모양은 쓰지 않고, 장난 안내를 항상 보인다 (D10).
-      <div className="solo-check u-px-box">
-        <button
-          type="button"
-          role="checkbox"
-          aria-checked="false"
-          aria-label="저는 커플이 아닙니다"
-          aria-describedby="solo-note"
-          className="solo-check__box u-px-box"
-          onClick={() => setStarted(true)}
-        />
-        <div className="solo-check__text" onClick={() => setStarted(true)}>
-          <p className="solo-check__label">저는 커플이 아닙니다</p>
-        </div>
-        <p id="solo-note" className="solo-check__note">
-          ※ 장난 인증이에요. 진짜 보안 검사가 아니에요.
-        </p>
-      </div>
-    );
-  }
 
   const question = QUESTIONS[index];
   const picked = answers[index] ?? [];

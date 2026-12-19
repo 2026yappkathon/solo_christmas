@@ -25,6 +25,13 @@
 - **Verified**: `npm run verify` 통과. 로컬 게임판 첫 화면에서 로고·입장 9칸이 그림으로 나오는 것 확인, 27개 이름이 `SoloCheck.jsx` id 와 일치
 - **Next**: 동현 — 입장 9칸 그림은 16도트 × 3 = **48px** 로 저장했는데 지금 화면은 `size={40}` 이라 살짝 흐려집니다. 48 로 바꾸거나 `className="is-pixel"` 을 붙여 주세요. 로고(72px)·커플템(64px)은 표시 크기와 같게 저장해서 그대로 또렷합니다. 게임판 포인트 별은 20px 표시라 64px 원본을 줄여 보여 줍니다
 - **Blocker/Note**: 단어 맞추기가 커플 갈라놓기로 바뀌어 `xmas-word/` 결과 그림은 올리지 않음. 직접 그린 그림으로 바꿀 때는 같은 이름으로 덮어쓴다
+## 2026-12-19 16:22 소현(Claude) — [feat/cat-story] 솔로냥 이야기 배경 그림 · 반짝이는 별
+- **Branch/Worktree**: `feat/cat-story`
+- **Changed**: 새 그림 `assets/prologue/bg.png`(눈밭 · 왼쪽 트리 · 오른쪽 집 + 집 뒤 트리, 좌우 잘림, 하늘 투명) + 그리는 스크립트 `scripts/prologue-bg.mjs` · `Prologue.jsx`/`prologue.css` 무대를 좌우 끝까지 깔고 별(작은 점·큰 점·십자 반짝 별, 따로따로 깜빡) 위에 그림, 솔로냥 발을 눈밭 윗선에 맞춤
+- **Verified**: `vite build` · 로컬 375 화면 프롤로그 1장
+- **Next**: 없음
+- **Blocker/Note**: 그림이 없으면 별과 솔로냥만 나온다
+
 ## 2026-12-19 15:56 소현(Claude) — [별도 브랜치 feat/cat-story] 솔로냥 프롤로그 · 커플 지옥행 미션 문구
 - **Branch/Worktree**: `feat/cat-story` (main 아님 · 기능 동결 뒤라 따로 올림. 디자인 작업 커밋 + origin/main 을 합친 위에 얹음)
 - **Changed**: `ui/SoloCat.jsx`(솔로냥 도트 그림, 표정 normal·smug·happy) · `features/board/Prologue.jsx`(처음 온 사람에게 4컷, 건너뛰기, 한 번 보면 안 나옴, `?next=` 로 온 사람은 생략) · 입장 화면 "솔로 천국 입국 심사" 문구 · 게임판 제목 "커플 지옥행 미션 5개" + 솔로냥 한마디 + 게임 카드 미션 한 줄 · `ui/Mascot.jsx` 눈사람 → 솔로냥 · 합친 뒤 정리(`tabs.js` 탭 숨김 목록 xmas-word → couple-split, couple-split 한 줄 안내)

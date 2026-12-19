@@ -4,10 +4,11 @@ import { api } from '../../api.js';
 import Asset from '../../ui/Asset.jsx';
 import Badge from '../../components/Badge/Badge.jsx';
 import Button from '../../components/Button/Button.jsx';
+import Header from '../../components/Header/Header.jsx';
 import { clearPlayer, getPendingScore, getPlayerId, nextScreen, setPlayer, submitPendingScore } from '../../ui/player.js';
 import '../../ui/ui.css';
 import SoloCheck from './SoloCheck.jsx';
-import Prologue, { prologueSeen } from './Prologue.jsx';
+import Prologue, { LINES as PROLOGUE_LINES, prologueSeen } from './Prologue.jsx';
 import Landing from './Landing.jsx';
 import SoloCat from '../../ui/SoloCat.jsx';
 import './board.css';
@@ -37,7 +38,7 @@ const MISSIONS = {
   'santa-map': '커플 명소에 번개를 떨어뜨려라',
 };
 
-function Entry({ onEnter, onReplay }) {
+function Entry({ onEnter, onBack }) {
   const [nickname, setNickname] = useState('');
   const [error, setError] = useState(null);
   const [sending, setSending] = useState(false);
@@ -59,11 +60,12 @@ function Entry({ onEnter, onReplay }) {
 
   return (
     <section className="stack entry">
-      <Asset name="common/logo" fallback="🎄" size={72} alt="솔로마스" />
+      <Header onBack={onBack} />
+      <div className="entry__cat">
+        <SoloCat size={5} />
+      </div>
       <h1>솔로 천국 입국 심사</h1>
-      <p className="muted">커플은 지옥으로, 솔로는 천국으로. 미션 5개로 커플을 지옥에 보내고, 모은 포인트로 솔로 천국의 트리를 완성해요.</p>
-      <button type="button" className="link-button" onClick={onReplay}>솔로냥 이야기 다시 보기</button>
-      <a href="#/me">다른 기기에서 하던 거 이어 하기</a>
+      <p className="muted">솔로 천국에는 솔로만 입장할 수 있어요. 솔로만 알 수 있는 비밀 키워드를 맞혀 입국해요.</p>
       {getPendingScore() && (
         <p className="card" role="status" data-testid="pending-score">방금 한 판 {getPendingScore().score}점 — 입장하면 이 점수가 기록돼요.</p>
       )}
@@ -249,6 +251,16 @@ export default function BoardScreen() {
 
   if (playerId) return <Board playerId={playerId} onLeave={leave} />;
   if (step === 'landing') return <Landing onStart={() => setStep(prologueSeen() ? 'entry' : 'story')} />;
-  if (step === 'story') return <Prologue onDone={() => setStep('entry')} />;
-  return <Entry onEnter={enter} onReplay={() => setStep('story')} />;
+  if (step === 'story' || step === 'story-end') {
+    return (
+      <Prologue
+        key={step}
+        startAt={step === 'story-end' ? PROLOGUE_LINES.length - 1 : 0}
+        onDone={() => setStep('entry')}
+        onBack={() => setStep('landing')}
+      />
+    );
+  }
+  // 입국 심사의 뒤로는 언제나 솔로냥 이야기 마지막 장으로
+  return <Entry onEnter={enter} onBack={() => setStep('story-end')} />;
 }

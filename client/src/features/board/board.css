@@ -43,18 +43,34 @@
 .progress__bar span { height: var(--space-3); background: var(--color-bg); }
 .progress__bar span[data-done='true'] { background: var(--color-primary); --px-bc: var(--color-accent); }
 
-/* 솔로냥 스토리 — 입국 심사의 "다시 보기", 게임판의 솔로냥 한마디, 게임 카드의 미션 한 줄 */
-.link-button {
-  justify-self: start;
-  padding: 0;
-  border: 0;
-  background: none;
-  font: inherit;
-  color: inherit;
-  text-decoration: underline;
-  cursor: pointer;
-}
+/* 솔로냥 스토리 — 게임판의 솔로냥 한마디, 게임 카드의 미션 한 줄 */
 .board-cat { display: flex; align-items: center; gap: var(--space-3); }
 .board-cat__line { flex: 1; margin: 0; font-size: var(--font-note); line-height: var(--lh-note); word-break: keep-all; }
 .mission-line { font-size: var(--font-note); line-height: var(--lh-note); }
 .game-status { flex: none; white-space: nowrap; }
+
+/* 입국 심사 화면도 하단 탭 없이 — 위 왼쪽 뒤로 버튼으로 바로 전 화면(랜딩·솔로냥 이야기)으로 */
+body:has(.entry) { --bottom-tabs-h: 0px; }
+body:has(.entry) .bottom-tabs { display: none; }
+.entry { padding-top: 0; }
+.entry .header { margin-bottom: 0; }
+
+/* 글자 버튼 — 솔로냥 이야기의 "건너뛰기" 처럼 상자 없이 글자만 */
+.text-button {
+  min-block-size: var(--touch-min);
+  padding: 0 var(--space-2);
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+.text-button:active { color: var(--color-text); }
+
+/* 입국 심사 — 내용은 화면 아래쪽에 붙이고, 남는 위 공간 가운데에 솔로냥 */
+.entry {
+  display: flex;
+  flex-direction: column;
+  min-block-size: calc(100dvh - 2 * var(--space-6) - env(safe-area-inset-bottom));
+}
+.entry__cat { flex: 1; display: grid; place-items: center; }
