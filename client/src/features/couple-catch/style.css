@@ -20,6 +20,39 @@
 .cc-hud b { color: var(--accent); font-variant-numeric: tabular-nums; }
 .cc-hurry { color: var(--danger); font-weight: 700; }
 
+.cc-hud, .cc-grid { position: relative; z-index: 1; }
+.cc-flash {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius);
+  background: var(--danger);
+  animation: cc-blink 240ms steps(1, end) forwards;
+}
+.cc-combo {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 44px;
+  z-index: 2;
+  text-align: center;
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--accent);
+  pointer-events: none;
+  animation: cc-bump 200ms steps(1, end);
+}
+.cc-spark {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  width: 6px;
+  height: 6px;
+  background: var(--accent);
+  pointer-events: none;
+  animation: cc-spark 300ms steps(3, end) forwards;
+}
+.cc-thud { animation: cc-thud 120ms steps(1, end); }
+
 .cc-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -97,6 +130,18 @@
 .cc-hud .cc-score-bad { display: inline-block; animation: cc-bump 200ms steps(1, end); }
 .cc-hud .cc-score-bad { color: var(--danger); }
 
+@keyframes cc-blink {
+  0% { opacity: 1; } 25% { opacity: 0; } 50% { opacity: 1; } 75%, 100% { opacity: 0; }
+}
+@keyframes cc-spark {
+  0% { opacity: 1; transform: translate(0, 0); }
+  99% { opacity: 1; transform: translate(var(--dx), var(--dy)); }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)); }
+}
+@keyframes cc-thud {
+  0% { transform: translateY(4px); }
+  100% { transform: translateY(0); }
+}
 @keyframes cc-swing {
   0% { transform: rotate(60deg); }
   20% { transform: rotate(-15deg); }
@@ -133,6 +178,7 @@
 }
 
 .cc-overlay {
+  z-index: 3;
   position: absolute;
   inset: 0;
   display: flex;

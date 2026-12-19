@@ -50,6 +50,9 @@ function Sprite({ item, hit }) {
 }
 
 // 잘 잡으면 노란 별 + 노란 +1, 감점이면 빨간 X + 빨간 −1 + 흔들림. 둘이 한눈에 달라 보이게 한다.
+// 잘 잡았을 때 사방으로 튀는 도트 조각 8개 (이동 거리 px)
+const SPARKS = [[0, -40], [28, -28], [40, 0], [28, 28], [0, 40], [-28, 28], [-40, 0], [-28, -28]];
+
 function HitFx({ bad }) {
   return (
     <>
@@ -59,6 +62,7 @@ function HitFx({ bad }) {
         <Asset name="couple-catch/hit_effect" fallback="💥" size={FX_SIZE} className="cc-fx is-pixel" />
       )}
       <span className="cc-float">{bad ? '−1' : '+1'}</span>
+      {!bad && SPARKS.map(([dx, dy], i) => <span key={i} className="cc-spark" style={{ '--dx': `${dx}px`, '--dy': `${dy}px` }} />)}
     </>
   );
 }
@@ -79,6 +83,7 @@ function CoupleCatchGame() {
   const [error, setError] = useState(null);
   const [lastHit, setLastHit] = useState({ n: 0, bad: false }); // 점수 깜빡임을 매번 다시 틀기 위한 번호
   const [jolt, setJolt] = useState(false);
+  const [combo, setCombo] = useState(0); // 연속으로 잡은 커플 수 (보여주기만, 점수와 무관)
   const [swing, setSwing] = useState(null); // 탭한 자리에서 휘두르는 망치 { n, x, y }
   const sceneRef = useRef(null);
   const timers = useRef(new Set());
@@ -144,6 +149,7 @@ function CoupleCatchGame() {
   function start() {
     scoreRef.current = 0;
     setScore(0);
+    setCombo(0);
     setTimeLeft(DURATION_MS);
     setHoles(Array(HOLES).fill(null));
     submitted.current = false;
@@ -167,10 +173,9 @@ function CoupleCatchGame() {
     scoreRef.current = Math.max(0, scoreRef.current + h.item.points);
     setScore(scoreRef.current);
     setLastHit((prev) => ({ n: prev.n + 1, bad }));
-    if (bad) {
-      setJolt(true);
-      later(() => setJolt(false), JOLT_MS);
-    }
+    setCombo((c) => (bad ? 0 : c + 1));
+    setJolt(bad ? 'bad' : 'good');
+    later(() => setJolt(false), JOLT_MS);
     setHoles((cur) => cur.map((x, i) => (i === index ? { ...x, hit: true } : x)));
     later(() => setHoles((cur) => cur.map((x, i) => (i === index && x?.key === h.key ? null : x))), HIT_SHOW_MS);
   }
@@ -190,7 +195,11 @@ function CoupleCatchGame() {
         <span className={timeLeft < 5000 ? 'cc-hurry' : ''}>⏱ {Math.ceil(timeLeft / 1000)}초</span>
       </header>
 
-      <div className={`cc-grid${jolt ? ' cc-jolt' : ''}`} onPointerDown={swingAt}>
+      {/* 감점이면 하늘이 빨갛게 두 번 깜빡 (굴뚝·캐릭터는 그 위에 그대로 보인다) */}
+      {jolt === 'bad' && <div key={lastHit.n} className="cc-flash" />}
+      {combo >= 2 && <div key={`c${combo}`} className="cc-combo">{combo} COMBO</div>}
+
+      <div className={`cc-grid${jolt === 'bad' ? ' cc-jolt' : jolt === 'good' ? ' cc-thud' : ''}`} onPointerDown={swingAt}>
         {holes.map((h, i) => (
           <button
             key={i}
