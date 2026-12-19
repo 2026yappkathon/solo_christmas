@@ -5,6 +5,13 @@
 
 <!-- 새 블록은 이 줄 바로 아래에 넣는다 -->
 
+## 2026-12-19 13:16 [Claude] T17 트리 꾸미기 개편 완료 (#7)
+- **Branch/Worktree**: ~/playground/hackathon-starter-mvp (feature/mvp → origin main)
+- **Changed**: 서버(Catalog kind·GameStore slots/equip·PUT /slots) · 화면(상점 4칸·꾸미기 고정 자리+자유 장식·TreeView) · e2e decorate.spec.js
+- **Verified**: 서버 테스트 전부 통과 · Docker e2e 9/9 (rebase 전)
+- **Next**: 메인 세션 TREE_CLOSES_AT 들어오면 GameStore 트리 함수 5개에 종료 뒤 400 검사
+- **Blocker/Note**: 그림은 소현 몫 — 파일 이름은 client/src/assets/README.md 트리 칸
+
 ## 2026-12-19 12:55 민석 — T13 랭킹 · T14 상점·보관함 · T15 트리 구경·좋아요 (디자인 전 기능만)
 
 - **Branch/Worktree**: `main` (작업은 `~/playground/hackathon-starter-mvp` worktree)
