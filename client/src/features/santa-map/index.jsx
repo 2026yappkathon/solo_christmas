@@ -32,8 +32,9 @@ function SantaMapGame() {
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    // 경계 데이터가 500KB 넘어서 이 화면에 들어올 때만 따로 받는다 (다른 게임 첫 화면을 무겁게 하지 않게).
-    import('./municipalities-2018.topo.json')
+    // 경계 데이터(약 100KB)는 이 화면에 들어올 때만 따로 받는다 (다른 게임 첫 화면을 무겁게 하지 않게).
+    // 원본을 scripts/simplify-map.mjs 로 단순하게 만든 파일이다.
+    import('./municipalities-2018.simple.topo.json')
       .then((mod) => setMap(buildMap(mod.default)))
       .catch((e) => setError(e.message));
   }, []);

@@ -1,9 +1,10 @@
 /* G5 화면 전용. 색은 디자이너가 style.css 에 --map-* 토큰을 정의하면 그 값으로 바뀐다 (없으면 아래 기본값). */
 .sm {
-  --sm-land: var(--map-land, color-mix(in srgb, var(--fg) 12%, transparent));
-  --sm-land-hover: var(--map-land-hover, color-mix(in srgb, var(--fg) 22%, transparent));
-  --sm-line: var(--map-line, var(--bg));
-  --sm-province: var(--map-province, var(--muted));
+  /* 땅은 차분한 단색, 시군구 경계는 땅보다 살짝 어두운 가는 선, 시·도 경계만 조금 굵고 밝게 */
+  --sm-land: var(--map-land, color-mix(in srgb, var(--fg) 14%, var(--bg)));
+  --sm-land-hover: var(--map-land-hover, color-mix(in srgb, var(--fg) 24%, var(--bg)));
+  --sm-line: var(--map-line, color-mix(in srgb, var(--fg) 5%, var(--bg)));
+  --sm-province: var(--map-province, color-mix(in srgb, var(--muted) 70%, var(--bg)));
   --sm-answer: var(--map-answer, var(--fg)); /* 거리 색(빨강~파랑)과 겹치지 않게 */
 }
 
@@ -47,7 +48,8 @@
 .sm-region {
   fill: var(--sm-land);
   stroke: var(--sm-line);
-  stroke-width: 0.8;
+  stroke-width: 0.6;
+  stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
 }
 .sm-region.sm-open { cursor: pointer; }
@@ -60,11 +62,11 @@
   pointer-events: none;
   vector-effect: non-scaling-stroke;
 }
-.sm-province { stroke: var(--sm-province); stroke-width: 1.4; }
+.sm-province { stroke: var(--sm-province); stroke-width: 1.2; stroke-linejoin: round; stroke-linecap: round; }
 .sm-inset { fill: transparent; stroke: var(--sm-province); stroke-width: 1; stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; }
 .sm-inset.sm-open { cursor: pointer; }
-.sm-hover { stroke: var(--fg); stroke-width: 2.5; }
-.sm-answer-ring { stroke: var(--sm-answer); stroke-width: 4; animation: sm-blink 0.9s ease-in-out infinite alternate; }
+.sm-hover { stroke: var(--fg); stroke-width: 2; stroke-linejoin: round; }
+.sm-answer-ring { stroke: var(--sm-answer); stroke-width: 3; stroke-linejoin: round; animation: sm-blink 0.9s ease-in-out infinite alternate; }
 
 @keyframes sm-blink {
   from { stroke-opacity: 1; }

@@ -15,8 +15,9 @@ import {
   scoreFor,
 } from '../client/src/features/santa-map/game.js';
 import { OBJECT_NAME, buildMap, distanceKm } from '../client/src/features/santa-map/map-data.js';
+import { simplifyLine } from '../scripts/simplify-map.mjs';
 
-const topo = JSON.parse(readFileSync(new URL('../client/src/features/santa-map/municipalities-2018.topo.json', import.meta.url), 'utf8'));
+const topo = JSON.parse(readFileSync(new URL('../client/src/features/santa-map/municipalities-2018.simple.topo.json', import.meta.url), 'utf8'));
 const map = buildMap(topo);
 const byLabel = (label) => map.regions.find((r) => r.label === label);
 
@@ -86,4 +87,15 @@ test('최고 점수가 계약 표·서버 Catalog 의 santa-map maxScore 와 같
   const catalog = readFileSync(new URL('../server/src/main/kotlin/app/features/game/Catalog.kt', import.meta.url), 'utf8');
   assert.match(catalog, new RegExp(`GameInfo\\("santa-map", "[^"]+", ${MAX_SCORE},`));
   assert.equal(scoreFor(1, 0, true), MAX_SCORE);
+});
+
+test('경계 단순화(Douglas-Peucker) — 허용오차 안의 점은 지우고 양 끝점과 꺾인 점은 남긴다', () => {
+  const line = [[0, 0], [1, 0.1], [2, -0.1], [3, 5], [4, 6], [5, 7], [6, 0]];
+  assert.deepEqual(simplifyLine(line, 0.5), [[0, 0], [2, -0.1], [3, 5], [5, 7], [6, 0]]);
+  assert.deepEqual(simplifyLine([[0, 0], [1, 0.1], [2, 0]], 0.5), [[0, 0], [2, 0]]);
+  // 섬 하나를 혼자 감싸는 고리 모양 arc 는 아무리 작아도 사각형(점 5개)으로 남는다.
+  const ring = [[0, 0], [1, 0], [1, 1], [0.5, 1.2], [0, 1], [0, 0]];
+  const simplified = simplifyLine(ring, 100);
+  assert.equal(simplified.length, 5);
+  assert.deepEqual(simplified[0], simplified.at(-1));
 });
