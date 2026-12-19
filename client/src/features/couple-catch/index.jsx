@@ -1,5 +1,5 @@
-// G1 커플 잡기 — 3×3 굴뚝에서 튀어나오는 커플 아이템을 친다. 30초. 산타·솔로 친구를 치면 감점.
-// 사람(커플)이 아니라 커플 아이템을 친다 (DESIGN.md 1장 "커플 혐오" 무드 피하기).
+// G1 커플 잡기 — 3×3 굴뚝에서 튀어나오는 커플을 친다. 30초. 산타·솔로 친구를 치면 감점.
+// 잡을 건 커플 하나뿐이라 헷갈리지 않는다. 맞은 커플은 절규하는 표정(couple_hit)으로 바뀐다.
 // 그림은 DESIGN.md 6장 규칙의 도트 PNG (1도트 = 1px 원본, 화면 2배). 파일 이름은 13.4 snake_case.
 // 점수 = 맞힌 수 − 감점 (0 미만이면 0). 끝나면 submitScore 만 부른다 → 공통 결과 화면 (docs/contract.md, maxScore 40).
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -17,18 +17,14 @@ const HOLES = 9;
 const PENALTY_CHANCE = 0.25;
 const HIT_SHOW_MS = 450;
 const JOLT_MS = 300;
-const SPRITE_SIZE = 64; // 32도트 × 2배
 const FX_SIZE = 32; // 16도트 × 2배
 
 // 그림 이름은 client/src/assets/README.md 의 couple-catch/ 표와 같다
-const TARGETS = [
-  { name: 'heart_balloon', fallback: '🎈', alt: '하트 풍선', points: 1 },
-  { name: 'couple_ring', fallback: '💍', alt: '커플링', points: 1 },
-  { name: 'couple_mug', fallback: '☕', alt: '커플 머그컵', points: 1 },
-];
+// size = 원본 도트 폭 × 2배 (px)
+const TARGETS = [{ name: 'couple', fallback: '💑', alt: '커플', points: 1, size: 80 }];
 const PENALTIES = [
-  { name: 'santa', fallback: '🎅', alt: '산타', points: -1 },
-  { name: 'solo_friend', fallback: '🧍', alt: '솔로 친구', points: -1 },
+  { name: 'santa', fallback: '🎅', alt: '산타', points: -1, size: 64 },
+  { name: 'solo_friend', fallback: '🧍', alt: '솔로 친구', points: -1, size: 64 },
 ];
 
 // 시간이 지날수록 더 자주, 더 짧게 나온다 (30초에 커플 40마리 안팎)
@@ -47,7 +43,7 @@ function Sprite({ item, hit }) {
   const body = hit && assetUrl(hitName) ? hitName : `couple-catch/${item.name}`;
   return (
     <span className="cc-pit">
-      <Asset name={body} fallback={item.fallback} size={SPRITE_SIZE} alt={item.alt} className="cc-sprite is-pixel" />
+      <Asset name={body} fallback={item.fallback} size={item.size} alt={item.alt} className="cc-sprite is-pixel" style={{ height: 'auto' }} />
     </span>
   );
 }
@@ -198,7 +194,7 @@ function CoupleCatchGame() {
             {h && <Sprite item={h.item} hit={h.hit} />}
             {/* 굴뚝은 캐릭터 앞에 그린다. 그림이 없을 때의 🎁 자리표시는 캐릭터와 겹치므로 빈 구멍에만 */}
             {(!h || assetUrl('couple-catch/hole')) && (
-              <Asset name="couple-catch/hole" fallback="🎁" size={SPRITE_SIZE} className="cc-chimney is-pixel" style={{ height: 'auto' }} />
+              <Asset name="couple-catch/hole" fallback="🎁" size={64} className="cc-chimney is-pixel" style={{ height: 'auto' }} />
             )}
             {h?.hit && <HitFx bad={h.item.points < 0} />}
           </button>

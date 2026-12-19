@@ -79,45 +79,63 @@ function png(g, file, { outlined = true, scale = 1 } = {}) {
   ]));
 }
 
-// ── 하트 풍선 ──
-{
-  const g = new Grid(32, 32);
-  for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) {
-    const nx = (x + 0.5 - 16) / 8.5, ny = -(y + 0.5 - 12) / 8.5;
+// ── 커플 (잡는 대상) ── 40×32. 남녀가 큰 하트를 같이 안고 있다. scream 이면 절규하는 표정 (_hit)
+function drawCouple(scream) {
+  const g = new Grid(40, 32);
+  // 몸: 남자 초록 스웨터, 여자 흰 스웨터 (하트 빨강이 묻히지 않게)
+  g.rect(3, 19, 18, 31, 'G');
+  g.rect(21, 19, 36, 31, 'W');
+  g.rect(33, 20, 36, 31, 'a');                      // 여자 스웨터 음영
+  // 여자 긴 머리 (얼굴 뒤로 어깨까지)
+  g.rect(20, 4, 37, 24, 'M');
+  // 얼굴
+  g.disc(11, 11, 7.5, 'T');
+  g.disc(28.5, 11.5, 7.5, 'T');
+  // 남자 머리: 위로 덮고 앞머리 옆으로
+  g.art(3, 1, [
+    '...MMMMMMMMM...',
+    '.MMMMMMMMMMMMM.',
+    'MMMMMMMMMMMMMMM',
+    'MMMMMMMMMMMMMMM',
+    'MMMMMMMMMMMMMMM',
+    'MM.....MMMMMMMM',
+    'M.........MMMM.',
+  ]);
+  // 여자 앞머리 + 귀걸이
+  g.art(21, 2, [
+    '..MMMMMMMMMMMM..',
+    '.MMMMMMMMMMMMMMM',
+    'MMMMMMMMMMMMMMMM',
+    'MMMMMMM...MMMMMM',
+    'MMM..........MMM',
+  ]);
+  g.set(36, 15, 'R');
+  if (!scream) {
+    // 웃는 눈·볼·입
+    for (const [x, y] of [[8, 10], [13, 10], [25, 11], [31, 11]]) { g.rect(x, y, x, y + 1, 'K'); }
+    for (const [x, y] of [[6, 13], [15, 13], [23, 14], [33, 14]]) g.set(x, y, 'R');
+    g.art(9, 14, ['M...M', '.MMM.']);
+    g.art(26, 15, ['M...M', '.MMM.']);
+  } else {
+    // 절규: 눈 동그랗게, 입 크게 벌리고, 두 손으로 볼을 감싼다, 식은땀
+    for (const [x, y] of [[8, 9], [13, 9], [25, 10], [31, 10]]) { g.rect(x - 1, y, x, y + 1, 'W'); g.set(x, y + 1, 'K'); }
+    g.art(9, 12, ['.KKK.', 'KKKKK', 'KKRKK', 'KKRKK', '.KKK.']);
+    g.art(26, 13, ['.KKK.', 'KKKKK', 'KKRKK', 'KKRKK', '.KKK.']);
+    for (const [x, y] of [[6, 7], [12, 7], [23, 8], [30, 8]]) g.rect(x, y, x + 2, y, 'M'); // 놀라 치켜뜬 눈썹
+    g.art(1, 4, ['L', 'L', 'LL']);                       // 식은땀
+    g.art(38, 5, ['L', 'L', 'LL']);
+  }
+  // 둘이 같이 안은 큰 하트 + 하트를 잡은 손
+  for (let y = 0; y < 32; y++) for (let x = 0; x < 40; x++) {
+    const nx = (x + 0.5 - 20) / 6.5, ny = -(y + 0.5 - 25.5) / 6.5;
     if ((nx * nx + ny * ny - 1) ** 3 - nx * nx * ny ** 3 <= 0) g.set(x, y, 'R');
   }
-  g.art(9, 6, ['WW', 'W.', 'W.']);              // 반짝임
-  g.art(14, 22, ['.RR.', 'RRRR']);               // 매듭
-  for (let y = 24; y < 32; y++) g.set(16 + (y % 4 < 2 ? 0 : 1), y, 'a'); // 끈
-  png(g, 'heart_balloon.png');
+  g.art(15, 22, ['WW', 'W.']);
+  g.rect(11, 25, 13, 27, 'T'); g.rect(27, 25, 29, 27, 'T');
+  return g;
 }
-
-// ── 커플링 ── 금반지 두 개가 겹쳐 있고 위에 보석
-{
-  const g = new Grid(32, 32);
-  const left = (x, y) => true;
-  g.ring(12, 19, 5, 7.5, 'Y', left);
-  g.ring(20, 19, 5, 7.5, 'Y');
-  g.ring(12, 19, 5, 7.5, 'Y', (x, y) => x >= 17 && y >= 19); // 왼쪽 반지가 오른쪽 반지 앞을 지나간다 (얽힘)
-  g.ring(12, 19, 5, 6, 'T', (x, y) => y > 20);    // 음영
-  g.ring(20, 19, 5, 6, 'T', (x, y) => y > 20 && x > 17);
-  for (const cx of [12, 20]) g.art(cx - 2, 8, ['..W..', '.LLL.', 'LLBLL', '.LBL.', '..B..']);
-  png(g, 'couple_ring.png');
-}
-
-// ── 커플 머그컵 ── 하트가 그려진 흰 머그 + 김
-{
-  const g = new Grid(32, 32);
-  g.ring(23, 18, 3, 5.5, 'W', (x) => x >= 22);   // 손잡이
-  g.rect(6, 10, 22, 28, 'W');
-  g.rect(20, 11, 22, 28, 'a');                    // 오른쪽 음영
-  g.rect(6, 10, 22, 11, 'N');                     // 커피
-  g.rect(7, 10, 21, 10, 'M');
-  g.rect(7, 28, 21, 28, 'a');                     // 바닥
-  g.art(10, 15, ['.RR.RR.', 'RRRRRRR', 'RRRRRRR', '.RRRRR.', '..RRR..', '...R...']); // 하트
-  g.art(9, 2, ['.L...L..', 'L...L...', '.L...L..', '..L...L.', '.L...L..']); // 김
-  png(g, 'couple_mug.png');
-}
+png(drawCouple(false), 'couple.png');
+png(drawCouple(true), 'couple_hit.png');
 
 // ── 산타 (감점) ──
 {
