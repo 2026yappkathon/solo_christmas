@@ -5,6 +5,13 @@
 
 <!-- 새 블록은 이 줄 바로 아래에 넣는다 -->
 
+## 2026-12-19 14:21 동현 — 커플템 부수기 에셋 파일명 snake_case 로 정정
+- **Branch/Worktree**: `main`
+- **Changed**: `client/src/features/couple-slice/game.js` · `client/src/assets/README.md` 커플템 부수기 칸 — 하이픈 이름 7개를 밑줄로
+- **Verified**: `npm run verify` 통과(단위 58). 그림 파일이 아직 없어 화면은 이모지 그대로
+- **Next**: 소현 — 커플템 부수기 그림은 이 이름으로: `item_ring` · `item_letter` · `item_chocolate` · `item_bouquet` · `item_photo` · `penalty_tree` · `penalty_santa` (`client/src/assets/couple-slice/`). 앞서 13:24 handoff·이슈 #2 에 적은 하이픈 이름(`item-ring` 등)은 쓰지 않는다
+- **Blocker/Note**: DESIGN.md 13.4(D11) 에 맞춘 것. 입장 9칸 그림 이름(`entry/cup-ramen` 등)은 아직 하이픈이고 README 에 없다
+
 ## 2026-12-19 14:10 [Claude] T31 공유 — 트리·순위·칭호·게임 결과
 - **Branch/Worktree**: ~/playground/hackathon-starter-mvp (feature/mvp → origin main)
 - **Changed**: ui/share.js·ShareButton·tree-image.js·tree-layout.js, 꾸미기·트리 구경·랭킹·완성·결과 화면, App.jsx 해시 ?쿼리 무시
