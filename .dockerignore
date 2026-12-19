@@ -1,0 +1,9 @@
+node_modules
+client/dist
+server/build
+server/.gradle
+server/.kotlin
+.git
+.env
+.env.*
+!.env.example

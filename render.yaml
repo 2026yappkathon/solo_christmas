@@ -1,0 +1,12 @@
+# Render 블루프린트: main 에 push 하면 Dockerfile 로 다시 빌드·배포한다.
+# API 키 같은 비밀값은 여기 쓰지 않는다. Render 대시보드 Environment 에 넣는다.
+services:
+  - type: web
+    name: solo-christmas
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: PORT
+        value: "8080"

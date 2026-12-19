@@ -25,7 +25,9 @@ Node 22.9 이상, JDK 21. Claude Code 를 쓰면 이 폴더에서 `claude` 를 �
 | 그 다음 | 전원 | `git pull` → `/claim T1` (각자 다른 태스크) |
 | 작업 중 | 각자 | 내 feature 파일만 고친다. 30분 안에 `/ship` |
 | 계약·공용 파일 변경 | 바꾼 사람 | `contract:` 커밋 + `/handoff` |
-| 마감 -2시간 | 전원 | 기능 동결 → `/demo-check` → 녹화·제출 (`docs/demo.md`) |
+| 첫 1시간 안 | 한 명 | Render 배포 경로 뚫기 (`docs/demo.md` 배포) — 빈 화면이라도 공개 URL 먼저 |
+| 세션 닫기 전 | 각자 | `/export` 로 AI 대화 기록 저장 (제출물) |
+| 마감 -2시간 | 전원 | 기능 동결 → `/demo-check` → 보고서·대화 기록 zip·URL 제출 (`docs/demo.md`) |
 
 ## 규칙 다섯 줄
 
