@@ -1,4 +1,6 @@
 /* 게임 설명. 시트 모양은 components/BottomSheet, 여기는 위치와 본문만. */
-.howto-open { position: fixed; top: calc(var(--space-2) + env(safe-area-inset-top)); right: max(var(--layout-side), env(safe-area-inset-right)); z-index: var(--z-header); }
+/* 게임 HUD 오른쪽 끝(SOLO 칸 자리) 위에 얹힌다. HUD 가 없는 게임은 위 오른쪽 48px 를 비워 둔다. */
+.howto-frame { position: relative; }
+.howto-open { position: absolute; top: var(--space-3); right: 0; z-index: var(--z-header); }
 .howto-steps { max-inline-size: var(--measure); padding-left: var(--space-6); display: grid; gap: var(--space-2); }
 .howto-scoring { max-inline-size: var(--measure); margin-top: var(--space-4); color: var(--color-text-muted); }
