@@ -34,7 +34,7 @@ export default function Landing({ onStart }) {
         <div className="landing__logo">
           <Asset name="common/logo" fallback="🎄" size={72} alt="" />
           <h1 className="landing__title">솔로마스</h1>
-          <p className="landing__tagline">이번 크리스마스 본격 커플 지옥으로 보내기 게임이 시작된다!</p>
+          <p className="landing__tagline">이번 크리스마스! 본격적으로<br />커플을 지옥으로 보내는 게임이 시작된다!</p>
         </div>
       </div>
       {art && <img className="landing__art" src={art} alt="솔로 천국과 커플 지옥으로 갈라지는 이정표 앞에 선 솔로" draggable={false} />}
