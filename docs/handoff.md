@@ -11,6 +11,12 @@
 - **Verified**: 서버 테스트 · 단위 51 · Docker e2e 26/26 · 390px 스크린샷 확인
 - **Next**: 소현 — 상단 nav 가로 넘침·`.error` 빨간 16px(style.css), 아이콘 SVG(8.5) 오면 glyph → icon 교체, Asset 이모지 자리표시(5.4 위반) 정리
 - **Blocker/Note**: D3 어긴 곳 — 산타 지도는 벡터 1px 선(2배 도트 아님), 솔로 찾기 배경 SVG 는 무대 폭에 맞춰 늘어남, 단어 자모 키 폭 ~28px·간격 12px(10키가 320px 에 안 들어감), 게임 화면 100dvh 미적용(nav 때문)
+## 2026-12-19 14:02 [Claude] T30 꾸미기 도트 자리표시 · DESIGN.md 충돌 문의
+- **Branch/Worktree**: ~/playground/hackathon-starter-mvp (feature/mvp → origin main)
+- **Changed**: client/src/assets/tree/*.svg 12개(DESIGN 팔레트·아웃라인), TreeView 장식 크기 16도트 정수 배율·카드 폭 비율
+- **Verified**: Docker e2e 26/26 · 폰 스크린샷으로 구경·꾸미기 확인
+- **Next**: #2 에서 소현 답 받기 — ① T25 증서를 Canvas 솔로 인증서로 다시(칭호 자리) ② 순위 안착 M8 px-climb
+- **Blocker/Note**: T25(그라데이션 메달·명조·반짝임·DOM 증서)는 DESIGN.md v1.0 [NEVER] 위반 상태로 남아 있다
 
 ## 2026-12-19 13:53 동현 — 계약: couple-slice maxScore 40 → 100
 - **Branch/Worktree**: `main`
