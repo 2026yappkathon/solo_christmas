@@ -70,9 +70,15 @@ class GameStore(@Value("\${DEMO_MODE:true}") val demoMode: Boolean) {
         if (demoMode) seedDemoPlayers()
     }
 
-    fun isOpen(opensAt: ZonedDateTime) = demoMode || !ZonedDateTime.now().isBefore(opensAt)
+    // 지금 시각. 트리 마감 테스트(TreeClosingTest)가 시각을 바꿔 끼우려고 열어 둔다. 운영 코드는 바꾸지 않는다.
+    internal var now: () -> ZonedDateTime = { ZonedDateTime.now() }
 
-    fun isClosed(closesAt: ZonedDateTime) = !demoMode && !ZonedDateTime.now().isBefore(closesAt)
+    fun isOpen(opensAt: ZonedDateTime) = demoMode || !now().isBefore(opensAt)
+
+    fun isClosed(closesAt: ZonedDateTime) = !demoMode && !now().isBefore(closesAt)
+
+    // 트리를 바꾸는 동작(사기·달기·옮기기·떼기·끼우기·이름 짓기)은 모두 이 검사를 먼저 거친다.
+    private fun requireTreeEditable() = require(!isClosed(TREE_CLOSES_AT)) { "트리 꾸미기가 끝났습니다" }
 
     fun join(rawNickname: String?): Player {
         val nickname = rawNickname?.trim().orEmpty()
@@ -149,6 +155,7 @@ class GameStore(@Value("\${DEMO_MODE:true}") val demoMode: Boolean) {
     // 앞뒤 공백은 지우고, 비우면 기본 이름으로 돌아간다.
     @Synchronized
     fun renameTree(playerId: String, rawName: String?) {
+        requireTreeEditable()
         val name = rawName?.trim().orEmpty()
         require(name.codePointCount(0, name.length) <= TREE_NAME_MAX_LENGTH) { "트리 이름은 ${TREE_NAME_MAX_LENGTH}자까지입니다" }
         if (name.isEmpty()) treeNames.remove(playerId) else treeNames[playerId] = name
@@ -159,6 +166,7 @@ class GameStore(@Value("\${DEMO_MODE:true}") val demoMode: Boolean) {
 
     @Synchronized
     fun buy(playerId: String, itemId: String?) {
+        requireTreeEditable()
         val item = item(itemId)
         require(isOpen(TREE_OPENS_AT)) { "아직 트리를 꾸밀 시간이 아닙니다" }
         require(item.kind == KIND_ORNAMENT || item.itemId !in owned(playerId)) { "이미 가지고 있습니다: ${item.name}" }
@@ -169,6 +177,7 @@ class GameStore(@Value("\${DEMO_MODE:true}") val demoMode: Boolean) {
     // 고정 자리에 가진 품목을 끼운다. itemId 가 null 이면 비운다 (나무는 비울 수 없다).
     @Synchronized
     fun equip(playerId: String, slot: String, itemId: String?) {
+        requireTreeEditable()
         require(slot in SLOTS) { "없는 자리: $slot (${SLOTS.joinToString()})" }
         require(isOpen(TREE_OPENS_AT)) { "아직 트리를 꾸밀 시간이 아닙니다" }
         val mine = equipped.getOrPut(playerId) { ConcurrentHashMap() }
@@ -186,6 +195,7 @@ class GameStore(@Value("\${DEMO_MODE:true}") val demoMode: Boolean) {
     // 보관함에 있으면 그것을 달고, 없으면 사서 단다 (상점이 생기기 전 계약과 호환). 자유 장식만 단다.
     @Synchronized
     fun addOrnament(playerId: String, itemId: String?, x: Double?, y: Double?) {
+        requireTreeEditable()
         val item = item(itemId)
         require(item.kind == KIND_ORNAMENT) { "${item.name} 은(는) 고정 자리 품목입니다. PUT /api/tree/{playerId}/slots/${item.kind} 로 끼웁니다" }
         require(x != null && y != null && x in 0.0..1.0 && y in 0.0..1.0) { "x, y 는 0~1 사이여야 합니다" }
@@ -196,6 +206,7 @@ class GameStore(@Value("\${DEMO_MODE:true}") val demoMode: Boolean) {
 
     @Synchronized
     fun moveOrnament(playerId: String, index: Int, x: Double?, y: Double?) {
+        requireTreeEditable()
         val placed = ornaments[playerId]
         require(placed != null && index in placed.indices) { "없는 장식 번호: $index" }
         require(x != null && y != null && x in 0.0..1.0 && y in 0.0..1.0) { "x, y 는 0~1 사이여야 합니다" }
@@ -205,6 +216,7 @@ class GameStore(@Value("\${DEMO_MODE:true}") val demoMode: Boolean) {
     // 뗀 장식은 보관함으로 돌아간다.
     @Synchronized
     fun removeOrnament(playerId: String, index: Int) {
+        requireTreeEditable()
         val placed = ornaments[playerId]
         require(placed != null && index in placed.indices) { "없는 장식 번호: $index" }
         placed.removeAt(index)
