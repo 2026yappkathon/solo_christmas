@@ -6,10 +6,15 @@ const POINTS_PER_EXTRA_ATTEMPT = 5;
 const SECONDS_PER_POINT = 3;
 
 const EARTH_RADIUS_KM = 6371;
-// 남한 안에서 가장 먼 시군구 사이가 대략 이 정도라 이 거리부터는 모두 가장 파란색으로 칠한다.
-const FARTHEST_KM = 500;
-const RED_HUE = 0;
-const BLUE_HUE = 240;
+// 가까울수록 뜨겁게 칠하는 5단계. 색은 DESIGN.md 3.1 팔레트 안에서만 고른다 (지도 path 의 fill 로 바로 쓴다).
+// maxKm = 그 단계에 드는 최대 거리. 남한 안 가장 먼 시군구 사이가 약 500km 라 300km 넘으면 모두 마지막 단계.
+export const DISTANCE_STEPS = [
+  { maxKm: 30, color: 'var(--px-red-500)' },
+  { maxKm: 80, color: 'var(--px-yellow-400)' },
+  { maxKm: 160, color: 'var(--px-green-400)' },
+  { maxKm: 300, color: 'var(--px-blue-500)' },
+  { maxKm: Infinity, color: 'var(--px-blue-200)' },
+];
 
 // 시군구 code 앞 2자리 → 시·도 이름. 지도 데이터(통계청 SGIS 2018)와 같은 시점의 이름을 쓴다.
 export const PROVINCE_NAMES = {
@@ -53,14 +58,13 @@ export function haversineKm(a, b) {
   return 2 * EARTH_RADIUS_KM * Math.asin(Math.sqrt(h));
 }
 
-// 가까울수록 빨강(0), 멀수록 파랑(240).
-export function distanceHue(km) {
-  const ratio = Math.min(Math.max(km / FARTHEST_KM, 0), 1);
-  return Math.round(RED_HUE + (BLUE_HUE - RED_HUE) * ratio);
+// 가까울수록 0(빨강), 멀수록 마지막 단계(연한 파랑).
+export function distanceStep(km) {
+  return DISTANCE_STEPS.findIndex((step) => km <= step.maxKm);
 }
 
 export function distanceColor(km) {
-  return `hsl(${distanceHue(km)}, 80%, 55%)`;
+  return DISTANCE_STEPS[distanceStep(km)].color;
 }
 
 // attempts = 정답을 맞힌 시도까지 포함한 총 시도 수, seconds = 지도가 뜬 뒤 맞힐 때까지 걸린 초.

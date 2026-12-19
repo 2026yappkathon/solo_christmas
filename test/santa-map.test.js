@@ -6,8 +6,9 @@ import {
   MAX_SCORE,
   PROVINCE_NAMES,
   byDistance,
+  DISTANCE_STEPS,
   distanceColor,
-  distanceHue,
+  distanceStep,
   formatElapsed,
   haversineKm,
   provinceCode,
@@ -51,10 +52,13 @@ test('하버사인 거리 — 같은 곳은 0, 서울 종로구–부산 해운�
 });
 
 test('가까울수록 빨강, 멀수록 파랑', () => {
-  assert.equal(distanceHue(0), 0);
-  assert.equal(distanceHue(10_000), 240);
-  assert.ok(distanceHue(50) < distanceHue(200));
-  assert.equal(distanceColor(0), 'hsl(0, 80%, 55%)');
+  assert.equal(distanceStep(0), 0);
+  assert.equal(distanceStep(10_000), DISTANCE_STEPS.length - 1);
+  assert.ok(distanceStep(50) < distanceStep(200));
+  assert.equal(distanceColor(0), 'var(--px-red-500)');
+  assert.equal(distanceColor(10_000), 'var(--px-blue-200)');
+  // DESIGN.md 3.1 팔레트 밖의 색은 쓰지 않는다.
+  for (const { color } of DISTANCE_STEPS) assert.match(color, /^var\(--px-[a-z]+-\d{3}\)$/);
 });
 
 test('시도 기록은 가까운 순', () => {

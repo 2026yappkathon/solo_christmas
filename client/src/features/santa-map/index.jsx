@@ -1,7 +1,9 @@
 // G5 산타 배달지 찾기 — 시군구 실제 경계 지도에서 정답 지역을 눌러 맞힌다.
 // 지도 위에는 글자를 쓰지 않는다 (누를 곳을 가리지 않게). 이름·거리는 위쪽 한 줄과 시도 기록 목록에만 나온다.
 import { useEffect, useRef, useState } from 'react';
-import Asset from '../../ui/Asset.jsx';
+import Badge from '../../components/Badge/Badge.jsx';
+import Button from '../../components/Button/Button.jsx';
+import Hud from '../../components/Hud/Hud.jsx';
 import SaveScoreButton from '../../ui/SaveScoreButton.jsx';
 import { byDistance, distanceColor, formatElapsed, scoreFor } from './game.js';
 import { buildMap, distanceKm } from './map-data.js';
@@ -18,6 +20,18 @@ const WHEEL_ZOOM_STEP = 1.2;
 // 이만큼 넘게 움직이면 지도 이동으로 보고 클릭(시도)으로 치지 않는다.
 const DRAG_THRESHOLD_PX = 6;
 const TICK_MS = 1000;
+// 정답 칸 색. 거리 단계 색(DISTANCE_STEPS)과 겹치지 않는 팔레트 흰색.
+const ANSWER_COLOR = 'var(--px-white-100)';
+const HANGUL_START = 0xac00;
+const HANGUL_END = 0xd7a3;
+const FINAL_CONSONANT_COUNT = 28;
+
+// "홍천군이었어요" / "중구였어요" — 마지막 글자 받침에 맞춘다.
+function wasParticle(word) {
+  const code = word.charCodeAt(word.length - 1);
+  const hasFinal = code >= HANGUL_START && code <= HANGUL_END && (code - HANGUL_START) % FINAL_CONSONANT_COUNT !== 0;
+  return hasFinal ? '이었어요' : '였어요';
+}
 
 export default function SantaMap() {
   return (
@@ -40,7 +54,7 @@ function SantaMapGame() {
   }, []);
 
   if (error) return <p className="error">지도를 불러오지 못했어요: {error}</p>;
-  if (!map) return <p className="sm-loading">지도를 펴는 중…</p>;
+  if (!map) return <p className="sm-loading">지도를 펴는 중...</p>;
   return <Game map={map} />;
 }
 
@@ -60,6 +74,8 @@ function Game({ map }) {
   const attempts = guesses.length;
   const seconds = Math.floor(((endedAt ?? now) - startedAt) / 1000);
   const score = scoreFor(attempts, seconds, status === 'won');
+  // HUD 점수: 진행 중이면 "다음에 누른 곳이 정답일 때 받을 점수"라 시간이 흐르면 줄어든다.
+  const hudScore = status === 'playing' ? scoreFor(attempts + 1, seconds, true) : score;
   const { width, height } = map;
   const regionByCode = (code) => map.regions.find((r) => r.code === code);
   const guessOf = (code) => guesses.find((g) => g.code === code);
@@ -135,7 +151,7 @@ function Game({ map }) {
   }, [width, height]);
 
   function fillOf(region) {
-    if (region.code === answer.code && status !== 'playing') return 'var(--sm-answer)';
+    if (region.code === answer.code && status !== 'playing') return ANSWER_COLOR;
     const tried = guessOf(region.code);
     return tried ? distanceColor(tried.km) : undefined;
   }
@@ -146,16 +162,12 @@ function Game({ map }) {
 
   return (
     <section className="sm">
+      <Hud score={hudScore} seconds={seconds} timeKind="elapsed" hide={{ solo: true }} />
       <p className="sm-question">
-        <Asset name="santa-map/santa" fallback="🎅" size={40} alt="산타" />
-        <span>
-          산타가 <strong>{answer.label}</strong>에 선물을 배달해야 해요
-        </span>
+        산타가 <strong>{answer.label}</strong>에 선물을 배달해야 해요
       </p>
       <p className="sm-status">
-        <span className="sm-count">
-          <span aria-label="걸린 시간">{formatElapsed(seconds)}</span> · 시도 {attempts}
-        </span>
+        <span className="sm-count">시도 {attempts}</span>
         <span className="sm-pointed" aria-live="polite">
           {pointed ? (
             <>
@@ -163,28 +175,26 @@ function Game({ map }) {
               {pointed.tried && pointed.tried.code !== answer.code && ` · 정답에서 ${Math.round(pointed.tried.km)}km`}
             </>
           ) : (
-            '지도에서 지역을 눌러 배달지를 골라요'
+            '지도에서 지역을 눌러 골라요'
           )}
         </span>
-        {status === 'playing' && (
-          <button type="button" className="sm-giveup" onClick={() => finish('gaveUp')}>
-            포기하기
-          </button>
-        )}
       </p>
 
       {status !== 'playing' && (
         <div className="sm-end">
           {status === 'won' ? (
-            <p>
-              <Asset name="santa-map/gift" fallback="🎁" size={40} alt="선물" />
-              {attempts}번 · {formatElapsed(seconds)} 만에 배달 성공! {score}점
-            </p>
+            <>
+              <Badge size="m" variant="accent">CLEAR!</Badge>
+              <p>산타보다 손이 빨라요. {attempts}번 · {formatElapsed(seconds)} 만에 찾았어요.</p>
+            </>
           ) : (
-            <p>
-              <Asset name="santa-map/sled" fallback="🛷" size={40} alt="썰매" />
-              배달 포기… 정답은 {answer.label}. 0점
-            </p>
+            <>
+              <Badge size="m" variant="muted">아깝다</Badge>
+              <p>
+                정답은 {answer.label}
+                {wasParticle(answer.label)}. 눈사람도 한 번에는 못 쌓아요.
+              </p>
+            </>
           )}
           <SaveScoreButton gameId={GAME_ID} score={score} />
         </div>
@@ -192,15 +202,15 @@ function Game({ map }) {
       <div className="sm-layout">
         <div className="sm-map-col">
           <div className="sm-toolbar">
-            <button type="button" onClick={() => zoomButton(ZOOM_STEP)} disabled={view.k >= MAX_ZOOM} aria-label="확대">
-              +
-            </button>
-            <button type="button" onClick={() => zoomButton(1 / ZOOM_STEP)} disabled={view.k <= MIN_ZOOM} aria-label="축소">
-              −
-            </button>
-            <button type="button" onClick={() => setView(INITIAL_VIEW)} disabled={view === INITIAL_VIEW}>
+            <Button variant="icon" glyph="+" onClick={() => zoomButton(ZOOM_STEP)} disabled={view.k >= MAX_ZOOM}>
+              확대
+            </Button>
+            <Button variant="icon" glyph="-" onClick={() => zoomButton(1 / ZOOM_STEP)} disabled={view.k <= MIN_ZOOM}>
+              축소
+            </Button>
+            <Button variant="secondary" onClick={() => setView(INITIAL_VIEW)} disabled={view === INITIAL_VIEW}>
               처음
-            </button>
+            </Button>
             <span className="sm-hint">드래그로 이동</span>
           </div>
           <svg
@@ -243,6 +253,13 @@ function Game({ map }) {
             </g>
           </svg>
           <small className="sm-credit">지도: 통계청 SGIS 2018 (이후 행정구역 변경은 반영 안 됨)</small>
+          {status === 'playing' && (
+            <div className="sm-giveup">
+              <Button variant="secondary" block onClick={() => finish('gaveUp')}>
+                포기하기
+              </Button>
+            </div>
+          )}
         </div>
 
         <aside className="sm-log">
@@ -253,7 +270,7 @@ function Game({ map }) {
             <ol>
               {byDistance(guesses).map((g) => (
                 <li key={g.code} onMouseEnter={() => setHoverCode(g.code)} onMouseLeave={() => setHoverCode(null)}>
-                  <span className="sm-chip" style={{ background: g.code === answer.code ? 'var(--sm-answer)' : distanceColor(g.km) }} />
+                  <span className="sm-chip" aria-hidden="true" style={{ background: g.code === answer.code ? ANSWER_COLOR : distanceColor(g.km) }} />
                   <span className="sm-name">{g.label}</span>
                   <span className="sm-km">{g.code === answer.code ? '정답' : `${Math.round(g.km)}km`}</span>
                 </li>
