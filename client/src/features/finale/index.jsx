@@ -5,15 +5,11 @@ import { useEffect, useState } from 'react';
 import { api } from '../../api.js';
 import { forgetIfPlayerGone } from '../../player.js';
 import JoinLine from '../../ui/JoinLine.jsx';
-import TreeView from '../../ui/TreeView.jsx';
-import Emblem, { glyphFor } from '../../ui/Emblem.jsx';
+import Certificate, { heroOf } from '../../ui/Certificate.jsx';
 import ShareButton from '../../ui/ShareButton.jsx';
 import { shareUrl } from '../../ui/share.js';
-import Name from '../../ui/Name.jsx';
 
 export const meta = { title: '완성', order: 70 };
-
-const EVENT_DATE = '2026년 12월 24일';
 
 export default function Finale() {
   const [playerId, setPlayerId] = useState(() => localStorage.getItem('playerId'));
@@ -54,7 +50,7 @@ export default function Finale() {
   if (error) return <section><h1>완성</h1><p className="error">{error}</p></section>;
   if (!awards || !tree) return <section><h1>완성</h1><p>칭호 짓는 중…</p></section>;
 
-  const { record, titles, aiTitle } = awards;
+  const { record } = awards;
   // 장식 = 자유 장식 + 꼭대기·아래 자리에 끼운 것 (나무 자체는 늘 있으므로 세지 않는다).
   const decorations = tree.ornaments.length + (tree.slots?.topper ? 1 : 0) + (tree.slots?.base ? 1 : 0);
   if (decorations === 0 && !treeClosed) {
@@ -68,72 +64,21 @@ export default function Finale() {
       </section>
     );
   }
-  const gameTitle = (gameId) => games.find((g) => g.gameId === gameId)?.title ?? gameId;
-  const rows = [
-    ['한 게임', `${record.gamesPlayed} / ${games.length || 5}개`],
-    ['판 수', `${record.plays}판`],
-    ['모은 포인트', `${record.totalPoints}`],
-    ['최고 등수', record.bestRank ? `${gameTitle(record.bestRank.gameId)} ${record.bestRank.rank}위` : '—'],
-    ['단 장식', `${record.ornaments}개`],
-  ];
-
-  // 큰 메달은 AI 가 지은 나만의 칭호. AI 가 실패하면 받은 칭호 첫 번째를 쓴다.
-  const hero = aiTitle ? { name: aiTitle.name, glyph: '★' } : titles[0] && { name: titles[0].name, glyph: glyphFor(titles[0].id) };
+  const hero = heroOf(awards);
 
   return (
     <section>
       <h1>메리 크리스마스, {record.nickname}</h1>
 
-      <article aria-label="기록증" className="certificate">
-        <h2>기록증</h2>
-
-        {hero && (
-          <div aria-label={aiTitle ? '나만의 칭호' : undefined}>
-            <Emblem name={hero.name} glyph={hero.glyph} size="large" shine />
-            {aiTitle && <p className="certificate__line">{aiTitle.line}</p>}
-          </div>
-        )}
-
-        <p className="certificate__name"><Name nickname={record.nickname} tag={record.tag} /></p>
-        <p className="certificate__text">위 사람은 2026년 솔로 크리스마스 밤을 끝까지 지켜 냈기에 이 증서를 드립니다.</p>
-
-        <ul aria-label="받은 칭호" className="certificate__titles">
-          {titles.map((t) => (
-            <li key={t.id}>
-              <Emblem glyph={glyphFor(t.id)} metal={t.id.startsWith('champion-') ? 'gold' : 'silver'} />
-              <strong>{t.name}</strong>
-              <small>{t.reason}</small>
-            </li>
-          ))}
-        </ul>
-
-        <dl>
-          {rows.map(([k, v]) => (
-            <div key={k} style={{ display: 'contents' }}>
-              <dt>{k}</dt>
-              <dd>{v}</dd>
-            </div>
-          ))}
-        </dl>
-
-        <div className="certificate__tree">
-          <p className="certificate__tree-name" data-testid="tree-name">{tree.name}</p>
-          <TreeView slots={tree.slots} ornaments={tree.ornaments} maxWidth={240} label="내 트리" />
-        </div>
-
-        <div className="certificate__footer">
-          <p className="certificate__date">{EVENT_DATE}</p>
-          <span className="certificate__stamp" aria-label="솔로 인증 도장">솔로<br />인증</span>
-        </div>
-      </article>
+      <Certificate awards={awards} tree={tree} games={games} />
 
       {hero && (
         <div style={{ display: 'grid', justifyItems: 'center', gap: 8, margin: '16px 0' }}>
           <ShareButton makeData={() => ({
             title: '솔로 크리스마스',
-            text: `오늘 밤 제 칭호는 '${hero.name}'이에요. 우리끼리도 꽤 재밌어요.`,
-            url: shareUrl('board'),
-          })}>칭호 공유하기</ShareButton>
+            text: `오늘 밤 제 칭호는 '${hero.name}'이에요. 제 기록증 보러 오세요.`,
+            url: shareUrl(`certificate?player=${playerId}`),
+          })}>기록증 공유하기</ShareButton>
         </div>
       )}
       <p style={{ textAlign: 'center' }}><a href="#/tree" style={{ color: 'var(--accent)' }}>← 트리 더 꾸미기</a></p>

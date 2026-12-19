@@ -169,6 +169,8 @@ POST 요청 `{ "playerId": "p_8f3a" }` → `{ "likes": 4, "likedByMe": true }`. 
 
 ## GET /api/awards/{playerId} — 칭호 · 기록증
 
+입장 없이 누구나 부를 수 있다 — 공유된 기록증 화면(`#/certificate?player=`)이 남의 기록증을 이것으로 그린다. `aiTitle` 은 같은 기록이면 서버가 저장해 둔 것을 돌려주므로 공유 화면을 여러 명이 열어도 Claude 를 다시 부르지 않는다.
+
 | 항목 | 값 |
 |---|---|
 | 담당 | 서버 (T12) |
