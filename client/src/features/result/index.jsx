@@ -141,7 +141,7 @@ export default function Result() {
       )}
       <ShareButton block makeData={() => ({
         title: '솔로 크리스마스',
-        text: `${title} ${result.score}점, ${result.rank}위예요. 우리끼리도 꽤 재밌어요.`,
+        text: `${title} ${result.score}점, ${result.rank}위예요. 한 판 같이 해요.`,
         url: shareUrl(result.gameId),
       })}>결과 공유하기</ShareButton>
       <a className="button button--secondary button--block u-px-box" href="#/board">

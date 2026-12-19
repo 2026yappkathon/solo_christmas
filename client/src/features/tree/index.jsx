@@ -72,7 +72,7 @@ export default function Tree() {
 
   function place(x, y) {
     if (!selected) {
-      setError('먼저 아래 장식 칸에서 달 장식을 고르세요');
+      setError('아래 장식 칸에서 달 장식을 먼저 골라 주세요');
       return;
     }
     send('/ornaments', 'POST', { itemId: selected, x, y });
@@ -94,7 +94,11 @@ export default function Tree() {
   return (
     <section>
       <h1>트리 꾸미기</h1>
-      <p>남은 포인트 <strong data-testid="available">{tree.points.available}</strong> · 단 장식 {tree.ornaments.length}개 · <a href="#/shop">상점</a>에서 더 사 올 수 있어요</p>
+      <p style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
+        <span>남은 포인트 <strong data-testid="available">{tree.points.available}</strong></span>
+        <span>단 장식 {tree.ornaments.length}개</span>
+        <a href="#/shop">상점 가기</a>
+      </p>
       {!treeOpen && <p style={{ color: 'var(--muted)' }}>{treeClosed ? '트리 꾸미기가 끝났어요. 이제 구경만 할 수 있어요.' : '트리는 22:00 에 열려요. 지금은 구경만 할 수 있어요.'}</p>}
 
       <form onSubmit={rename} style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', margin: '8px 0' }}>
@@ -152,19 +156,21 @@ export default function Tree() {
         {Object.keys(tree.inventory).length === 0 && <span style={{ color: 'var(--muted)' }}>보관함이 비었어요</span>}
       </div>
       <p style={{ color: 'var(--muted)' }}>
-        {selected ? `${nameOf(selected)}: 트리에서 달 자리를 누르세요` : '장식을 고르고 트리를 누르면 달려요'} · 단 장식은 끌어서 옮기고, 누르면 뗄 수 있어요
+        {selected ? `${nameOf(selected)}: 트리에서 달 자리를 눌러 주세요.` : '장식을 고르고 트리를 누르면 달려요.'}
+        <br />
+        단 장식은 끌어서 옮기고 누르면 뗄 수 있어요.
       </p>
       {error && <p className="error">{error}</p>}
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'center', margin: '16px 0' }}>
         <ShareButton makeData={async () => ({
           title: '솔로 크리스마스',
-          text: `${tree.name} 구경 와 주세요. 좋아요 하나면 트리 인기상에 한 발 가까워져요.`,
+          text: `${tree.name} 구경하고 좋아요 눌러 주세요.`,
           url: shareUrl(`trees?tree=${playerId}`),
           file: await treePng(tree),
         })}>내 트리 자랑하기</ShareButton>
         <Button variant="secondary" onClick={() => treePng(tree).then(download, (e) => setError(e.message))}>그림으로 저장</Button>
       </div>
-      <p style={{ textAlign: 'center' }}><a href="#/finale">다 꾸몄어요 → 완성</a></p>
+      <p style={{ textAlign: 'center' }}><a href="#/finale">다 꾸몄어요</a></p>
     </section>
   );
 }

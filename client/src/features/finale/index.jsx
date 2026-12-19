@@ -73,7 +73,7 @@ export default function Finale() {
       <section>
         <h1>아직 트리가 비어 있어요</h1>
         <Mascot line={MASCOT_LINES.emptyTree} />
-        <p>장식을 1개 이상 달면 트리가 완성되고 칭호와 기록증을 받아요.</p>
+        <p>장식을 하나만 달아도 칭호와 기록증을 받아요.</p>
         <p>
           <a href="#/shop">상점</a> · <a href="#/tree">트리 꾸미기</a>
         </p>

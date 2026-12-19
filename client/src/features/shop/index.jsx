@@ -85,7 +85,7 @@ export default function Shop() {
         </div>
       ))}
       {error && <p className="error">{error}</p>}
-      <p><a href="#/tree">꾸미러 가기 →</a></p>
+      <p><a href="#/tree">꾸미러 가기</a></p>
     </section>
   );
 }

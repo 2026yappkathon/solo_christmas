@@ -48,7 +48,7 @@ export default function Rankings() {
       </div>
 
       {error && <p className="error">{error}</p>}
-      {!ranking && !error && <p>불러오는 중…</p>}
+      {!ranking && !error && <p>불러오는 중...</p>}
       {ranking && (
         <table aria-label="순위" style={{ width: '100%', borderCollapse: 'collapse' }}>
           <thead>
@@ -69,7 +69,7 @@ export default function Rankings() {
       {me && (
         <ShareButton makeData={() => ({
           title: '솔로 크리스마스',
-          text: `${games.find((g) => g.gameId === gameId)?.title ?? gameId} ${me.rank}위, ${me.best}점 찍었어요. 우리끼리도 꽤 재밌어요.`,
+          text: `${games.find((g) => g.gameId === gameId)?.title ?? gameId} ${me.rank}위, ${me.best}점이에요. 한 판 같이 해요.`,
           url: shareUrl('board'),
         })}>내 순위 공유하기</ShareButton>
       )}

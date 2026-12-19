@@ -40,7 +40,7 @@ export default function Trees() {
       <h1>트리 구경</h1>
       {!playerId && <p style={{ color: 'var(--muted)' }}>입장하면 좋아요를 누를 수 있어요.</p>}
       {error && <p className="error">{error}</p>}
-      {!trees && !error && <p>불러오는 중…</p>}
+      {!trees && !error && <p>불러오는 중...</p>}
       {trees?.length === 0 && <p style={{ color: 'var(--muted)' }}>아직 꾸민 트리가 없어요.</p>}
       {focusId && trees && !trees.some((t) => t.playerId === focusId) && <p style={{ color: 'var(--muted)' }}>공유받은 트리는 아직 장식이 없어서 목록에 없어요.</p>}
       <ul style={{ listStyle: 'none', padding: 0, display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: 16 }}>

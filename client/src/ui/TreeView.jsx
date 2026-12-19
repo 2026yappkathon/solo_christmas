@@ -118,7 +118,7 @@ export default function TreeView({ slots = DEFAULT_SLOTS, ornaments, onPlace, on
             key={i}
             data-testid="ornament"
             aria-pressed={editable ? selected : undefined}
-            title={editable ? '끌어서 옮기기 · 눌러서 고르기' : undefined}
+            title={editable ? '끌어서 옮기고 눌러서 골라요' : undefined}
             onPointerDown={(event) => pointerDown(i, event)}
             onPointerMove={pointerMove}
             onPointerUp={pointerUp}
