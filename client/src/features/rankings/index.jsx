@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { api } from '../../api.js';
 import { getPlayerId } from '../../ui/player.js';
+import Name from '../../ui/Name.jsx';
 
 export const meta = { title: '랭킹', order: 80 };
 
@@ -72,7 +73,7 @@ function Row({ row, mine }) {
   return (
     <tr data-testid={mine ? 'my-rank' : undefined} style={mine ? { color: 'var(--accent)', fontWeight: 700 } : undefined}>
       <td>{row.rank}</td>
-      <td>{row.nickname}{mine ? ' (나)' : ''}</td>
+      <td><Name nickname={row.nickname} tag={row.tag} />{mine ? ' (나)' : ''}</td>
       <td style={{ textAlign: 'right' }}>{row.best}</td>
     </tr>
   );

@@ -15,6 +15,7 @@ data class BestRank(val gameId: String, val rank: Int)
 
 data class Record(
     val nickname: String,
+    val tag: String,
     val gamesPlayed: Int,
     val plays: Int,
     val totalPoints: Int,
@@ -49,6 +50,7 @@ class AwardsController(private val store: GameStore, private val titleWriter: Ti
 
         val record = Record(
             nickname = player.nickname,
+            tag = player.tag,
             gamesPlayed = standings.size,
             plays = plays.values.sum(),
             totalPoints = store.points(playerId).total,

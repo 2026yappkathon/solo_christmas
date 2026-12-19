@@ -6,6 +6,7 @@ import { clearPlayer, getPlayerId, setPlayer } from '../../ui/player.js';
 import '../../ui/ui.css';
 import SoloCheck from './SoloCheck.jsx';
 import './board.css';
+import Name from '../../ui/Name.jsx';
 
 export const meta = { title: '게임판', order: -1 };
 
@@ -100,7 +101,7 @@ function Board({ playerId, onLeave }) {
   return (
     <section className="stack">
       <div className="between">
-        <strong>{me.nickname}</strong>
+        <strong><Name nickname={me.nickname} tag={me.tag} /></strong>
         <span className="between points">
           <Asset name="common/point" fallback="⭐" size={20} alt="포인트" />
           {me.points.available}

@@ -35,3 +35,4 @@
 | T26 | 화면 | DESIGN.md 공통 바탕 — 갈무리11 폰트 · `styles/tokens.css` · `styles/base.css` · 공통 컴포넌트(Button · Badge · BottomSheet · Hud) | 폰트·토큰이 전 화면에 깔리고 컴포넌트를 import 해 쓸 수 있다 | 민석(Claude) | 완료 | DESIGN.md 의 복사 블록 그대로 · 아이콘 SVG 전까지 icon 버튼은 glyph 글자 · e2e 26 통과 |
 | T27 | 화면 | DESIGN.md 적용 — G3 솔로 찾기 · G4 단어 맞추기 · G5 산타 배달지 · 하는 법 틀 · 결과 보기 버튼 | 세 게임이 토큰 색·폰트·HUD 로 보이고 e2e 통과 | 민석(Claude) | 진행 | 의존: T26 |
 | T28 | 화면 | DESIGN.md 적용 — 입장 인증 · 게임판 · 결과 · G2 커플템 부수기 (`features/board` · `result` · `couple-slice`) | 네 화면이 토큰 색·공통 버튼·HUD 로 보이고 `npm run verify` 통과 | 동현 | 진행 | 의존: T26 |
+| T29 | 서버+화면 | 닉네임 중복 허용 + 4자리 번호(#1234) · 닉네임·트리 이름 금칙어 · 실제 참가자 10명 이상이면 데모 참가자가 그 게임 순위에서 빠짐 | 같은 닉네임 두 명이 다른 번호로 보인다, "씨 발" 입장은 400, 실제 10명째에 데모가 순위에서 사라진다 | 민석(Claude) | 완료 | 칭호(꾸준상 등)는 데모 포함 그대로 |

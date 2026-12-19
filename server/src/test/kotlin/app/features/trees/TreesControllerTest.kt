@@ -50,7 +50,9 @@ class TreesControllerTest(@Value("\${local.server.port}") private val port: Int)
         val fan = join("좋아요팬")
         assertContains(send("POST", "/api/trees/$owner/likes", """{"playerId":"$fan"}""").body(), "\"likes\":1,\"likedByMe\":true")
         assertContains(send("POST", "/api/trees/$owner/likes", """{"playerId":"$fan"}""").body(), "\"likes\":1")
-        assertContains(send("GET", "/api/trees?playerId=$fan").body(), "\"nickname\":\"좋아요주인\",\"name\":\"좋아요주인의 트리\",\"slots\":{\"tree\":\"fir\",\"topper\":null,\"base\":null},\"ornaments\":[{\"itemId\":\"snow\",\"x\":0.5,\"y\":0.5}],\"likes\":1,\"likedByMe\":true")
+        val body = send("GET", "/api/trees?playerId=$fan").body()
+        assertContains(body, Regex("\"nickname\":\"좋아요주인\",\"tag\":\"\\d{4}\","))
+        assertContains(body.replace(Regex(",\"tag\":\"\\d{4}\""), ""), "\"nickname\":\"좋아요주인\",\"name\":\"좋아요주인의 트리\",\"slots\":{\"tree\":\"fir\",\"topper\":null,\"base\":null},\"ornaments\":[{\"itemId\":\"snow\",\"x\":0.5,\"y\":0.5}],\"likes\":1,\"likedByMe\":true")
         assertContains(send("DELETE", "/api/trees/$owner/likes?playerId=$fan").body(), "\"likes\":0,\"likedByMe\":false")
     }
 

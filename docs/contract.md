@@ -47,10 +47,12 @@
 요청 `{ "nickname": "솔로산타" }` (1~12자) → 응답 200
 
 ```json
-{ "playerId": "p_8f3a", "nickname": "솔로산타" }
+{ "playerId": "p_8f3a", "nickname": "솔로산타", "tag": "4821" }
 ```
 
-화면은 `playerId` 를 localStorage `playerId` 에 저장하고 이후 요청에 쓴다. 에러: 400 닉네임 비었거나 12자 초과.
+화면은 `playerId` 를 localStorage `playerId` 에 저장하고 이후 요청에 쓴다. 에러: 400 닉네임 비었거나 12자 초과 · 금칙어(욕설·운영자 사칭, 띄어쓰기·숫자·기호를 지우고 대조).
+
+닉네임은 겹쳐도 된다. `tag` 는 같은 닉네임끼리 겹치지 않는 4자리 번호이고, 화면은 닉네임 뒤에 `#4821` 처럼 붙인다. 닉네임이 나오는 응답(내 상태·순위·트리 구경·기록증)에는 모두 `tag` 가 함께 온다.
 
 ## GET /api/players/{playerId} — 내 상태
 
@@ -58,6 +60,7 @@
 {
   "playerId": "p_8f3a",
   "nickname": "솔로산타",
+  "tag": "4821",
   "points": { "total": 310, "spent": 120, "available": 190 },
   "games": [
     { "gameId": "couple-catch", "best": 28, "rank": 4, "points": 130 }
@@ -98,10 +101,12 @@
 ```json
 {
   "gameId": "couple-catch",
-  "top": [ { "rank": 1, "nickname": "루돌프", "best": 39 } ],
-  "me": { "rank": 14, "nickname": "솔로산타", "best": 12 }
+  "top": [ { "rank": 1, "nickname": "루돌프", "tag": "0917", "best": 39 } ],
+  "me": { "rank": 14, "nickname": "솔로산타", "tag": "4821", "best": 12 }
 }
 ```
+
+데모 참가자(데모 모드에서 서버가 심은 8명)는 한 게임에 실제 참가자 기록이 10명 이상 쌓이면 그 게임 순위에서 빠진다. 등수와 순위 포인트도 빠진 순위로 다시 계산된다.
 
 ## GET /api/tree/shop — 장식 목록
 
@@ -154,7 +159,7 @@
 `?playerId=p_8f3a` 를 주면 `likedByMe` 가 내 기준으로 채워진다. 장식이 1개 이상인 트리만, 좋아요 많은 순, 최대 50개.
 
 ```json
-{ "trees": [ { "playerId": "p_1a2b", "nickname": "루돌프", "name": "루돌프의 트리", "slots": { "tree": "golden", "topper": "star", "base": "gift" }, "ornaments": [ { "itemId": "ball", "x": 0.6, "y": 0.55 } ], "likes": 3, "likedByMe": false } ] }
+{ "trees": [ { "playerId": "p_1a2b", "nickname": "루돌프", "tag": "0917", "name": "루돌프의 트리", "slots": { "tree": "golden", "topper": "star", "base": "gift" }, "ornaments": [ { "itemId": "ball", "x": 0.6, "y": 0.55 } ], "likes": 3, "likedByMe": false } ] }
 ```
 
 ## POST /api/trees/{ownerId}/likes · DELETE /api/trees/{ownerId}/likes?playerId= — 좋아요 · 취소 (T15)
@@ -174,6 +179,7 @@ POST 요청 `{ "playerId": "p_8f3a" }` → `{ "likes": 4, "likedByMe": true }`. 
   "titles": [ { "id": "all-clear", "name": "완주상", "reason": "5개 게임을 모두 했다" } ],
   "record": {
     "nickname": "솔로산타",
+    "tag": "4821",
     "gamesPlayed": 5,
     "plays": 12,
     "totalPoints": 410,

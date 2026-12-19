@@ -4,6 +4,7 @@ import { api } from '../../api.js';
 import { getLastResult, getPlayerId } from '../../ui/player.js';
 import '../../ui/ui.css';
 import './result.css';
+import Name from '../../ui/Name.jsx';
 
 export const meta = { title: '결과', order: 90 };
 
@@ -68,7 +69,7 @@ export default function Result() {
           {data.ranking.top.map((row) => (
             <li key={row.rank} className="between" aria-current={me?.rank === row.rank}>
               <span>
-                {row.rank}. {row.nickname}
+                {row.rank}. <Name nickname={row.nickname} tag={row.tag} />
               </span>
               <span>{row.best}</span>
             </li>
@@ -76,7 +77,7 @@ export default function Result() {
           {me && me.rank > data.ranking.top.length && (
             <li className="between" aria-current="true">
               <span>
-                {me.rank}. {me.nickname}
+                {me.rank}. <Name nickname={me.nickname} tag={me.tag} />
               </span>
               <span>{me.best}</span>
             </li>

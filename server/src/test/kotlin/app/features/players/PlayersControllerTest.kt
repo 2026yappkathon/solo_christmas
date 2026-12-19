@@ -9,6 +9,7 @@ import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
 
 // 공유 메모리 상태라 테스트끼리 서로 다른 게임·아주 큰 점수를 써서 순위가 겹치지 않게 한다.
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -49,6 +50,23 @@ class PlayersControllerTest(@Value("\${local.server.port}") private val port: In
     fun `닉네임이 비었거나 12자를 넘으면 400`() {
         assertEquals(400, post("/api/players", """{"nickname":"   "}""").statusCode())
         assertEquals(400, post("/api/players", """{"nickname":"열세글자닉네임입니다요요요"}""").statusCode())
+    }
+
+    @Test
+    fun `같은 닉네임도 입장되고 서로 다른 4자리 tag 를 받는다`() {
+        val tagOf = { body: String -> Regex("\"tag\":\"(\\d{4})\"").find(body)!!.groupValues[1] }
+        val first = post("/api/players", """{"nickname":"겹치는이름"}""")
+        val second = post("/api/players", """{"nickname":"겹치는이름"}""")
+        assertEquals(200, first.statusCode())
+        assertEquals(200, second.statusCode())
+        assertNotEquals(tagOf(first.body()), tagOf(second.body()))
+    }
+
+    @Test
+    fun `욕설·운영자 사칭 닉네임은 띄어 써도 400`() {
+        assertEquals(400, post("/api/players", """{"nickname":"씨 발"}""").statusCode())
+        assertEquals(400, post("/api/players", """{"nickname":"운영자"}""").statusCode())
+        assertEquals(400, post("/api/players", """{"nickname":"F.U.C.K"}""").statusCode())
     }
 
     @Test
