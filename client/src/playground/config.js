@@ -48,9 +48,9 @@ export const COMPONENTS = {
       ['block', '가로 꽉 채우기', 'bool', false],
     ],
     styles: [
-      ['--btn-primary-bg', '주 버튼 면', COLORS, 'var(--color-primary)'],
+      ['--btn-primary-bg', '주 버튼 면', COLORS, 'var(--color-danger)'],
       ['--btn-primary-fg', '주 버튼 글자', COLORS, 'var(--color-text)'],
-      ['--btn-secondary-bg', '보조 버튼 면', COLORS, 'var(--color-surface)'],
+      ['--btn-secondary-bg', '보조 버튼 면', COLORS, 'var(--px-gray-800)'],
       ['--btn-secondary-fg', '보조 버튼 글자', COLORS, 'var(--color-text)'],
       ['--btn-line', '테두리 색', COLORS_NONE, 'var(--color-text)'],
       ['--btn-outline', '테두리 방식', LINE_MODE, '1'],

@@ -5,6 +5,13 @@
 
 <!-- 새 블록은 이 줄 바로 아래에 넣는다 -->
 
+## 2026-12-19 15:36 소현(Claude) — 버튼 색 확정: 주 버튼 빨강 · 보조 버튼 gray-800
+- **Branch/Worktree**: `main`
+- **Changed**: `tokens.css` `--color-button-primary`(red-500) · `--color-button-secondary`(gray-800) 추가, `components/Button/Button.css` 기본 면을 새 토큰으로, 미리보기 처음 값, DESIGN.md v1.4
+- **Verified**: `npm run build` · 화면 테스트 66/66 · 로컬 입장 인증 "확인"(빨강)·"이전"(gray-800) 확인
+- **Next**: 모두 — `components/Button` 을 쓰는 화면(솔로 찾기·단어 맞추기·산타 배달지·하는 법·입장 인증·결과 등)의 버튼 색이 바뀐다. `className="button button--primary"` 를 직접 쓴 링크 버튼도 같이 바뀐다
+- **Blocker/Note**: 흰 글자/빨강 대비 4.29 (AA 4.5 미달) — 디자이너 결정으로 버튼에 한해 허용, DESIGN.md 변경 이력에 기록
+
 ## 2026-12-19 15:23 소현(Claude) — 입장 인증: 9칸 타일 테두리 없앰 · 2·3번 문제 이전 버튼 · 체크 문구 24px
 - **Branch/Worktree**: `main`
 - **Changed**: **동현** `features/board/SoloCheck.jsx` — `picked`/`tally` 대신 문제별 `answers` 배열(이전으로 가도 고른 칸 유지), 마지막 확인 때 세 문제 고른 칸을 한 번에 세서 판정(규칙 그대로: 커플 칸 ≤ 솔로 칸이면 솔로), 2·3번에 secondary "이전" 버튼. **동현** `board.css` — `.check-tile` 테두리 색 = 상자 면 색(안 보임), 고른 칸만 노랑 테두리 + 초록 면, `.solo-check__label` 16(본문 그대로), `.solo-check__note` 14/20(새 토큰 `--font-note`), 체크 박스 32 → 16px · 테두리 2px + 모서리 1칸 계단 · 테두리 흰색 60%(DESIGN.md v1.3.8), 문제 상자 아래 장난 안내 `.check-note` 14px, 9칸 칸 이름 14px, 9칸 그림 48 → 40px(`SoloCheck.jsx` Asset size), `.check-actions`

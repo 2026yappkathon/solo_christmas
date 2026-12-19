@@ -27,6 +27,8 @@
   --color-text:        var(--px-white-100);
   --color-text-muted:  var(--px-gray-200);
   --color-primary:     var(--px-green-600);
+  --color-button-primary:   var(--px-red-500);  /* 주 버튼 면 (v1.4, 미리보기 확정) */
+  --color-button-secondary: var(--px-gray-800); /* 보조 버튼 면 (v1.4, 미리보기 확정) */
   --color-on-primary:  var(--px-white-100);
   --color-accent:      var(--px-yellow-400);
   --color-on-accent:   var(--px-black-900);

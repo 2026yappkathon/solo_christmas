@@ -39,6 +39,8 @@
   --color-text:        var(--px-white-100);
   --color-text-muted:  var(--px-gray-200);
   --color-primary:     var(--px-green-600);
+  --color-button-primary:   var(--px-red-500);  /* 주 버튼 면 (v1.4, 미리보기 확정) */
+  --color-button-secondary: var(--px-gray-800); /* 보조 버튼 면 (v1.4, 미리보기 확정) */
   --color-on-primary:  var(--px-white-100);
   --color-accent:      var(--px-yellow-400);
   --color-on-accent:   var(--px-black-900);
@@ -289,7 +291,7 @@ input { font-size: var(--font-body); border-radius: var(--radius-0); }
 
 | 항목 | 값 |
 |---|---|
-| 버전 | v1.3.8 |
+| 버전 | v1.4 |
 | 수정일 | 2026-12-19 |
 | 소유자 | 디자이너 (D12) |
 | 기준 | 문서와 코드가 다르면 이 문서가 기준 (D8) |
@@ -310,6 +312,7 @@ input { font-size: var(--font-body); border-radius: var(--radius-0); }
 | v1.0 | 2026-12-19 | 6.5 그래픽 아웃라인 추가(gray-900 #2D3239, 60%, 안쪽 1도트). 반투명 금지·외곽선 금지·SVG opacity 금지 규칙에 아웃라인 예외 추가, 아이콘 3:1 기준을 아웃라인 안쪽 도트로 변경 |  |  |
 | v1.1 | 2026-12-19 | 공용 컴포넌트 초안 추가: 9.13 카드 `Card`, 9.14 상태 문장 `StatusMessage`, 9.15 포인트 `Point`, 9.16 순위 줄 `RankRow`. 9.6 헤더 오른쪽 슬롯에 요소(포인트 등) 허용. 값은 미리보기(`/playground.html`)에서 디자이너가 확정 |  |  |
 | v1.2 | 2026-12-19 | 6.5.1 추가: 그래픽 아웃라인(면 색 + 진한 회색 60%)을 UI 박스에도 쓰는 방식. `--px-fill`·`--px-outline`·`.u-px-box--outline`, 버튼 `--btn-outline` |  |  |
+| v1.4 | 2026-12-19 | 미리보기 확정: 주 버튼 면 빨강(`--color-button-primary` red-500), 보조 버튼 면 gray-800(`--color-button-secondary`). 흰 글자/빨강 대비 4.29 — 3.4 표의 [NEVER] 조합을 디자이너 결정으로 버튼에 한해 허용 |  |  |
 | v1.3.8 | 2026-12-19 | 입장 인증 체크 박스: 테두리 4 → 2px, 모서리 1칸 계단(살짝 둥글게) |  |  |
 | v1.3.7 | 2026-12-19 | 입장 인증 체크 박스: 계단 없이 각진 네모, 테두리 = 면 위 흰색 60%. 반투명 예외 목록 정리. 문제 상자 아래 장난 안내도 14px |  |  |
 | v1.3.6 | 2026-12-19 | 강조 라벨 20px 취소(라벨은 본문 16px). 대신 작은 안내 14px/20px(`--font-note`·`--lh-note`) 추가 — 입장 인증 장난 안내. 입장 인증 체크 박스 32 → 16px |  |  |
@@ -460,6 +463,8 @@ input { font-size: var(--font-body); border-radius: var(--radius-0); }
 | `--color-surface` | 카드·바텀시트·토스트·위젯 면 | `--px-green-800` |
 | `--color-text` | 기본 텍스트 | `--px-white-100` |
 | `--color-surface-main` | 메인 상자·메인 카드 면 (v1.3.4) | `--px-gray-900` |
+| `--color-button-primary` | 주 버튼 면 (v1.4) | `--px-red-500` |
+| `--color-button-secondary` | 보조 버튼 면 (v1.4) | `--px-gray-800` |
 | `--color-text-muted` | 캡션, placeholder, 보조 라벨 | `--px-gray-200` |
 | `--color-primary` | primary 버튼 면 | `--px-green-600` |
 | `--color-on-primary` | primary 위 텍스트·아이콘 | `--px-white-100` |
@@ -975,7 +980,7 @@ input { font-size: var(--font-body); border-radius: var(--radius-0); }
 
 - **용도:** 화면의 주 행동(primary)과 보조 행동(secondary), 아이콘만 있는 행동(icon).
 - **구조:** `button.button.u-px-box` > `img.button__icon`(1x, 없어도 됨) + `span.button__label`
-- **Variants:** `primary`(면 `--color-primary`, 글자 `--color-on-primary`, 그림자 없음 — v1.2.4) / `secondary`(면 `--color-surface`, 글자 `--color-text`, 그림자 없음) / `icon`(48×48, 면 `--color-bg`, 2x 아이콘, 라벨은 `u-visually-hidden`)
+- **Variants:** `primary`(면 `--color-button-primary` 빨강 — v1.4, 글자 `--color-on-primary`, 그림자 없음 — v1.2.4) / `secondary`(면 `--color-button-secondary` gray-800 — v1.4, 글자 `--color-text`, 그림자 없음) / `icon`(48×48, 면 `--color-bg`, 2x 아이콘, 라벨은 `u-visually-hidden`)
 - **크기:** 높이 48px, 좌우 안쪽 20px, 최소 폭 96px, 아이콘-라벨 간격 8px. `button--block`은 폭 100%(360px에서 320px). 390·480px도 콘텐츠 폭을 따른다.
 - **상태:** default / active(4px 이동, 그림자 제거) / focus-visible(포커스 링) / disabled(9.0)
 - **토큰:** `--color-primary`, `--color-on-primary`, `--color-surface`, `--color-text`, `--color-border`, `--color-disabled`, `--color-on-disabled`, `--shadow-pixel`, `--space-2`, `--space-5`, `--font-body`, `--lh-body`
@@ -999,8 +1004,8 @@ export function Button({ variant = 'primary', block = false, icon, children, ...
   min-width: 96px; height: var(--touch-min); padding-inline: var(--space-5);
   font-size: var(--font-body); line-height: var(--lh-body); font-weight: var(--font-weight-bold);
   --px-bc: var(--px-outline); } /* 테두리 = 면 색 + 진한 회색 60% (6.5.1) */
-.button--primary { --px-fill: var(--color-primary); background: var(--px-fill); color: var(--color-on-primary); }
-.button--secondary { --px-fill: var(--color-surface); background: var(--px-fill); color: var(--color-text); }
+.button--primary { --px-fill: var(--color-button-primary); background: var(--px-fill); color: var(--color-on-primary); }
+.button--secondary { --px-fill: var(--color-button-secondary); background: var(--px-fill); color: var(--color-text); }
 .button--icon { min-width: var(--touch-min); width: var(--touch-min); padding: 0; --px-fill: var(--color-bg); background: var(--px-fill); }
 .button--block { width: 100%; }
 .button:active { transform: translate(var(--dot), var(--dot)); --px-drop: var(--shadow-none);
