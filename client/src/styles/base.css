@@ -96,7 +96,9 @@ input { font-size: var(--font-body); border-radius: var(--radius-0); }
 }
 .u-px-box--raised { --px-drop: var(--shadow-pixel); }
 /* 6.5.1 그래픽 아웃라인을 박스에도: 면 색 위에 진한 회색 60%를 덮은 색 = 그 면 색의 어두운 버전 */
-.u-px-box { --px-outline: color-mix(in srgb, var(--color-outline) calc(var(--outline-opacity) * 100%), var(--px-fill)); }
+.u-px-box { --px-outline: color-mix(in srgb, var(--color-outline) calc(var(--outline-opacity) * 100%), var(--px-fill));
+  /* 메인 상자 테두리: 진한 회색 대신 검은색(--color-bg)을 60%로 면 위에 덮는다 (v1.3.4) */
+  --px-outline-main: color-mix(in srgb, var(--color-bg) calc(var(--outline-opacity) * 100%), var(--px-fill)); }
 .u-px-box--outline { --px-bc: var(--px-outline); }
 
 .u-visually-hidden {

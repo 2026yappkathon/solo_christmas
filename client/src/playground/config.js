@@ -19,7 +19,7 @@ export const FONTS = [
   { value: 'var(--font-title-m)', label: '제목 중간 · 36px' },
 ];
 // DESIGN.md 6.5.1 — 테두리를 면 색 위에 진한 회색 60%를 덮은 색(그 면 색의 어두운 버전)으로
-export const CARD_LINE_MODE = [{ value: '0', label: '고른 테두리 색 그대로' }, { value: '1', label: '아웃라인 (검정 카드: 면 + 검은색 60% · 진초록 카드: 면 + 진한 회색 60%)' }];
+export const CARD_LINE_MODE = [{ value: '0', label: '고른 테두리 색 그대로' }, { value: '1', label: '아웃라인 (메인 카드: 면 + 검은색 60% · 진초록 카드: 면 + 진한 회색 60%)' }];
 export const LINE_MODE = [{ value: '0', label: '고른 테두리 색 그대로' }, { value: '1', label: '그래픽 아웃라인 (면 색 + 진한 회색 60%)' }];
 export const ALIGN = [{ value: 'center', label: '가운데' }, { value: 'start', label: '왼쪽' }];
 
@@ -63,7 +63,7 @@ export const COMPONENTS = {
       ['raised', '그림자', 'bool', false],
     ],
     styles: [
-      ['--card-bg-alt', '면 (검정 카드 · 기본)', COLORS, 'var(--color-bg)'],
+      ['--card-bg-alt', '면 (메인 카드 · 기본)', COLORS, 'var(--px-gray-900)'],
       ['--card-bg', '면 (진초록 카드)', COLORS, 'var(--color-surface)'],
       ['--card-line', '테두리 색', COLORS_NONE, 'var(--color-text)'],
       ['--card-outline', '테두리 방식', CARD_LINE_MODE, '1'],

@@ -23,6 +23,7 @@
   /* ── Semantic ── */
   --color-bg:          var(--px-black-900);
   --color-surface:     var(--px-green-800);
+  --color-surface-main: var(--px-gray-900); /* 메인 상자(메인 카드) 면 (v1.3.4) */
   --color-text:        var(--px-white-100);
   --color-text-muted:  var(--px-gray-200);
   --color-primary:     var(--px-green-600);

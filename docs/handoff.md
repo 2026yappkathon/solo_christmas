@@ -5,6 +5,13 @@
 
 <!-- 새 블록은 이 줄 바로 아래에 넣는다 -->
 
+## 2026-12-19 15:22 소현(Claude) — 메인 상자 토큰 + 게임판 솔로 체크 칸 적용
+- **Branch/Worktree**: `main`
+- **Changed**: `tokens.css` `--color-surface-main`(gray-900) 추가 · `base.css` `--px-outline-main`(면 위 검은색 60%) · `components/Card` 메인 카드 기본 면 · **동현** `features/board/board.css` `.solo-check` 를 메인 상자로(면 gray-900 + 검은색 60% 테두리) · DESIGN.md v1.3.4
+- **Verified**: `npm run build` · 로컬 게임판에서 상자 모양 확인
+- **Next**: 동현 — 게임판 첫 상자 색이 진초록 → 아주 진한 회색으로 바뀌었다. pull 후 확인 부탁. 모두 — "메인 상자"는 `--px-fill: var(--color-surface-main); background: var(--px-fill); --px-bc: var(--px-outline-main);`
+- **Blocker/Note**: 없음
+
 ## 2026-12-19 15:17 소현(Claude) — T49 이어서: 카드·초록 상자 테두리를 아웃라인으로 (남의 화면 한 줄씩 수정)
 - **Branch/Worktree**: `main`
 - **Changed**: 공용 `ui/ui.css` `.card` — 테두리 흰색 → 면 색 아웃라인(`--px-fill` + `--px-bc: var(--px-outline)`). **동현** `features/board/board.css` `.solo-check` · **동현** `features/couple-slice/couple-slice.css` `.slice-stage` — 같은 한 줄 (디자이너 요청으로 직접 수정)

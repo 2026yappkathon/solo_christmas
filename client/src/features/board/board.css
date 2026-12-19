@@ -7,7 +7,7 @@
 .board-title { font-size: var(--font-title-s); line-height: var(--lh-title-s); }
 
 /* 입장 인증 위젯 */
-.solo-check { display: grid; grid-template-columns: 32px 1fr; gap: var(--space-4); padding: var(--space-4); --px-fill: var(--color-surface); background: var(--px-fill); --px-bc: var(--px-outline); width: 100%; text-align: left; }
+.solo-check { display: grid; grid-template-columns: 32px 1fr; gap: var(--space-4); padding: var(--space-4); --px-fill: var(--color-surface-main); background: var(--px-fill); --px-bc: var(--px-outline-main); /* 메인 상자 (DESIGN.md 9.13) */ width: 100%; text-align: left; }
 .solo-check__box { width: 32px; height: 32px; background: var(--color-bg); display: grid; place-items: center; }
 .solo-check__label { font-weight: var(--font-weight-bold); }
 .solo-check__note { grid-column: 1 / -1; color: var(--color-text-muted); }
