@@ -1,0 +1,6 @@
+.result-score { text-align: center; }
+.result-score strong { font-size: 3rem; }
+.result-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; text-align: center; }
+.ranking { margin: 0; list-style: none; }
+.ranking li { padding: 6px 0; }
+.ranking li[aria-current='true'] { color: var(--accent); font-weight: 700; }

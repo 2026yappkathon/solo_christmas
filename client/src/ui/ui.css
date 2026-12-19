@@ -1,0 +1,47 @@
+/* 화면들이 같이 쓰는 클래스. 색은 style.css 토큰에서만 가져온다 (값을 직접 쓰지 않는다). */
+.card {
+  display: block;
+  padding: 16px;
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--fg) 6%, transparent);
+  border: 1px solid color-mix(in srgb, var(--fg) 12%, transparent);
+  color: var(--fg);
+  text-decoration: none;
+}
+.card[aria-disabled='true'] { opacity: 0.45; }
+
+.btn {
+  display: block;
+  width: 100%;
+  padding: 14px 16px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--bg);
+  font: inherit;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+.btn:disabled { opacity: 0.45; cursor: default; }
+.btn-ghost {
+  background: transparent;
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--accent) 20%, transparent);
+  color: var(--accent);
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.muted { color: var(--muted); }
+.stack { display: grid; gap: 12px; }
+.between { display: flex; align-items: center; justify-content: space-between; gap: 12px; }

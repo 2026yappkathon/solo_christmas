@@ -1,0 +1,18 @@
+.entry { padding-top: 24px; }
+.entry input { width: 100%; font: inherit; }
+.points { justify-content: flex-end; gap: 4px; font-weight: 700; }
+
+.check-box { display: flex; align-items: center; gap: 12px; width: 100%; font: inherit; text-align: left; cursor: pointer; }
+.check-square { width: 28px; height: 28px; border: 2px solid var(--muted); border-radius: 4px; flex: none; }
+.check-brand { margin-left: auto; font-size: 0.75rem; }
+.check-prompt { padding: 12px; border-radius: var(--radius); background: var(--accent); color: var(--bg); }
+.check-prompt strong { display: block; font-size: 1.4rem; }
+.check-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.check-tile {
+  display: grid; justify-items: center; gap: 4px; padding: 8px 4px;
+  border: 2px solid transparent; border-radius: var(--radius);
+  background: color-mix(in srgb, var(--fg) 8%, transparent);
+  color: var(--fg); font: inherit; font-size: 0.8rem; cursor: pointer;
+}
+.check-tile[aria-pressed='true'] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 25%, transparent); }
+.check-confirm { width: auto; padding: 10px 24px; }
