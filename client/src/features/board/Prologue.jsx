@@ -60,7 +60,7 @@ export default function Prologue({ onDone }) {
       </button>
       <div className="prologue__actions">
         {!last && <Button variant="secondary" onClick={finish}>건너뛰기</Button>}
-        <Button onClick={next}>{last && !typing ? '입국 심사 받기' : '다음'}</Button>
+        <Button onClick={last ? finish : next}>{last ? '입국 심사 받기' : '다음'}</Button>
       </div>
     </section>
   );
