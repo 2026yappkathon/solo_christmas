@@ -21,6 +21,8 @@ const WHEEL_ZOOM_STEP = 1.2;
 // 이만큼 넘게 움직이면 지도 이동으로 보고 클릭(시도)으로 치지 않는다.
 const DRAG_THRESHOLD_PX = 6;
 const TICK_MS = 1000;
+// 시도 기록은 지도 위에 두고 처음엔 이만큼만 보여 준다 — 폰에서 지도가 화면 아래로 밀려나지 않게.
+const LOG_FOLDED_COUNT = 3;
 const FINGER_POINTERS = new Set(['touch', 'pen']);
 // 정답 칸 색. 거리 단계 색(DISTANCE_STEPS)과 겹치지 않는 팔레트 흰색.
 const ANSWER_COLOR = 'var(--px-white-100)';
@@ -64,6 +66,7 @@ function Game({ map }) {
   const [answer] = useState(() => map.regions[Math.floor(Math.random() * map.regions.length)]);
   const [guesses, setGuesses] = useState([]); // [{ code, label, km }]
   const [logOrder, setLogOrder] = useState(LOG_ORDERS[0].id);
+  const [logOpen, setLogOpen] = useState(false);
   const [status, setStatus] = useState('playing'); // playing · won · gaveUp
   // 시간은 지도가 뜬 순간부터 잰다 (설명 창 "시작하기" 뒤에 이 화면이 마운트된다).
   const [startedAt] = useState(() => Date.now());
@@ -200,6 +203,8 @@ function Game({ map }) {
     return tried ? distanceColor(tried.km) : undefined;
   }
 
+  const sortedGuesses = sortGuesses(guesses, logOrder);
+  const shownGuesses = logOpen ? sortedGuesses : sortedGuesses.slice(0, LOG_FOLDED_COUNT);
   const hovered = hoverCode ? regionByCode(hoverCode) : null;
   const selected = selectedCode && status === 'playing' ? regionByCode(selectedCode) : null;
   const last = guesses[guesses.length - 1];
@@ -247,6 +252,36 @@ function Game({ map }) {
         </div>
       )}
       <div className="sm-layout">
+        <aside className="sm-log">
+          <div className="sm-log-head">
+            <h2>시도 기록</h2>
+            {guesses.length > LOG_FOLDED_COUNT && (
+              <button type="button" className="sm-log-toggle" aria-expanded={logOpen} onClick={() => setLogOpen((o) => !o)}>
+                {logOpen ? '접기' : `전체 ${guesses.length}`}
+              </button>
+            )}
+            <div className="sm-order" role="group" aria-label="시도 기록 정렬">
+              {LOG_ORDERS.map((o) => (
+                <button key={o.id} type="button" aria-pressed={logOrder === o.id} onClick={() => setLogOrder(o.id)}>
+                  {o.label}
+                </button>
+              ))}
+            </div>
+          </div>
+          {guesses.length === 0 ? (
+            <p className="sm-empty">아직 없어요. 가까울수록 빨갛게, 멀수록 파랗게 칠해져요.</p>
+          ) : (
+            <ol>
+              {shownGuesses.map((g) => (
+                <li key={g.code} onMouseEnter={() => setHoverCode(g.code)} onMouseLeave={() => setHoverCode(null)}>
+                  <span className="sm-chip" aria-hidden="true" style={{ background: g.code === answer.code ? ANSWER_COLOR : distanceColor(g.km) }} />
+                  <span className="sm-name">{g.label}</span>
+                  <span className="sm-km">{g.code === answer.code ? '정답' : `${Math.round(g.km)}km`}</span>
+                </li>
+              ))}
+            </ol>
+          )}
+        </aside>
         <div className="sm-map-col">
           <div className="sm-provinces" role="group" aria-label="시도로 바로 가기">
             <button type="button" aria-pressed={jumpCode === null && view === INITIAL_VIEW} onClick={() => jumpTo(null)}>
@@ -257,18 +292,6 @@ function Game({ map }) {
                 {p.name}
               </button>
             ))}
-          </div>
-          <div className="sm-toolbar">
-            <Button variant="icon" glyph="+" onClick={() => zoomButton(ZOOM_STEP)} disabled={view.k >= MAX_ZOOM}>
-              확대
-            </Button>
-            <Button variant="icon" glyph="-" onClick={() => zoomButton(1 / ZOOM_STEP)} disabled={view.k <= MIN_ZOOM}>
-              축소
-            </Button>
-            <Button variant="secondary" onClick={() => jumpTo(null)} disabled={view === INITIAL_VIEW}>
-              처음
-            </Button>
-            {!touchScreen && <span className="sm-hint">드래그로 이동</span>}
           </div>
           {(touchScreen || selected) && status === 'playing' && (
             <div className="sm-confirm">
@@ -281,6 +304,15 @@ function Game({ map }) {
               )}
             </div>
           )}
+          <div className="sm-map-wrap">
+          <div className="sm-zoom">
+            <Button variant="icon" glyph="+" onClick={() => zoomButton(ZOOM_STEP)} disabled={view.k >= MAX_ZOOM}>
+              확대
+            </Button>
+            <Button variant="icon" glyph="-" onClick={() => zoomButton(1 / ZOOM_STEP)} disabled={view.k <= MIN_ZOOM}>
+              축소
+            </Button>
+          </div>
           <svg
             ref={svgRef}
             className="sm-map"
@@ -304,6 +336,7 @@ function Game({ map }) {
                   onMouseLeave={() => setHoverCode((c) => (c === region.code ? null : c))}
                 />
               ))}
+              <path d={map.districtBorders} className="sm-district" />
               <path d={map.provinceBorders} className="sm-province" />
               {/* 울릉군 상자는 섬이 너무 작아서 상자 전체를 누름 영역으로 쓴다 */}
               <rect
@@ -316,11 +349,13 @@ function Game({ map }) {
                 onMouseEnter={() => setHoverCode(insetRegion.code)}
                 onMouseLeave={() => setHoverCode((c) => (c === insetRegion.code ? null : c))}
               />
-              {status !== 'playing' && <path d={answer.d} className="sm-answer-ring" />}
-              {selected && selected !== hovered && <path d={selected.d} className="sm-hover" />}
-              {hovered && <path d={hovered.d} className="sm-hover" />}
+              {status !== 'playing' && <path d={answer.outline} className="sm-answer-ring" />}
+              {selected && selected !== hovered && <path d={selected.outline} className="sm-hover" />}
+              {hovered && <path d={hovered.outline} className="sm-hover" />}
             </g>
           </svg>
+          </div>
+          {!touchScreen && <small className="sm-credit">끌어서 옮기고 휠로 확대해요</small>}
           <small className="sm-credit">지도: 통계청 SGIS 2018 (이후 행정구역 변경은 반영 안 됨)</small>
           {status === 'playing' && (
             <div className="sm-giveup">
@@ -331,31 +366,6 @@ function Game({ map }) {
           )}
         </div>
 
-        <aside className="sm-log">
-          <div className="sm-log-head">
-            <h2>시도 기록</h2>
-            <div className="sm-order" role="group" aria-label="시도 기록 정렬">
-              {LOG_ORDERS.map((o) => (
-                <button key={o.id} type="button" aria-pressed={logOrder === o.id} onClick={() => setLogOrder(o.id)}>
-                  {o.label}
-                </button>
-              ))}
-            </div>
-          </div>
-          {guesses.length === 0 ? (
-            <p className="sm-empty">아직 없어요. 가까울수록 빨갛게, 멀수록 파랗게 칠해져요.</p>
-          ) : (
-            <ol>
-              {sortGuesses(guesses, logOrder).map((g) => (
-                <li key={g.code} onMouseEnter={() => setHoverCode(g.code)} onMouseLeave={() => setHoverCode(null)}>
-                  <span className="sm-chip" aria-hidden="true" style={{ background: g.code === answer.code ? ANSWER_COLOR : distanceColor(g.km) }} />
-                  <span className="sm-name">{g.label}</span>
-                  <span className="sm-km">{g.code === answer.code ? '정답' : `${Math.round(g.km)}km`}</span>
-                </li>
-              ))}
-            </ol>
-          )}
-        </aside>
       </div>
 
     </section>

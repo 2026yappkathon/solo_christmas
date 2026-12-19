@@ -119,3 +119,22 @@ test('산타 배달지: 시도 버튼으로 확대하고, 손가락으로 누르
     await expect(page.getByText('시도 1')).toBeVisible();
   }
 });
+
+// 시도 기록은 지도 위에 두고 처음엔 3개만, "모두 보기"로 펼친다 (폰에서 지도가 밀려나지 않게)
+test('산타 배달지: 시도 기록은 3개까지만 보이고 모두 보기로 펼치고 접는다', async ({ page, request }) => {
+  const playerId = await join(request, 'e2e산타3');
+  await enterAs(page, playerId);
+  await page.goto('/#/santa-map');
+  const map = page.locator('svg[aria-label="대한민국 시군구 지도"]');
+  const answer = await page.locator('.sm-question strong').textContent();
+  const picks = [...SANTA_PICKS, '전라남도 순천시'].filter((label) => label !== answer).slice(0, 4);
+  for (const label of picks) await map.locator(`path[aria-label="${label}"]`).click();
+  await expect(page.getByText('시도 4')).toBeVisible();
+
+  const rows = page.locator('.sm-log li');
+  await expect(rows).toHaveCount(3);
+  await page.getByRole('button', { name: '전체 4' }).click();
+  await expect(rows).toHaveCount(4);
+  await page.getByRole('button', { name: '접기' }).click();
+  await expect(rows).toHaveCount(3);
+});
