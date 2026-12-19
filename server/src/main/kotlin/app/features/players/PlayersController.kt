@@ -12,11 +12,11 @@ import org.springframework.web.bind.annotation.RestController
 
 data class JoinRequest(val nickname: String? = null)
 
-data class JoinResponse(val playerId: String, val nickname: String)
+data class JoinResponse(val playerId: String, val nickname: String, val tag: String)
 
 data class PlayerGame(val gameId: String, val best: Int, val rank: Int, val points: Int)
 
-data class PlayerResponse(val playerId: String, val nickname: String, val points: Points, val games: List<PlayerGame>)
+data class PlayerResponse(val playerId: String, val nickname: String, val tag: String, val points: Points, val games: List<PlayerGame>)
 
 @RestController
 @RequestMapping("/api/players")
@@ -24,7 +24,7 @@ class PlayersController(private val store: GameStore) {
     @PostMapping
     fun join(@RequestBody request: JoinRequest): JoinResponse {
         val player = store.join(request.nickname)
-        return JoinResponse(player.playerId, player.nickname)
+        return JoinResponse(player.playerId, player.nickname, player.tag)
     }
 
     @GetMapping("/{playerId}")
@@ -35,6 +35,6 @@ class PlayersController(private val store: GameStore) {
                 PlayerGame(game.gameId, it.best, it.rank, store.gamePoints(game, it.best, it.rank))
             }
         }
-        return PlayerResponse(player.playerId, player.nickname, store.points(playerId), games)
+        return PlayerResponse(player.playerId, player.nickname, player.tag, store.points(playerId), games)
     }
 }

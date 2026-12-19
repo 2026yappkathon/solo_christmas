@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { api } from '../../api.js';
 import { getPlayerId } from '../../ui/player.js';
 import TreeView from '../../ui/TreeView.jsx';
+import Name from '../../ui/Name.jsx';
 
 export const meta = { title: '트리 구경', order: 65 };
 
@@ -42,7 +43,7 @@ export default function Trees() {
             <li key={tree.playerId} aria-label={tree.name}>
               <TreeView slots={tree.slots} ornaments={tree.ornaments} maxWidth={180} />
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginTop: 4 }}>
-                <span><strong>{tree.name}</strong><br /><small style={{ color: 'var(--muted)' }}>{tree.nickname}{mine ? ' (나)' : ''}</small></span>
+                <span><strong>{tree.name}</strong><br /><small style={{ color: 'var(--muted)' }}><Name nickname={tree.nickname} tag={tree.tag} />{mine ? ' (나)' : ''}</small></span>
                 <button type="button" disabled={!playerId || mine} aria-pressed={tree.likedByMe} onClick={() => toggle(tree)}>
                   {tree.likedByMe ? '❤️' : '🤍'} {tree.likes}
                 </button>

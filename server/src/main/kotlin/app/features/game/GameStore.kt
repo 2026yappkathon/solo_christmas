@@ -12,8 +12,10 @@ import java.util.concurrent.atomic.AtomicLong
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
+import kotlin.random.Random
 
-data class Player(val playerId: String, val nickname: String)
+// tag: 같은 닉네임끼리 구분하는 4자리 번호 (닉네임 중복 허용). demo: 서버가 심은 가짜 참가자.
+data class Player(val playerId: String, val nickname: String, val tag: String, val demo: Boolean = false)
 
 data class Ornament(val itemId: String, val x: Double, val y: Double)
 
@@ -29,6 +31,9 @@ private const val PARTICIPATION_POINTS = 50
 private const val SCORE_POINTS = 100
 private const val TOP_TEN_BONUS = 10
 private val PODIUM_BONUS = mapOf(1 to 50, 2 to 30, 3 to 20)
+// 한 게임에 실제 참가자가 이만큼 기록을 남기면 그 게임 순위에서 데모 참가자가 빠진다.
+private const val REAL_PLAYERS_TO_HIDE_DEMO = 10
+private const val TAG_DIGITS = 4
 
 // 서버 메모리가 유일한 저장소다. 재시작하면 사라진다 (해커톤 데모 범위).
 // 포인트는 쌓지 않고 게임별 최고 점수·등수·단 장식에서 매번 계산한다 (contract 포인트 규칙).
@@ -80,13 +85,22 @@ class GameStore(@Value("\${DEMO_MODE:true}") val demoMode: Boolean) {
     // 트리를 바꾸는 동작(사기·달기·옮기기·떼기·끼우기·이름 짓기)은 모두 이 검사를 먼저 거친다.
     private fun requireTreeEditable() = require(!isClosed(TREE_CLOSES_AT)) { "트리 꾸미기가 끝났습니다" }
 
-    fun join(rawNickname: String?): Player {
+    @Synchronized
+    fun join(rawNickname: String?, demo: Boolean = false): Player {
         val nickname = rawNickname?.trim().orEmpty()
         val length = nickname.codePointCount(0, nickname.length)
         require(length in 1..NICKNAME_MAX_LENGTH) { "닉네임은 1~${NICKNAME_MAX_LENGTH}자로 입력해 주세요" }
-        val player = Player("p_" + UUID.randomUUID().toString().take(8), nickname)
+        require(!containsBlockedWord(nickname)) { "쓸 수 없는 말이 들어 있어요. 다른 닉네임을 써 주세요" }
+        val player = Player("p_" + UUID.randomUUID().toString().take(8), nickname, newTag(nickname), demo)
         players[player.playerId] = player
         return player
+    }
+
+    // 같은 닉네임 안에서 겹치지 않는 번호. 한 닉네임이 1만 명을 넘을 일은 없다고 본다.
+    private fun newTag(nickname: String): String {
+        val taken = players.values.filter { it.nickname == nickname }.map { it.tag }.toSet()
+        val bound = Math.pow(10.0, TAG_DIGITS.toDouble()).toInt()
+        return generateSequence { Random.nextInt(bound).toString().padStart(TAG_DIGITS, '0') }.first { it !in taken }
     }
 
     fun player(playerId: String): Player =
@@ -107,10 +121,15 @@ class GameStore(@Value("\${DEMO_MODE:true}") val demoMode: Boolean) {
         return SubmitResult(score, true)
     }
 
-    fun standings(gameId: String): List<Standing> =
-        bests[gameId].orEmpty().entries
+    // 실제 참가자가 REAL_PLAYERS_TO_HIDE_DEMO 명 이상이면 데모 참가자는 순위·포인트 계산에서 빠진다.
+    fun standings(gameId: String): List<Standing> {
+        val entries = bests[gameId].orEmpty().entries
+        val realCount = entries.count { !player(it.key).demo }
+        return entries
+            .filter { realCount < REAL_PLAYERS_TO_HIDE_DEMO || !player(it.key).demo }
             .sortedWith(compareByDescending<Map.Entry<String, Best>> { it.value.score }.thenBy { it.value.reachedOrder })
             .mapIndexed { index, (playerId, best) -> Standing(player(playerId), best.score, index + 1) }
+    }
 
     fun standing(gameId: String, playerId: String): Standing? =
         standings(gameId).find { it.player.playerId == playerId }
@@ -158,6 +177,7 @@ class GameStore(@Value("\${DEMO_MODE:true}") val demoMode: Boolean) {
         requireTreeEditable()
         val name = rawName?.trim().orEmpty()
         require(name.codePointCount(0, name.length) <= TREE_NAME_MAX_LENGTH) { "트리 이름은 ${TREE_NAME_MAX_LENGTH}자까지입니다" }
+        require(!containsBlockedWord(name)) { "쓸 수 없는 말이 들어 있어요. 다른 이름을 써 주세요" }
         if (name.isEmpty()) treeNames.remove(playerId) else treeNames[playerId] = name
     }
 
@@ -235,7 +255,7 @@ class GameStore(@Value("\${DEMO_MODE:true}") val demoMode: Boolean) {
             "겨울왕자" to listOf(null, 10, 20, 19, 20),
         )
         for ((nickname, scores) in seeds) {
-            val player = join(nickname)
+            val player = join(nickname, demo = true)
             GAMES.zip(scores).forEach { (game, score) -> if (score != null) submit(player.playerId, game, score) }
             DEMO_SLOTS[nickname]?.forEach { (slot, itemId) ->
                 buy(player.playerId, itemId)

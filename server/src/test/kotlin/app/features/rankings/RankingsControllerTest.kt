@@ -44,7 +44,7 @@ class RankingsControllerTest(@Value("\${local.server.port}") private val port: I
         val body = res.body()
         val order = listOf("랭킹A", "랭킹B", "랭킹C").map { body.indexOf("\"nickname\":\"$it\"") }
         assertTrue(order.all { it >= 0 } && order == order.sorted(), "A(10, 먼저) → B(10, 나중) → C(9) 순이어야 한다: $body")
-        assertContains(body, Regex("\"me\":\\{\"rank\":\\d+,\"nickname\":\"랭킹C\",\"best\":9}"))
+        assertContains(body, Regex("\"me\":\\{\"rank\":\\d+,\"nickname\":\"랭킹C\",\"tag\":\"\\d{4}\",\"best\":9}"))
     }
 
     @Test

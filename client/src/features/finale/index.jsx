@@ -7,6 +7,7 @@ import { forgetIfPlayerGone } from '../../player.js';
 import JoinLine from '../../ui/JoinLine.jsx';
 import TreeView from '../../ui/TreeView.jsx';
 import Emblem, { glyphFor } from '../../ui/Emblem.jsx';
+import Name from '../../ui/Name.jsx';
 
 export const meta = { title: '완성', order: 70 };
 
@@ -91,7 +92,7 @@ export default function Finale() {
           </div>
         )}
 
-        <p className="certificate__name">{record.nickname}</p>
+        <p className="certificate__name"><Name nickname={record.nickname} tag={record.tag} /></p>
         <p className="certificate__text">위 사람은 2026년 솔로 크리스마스 밤을 끝까지 지켜 냈기에 이 증서를 드립니다.</p>
 
         <ul aria-label="받은 칭호" className="certificate__titles">
