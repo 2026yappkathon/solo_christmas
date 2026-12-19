@@ -1,116 +1,236 @@
-// G5 산타 배달지 찾기 — 17개 시·도 점 지도에서 정답 지역을 클릭해 맞힌다.
-import { useState } from 'react';
-import Asset, { assetUrl } from '../../ui/Asset.jsx';
+// G5 산타 배달지 찾기 — 시군구 실제 경계 지도에서 정답 지역을 눌러 맞힌다.
+// 지도 위에는 글자를 쓰지 않는다 (누를 곳을 가리지 않게). 이름·거리는 위쪽 한 줄과 시도 기록 목록에만 나온다.
+import { useEffect, useRef, useState } from 'react';
+import Asset from '../../ui/Asset.jsx';
 import SaveScoreButton from '../../ui/SaveScoreButton.jsx';
-import { REGIONS, MAINLAND, JEJU } from './regions.js';
-import { MAX_ATTEMPTS, haversineKm, distanceColor, scoreFor } from './game.js';
+import { MAX_ATTEMPTS, byDistance, distanceColor, scoreFor } from './game.js';
+import { buildMap, distanceKm } from './map-data.js';
+import { INITIAL_VIEW, MAX_ZOOM, MIN_ZOOM, clampView, zoomAt } from './zoom.js';
+import './santa-map.css';
 
 export const meta = { title: '산타 배달지', order: 50 };
 
 const GAME_ID = 'santa-map';
-
-// 위경도 → SVG 좌표. 단순 선형 변환에 위도 36도 기준 경도 압축(cos 36° ≈ 0.81)만 넣는다.
-const WEST_LNG = 125.5;
-const NORTH_LAT = 38.8;
-const PX_PER_DEG = 100;
-const LNG_SHRINK = 0.81;
-const MAP_WIDTH = 380;
-const MAP_HEIGHT = 580;
-const DOT_RADIUS = 9;
-
-function project(lat, lng) {
-  return { x: (lng - WEST_LNG) * PX_PER_DEG * LNG_SHRINK, y: (NORTH_LAT - lat) * PX_PER_DEG };
-}
-
-const mainlandPoints = MAINLAND.map(([lat, lng]) => {
-  const p = project(lat, lng);
-  return `${p.x.toFixed(1)},${p.y.toFixed(1)}`;
-}).join(' ');
-const jejuCenter = project(JEJU.lat, JEJU.lng);
-
-function randomRegion() {
-  return REGIONS[Math.floor(Math.random() * REGIONS.length)];
-}
+const ZOOM_STEP = 1.6;
+const WHEEL_ZOOM_STEP = 1.2;
+// 이만큼 넘게 움직이면 지도 이동으로 보고 클릭(시도)으로 치지 않는다.
+const DRAG_THRESHOLD_PX = 6;
 
 export default function SantaMap() {
-  const [answer] = useState(randomRegion);
-  const [guesses, setGuesses] = useState([]); // [{ name, km }]
+  const [map, setMap] = useState(null);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    // 경계 데이터가 500KB 넘어서 이 화면에 들어올 때만 따로 받는다 (다른 게임 첫 화면을 무겁게 하지 않게).
+    import('./municipalities-2018.topo.json')
+      .then((mod) => setMap(buildMap(mod.default)))
+      .catch((e) => setError(e.message));
+  }, []);
+
+  if (error) return <p className="error">지도를 불러오지 못했어요: {error}</p>;
+  if (!map) return <p className="sm-loading">지도를 펴는 중…</p>;
+  return <Game map={map} />;
+}
+
+function Game({ map }) {
+  const [answer] = useState(() => map.regions[Math.floor(Math.random() * map.regions.length)]);
+  const [guesses, setGuesses] = useState([]); // [{ code, label, km }]
   const [status, setStatus] = useState('playing'); // playing · won · lost
+  const [hoverCode, setHoverCode] = useState(null);
+  const [view, setView] = useState(INITIAL_VIEW);
+  const svgRef = useRef(null);
+  const drag = useRef(null); // { pointerId, startX, startY, from, moved, active }
+
   const attempts = guesses.length;
   const score = scoreFor(attempts, status === 'won');
+  const { width, height } = map;
+  const regionByCode = (code) => map.regions.find((r) => r.code === code);
+  const guessOf = (code) => guesses.find((g) => g.code === code);
+  const insetRegion = regionByCode(map.inset.code);
 
   function guess(region) {
-    if (status !== 'playing' || guesses.some((g) => g.name === region.name)) return;
-    const next = [...guesses, { name: region.name, km: haversineKm(region, answer) }];
+    if (status !== 'playing' || guessOf(region.code)) return;
+    const next = [...guesses, { code: region.code, label: region.label, km: distanceKm(region, answer) }];
     setGuesses(next);
-    if (region.name === answer.name) setStatus('won');
+    if (region.code === answer.code) setStatus('won');
     else if (next.length >= MAX_ATTEMPTS) setStatus('lost');
   }
 
-  const mapImage = assetUrl('santa-map/map');
+  // 화면 픽셀 → viewBox 단위
+  function unitsPerPixel() {
+    return width / svgRef.current.getBoundingClientRect().width;
+  }
+
+  function onPointerDown(e) {
+    drag.current = { pointerId: e.pointerId, startX: e.clientX, startY: e.clientY, from: view, moved: false, active: true };
+  }
+
+  function onPointerMove(e) {
+    const d = drag.current;
+    if (!d?.active || d.pointerId !== e.pointerId) return;
+    const dx = e.clientX - d.startX;
+    const dy = e.clientY - d.startY;
+    if (!d.moved) {
+      if (Math.hypot(dx, dy) < DRAG_THRESHOLD_PX) return;
+      d.moved = true;
+      svgRef.current.setPointerCapture(e.pointerId);
+    }
+    const r = unitsPerPixel();
+    setView(clampView({ k: d.from.k, x: d.from.x + dx * r, y: d.from.y + dy * r }, width, height));
+  }
+
+  function onPointerUp(e) {
+    if (drag.current?.pointerId === e.pointerId) drag.current.active = false;
+  }
+
+  function onRegionClick(region) {
+    if (drag.current?.moved) return; // 드래그 끝에 따라오는 click 은 무시
+    guess(region);
+  }
+
+  function zoomButton(factor) {
+    setView((v) => zoomAt(v, factor, width / 2, height / 2, width, height));
+  }
+
+  // React 의 onWheel 은 passive 라 페이지 스크롤을 막을 수 없어서 직접 단다.
+  useEffect(() => {
+    const svg = svgRef.current;
+    function onWheel(e) {
+      e.preventDefault();
+      const rect = svg.getBoundingClientRect();
+      const cx = ((e.clientX - rect.left) * width) / rect.width;
+      const cy = ((e.clientY - rect.top) * height) / rect.height;
+      const factor = e.deltaY < 0 ? WHEEL_ZOOM_STEP : 1 / WHEEL_ZOOM_STEP;
+      setView((v) => zoomAt(v, factor, cx, cy, width, height));
+    }
+    svg.addEventListener('wheel', onWheel, { passive: false });
+    return () => svg.removeEventListener('wheel', onWheel);
+  }, [width, height]);
+
+  function fillOf(region) {
+    if (region.code === answer.code && status !== 'playing') return 'var(--sm-answer)';
+    const tried = guessOf(region.code);
+    return tried ? distanceColor(tried.km) : undefined;
+  }
+
+  const hovered = hoverCode ? regionByCode(hoverCode) : null;
   const last = guesses[guesses.length - 1];
+  const pointed = hovered ? { label: hovered.label, tried: guessOf(hovered.code) } : last ? { label: last.label, tried: last } : null;
 
   return (
-    <section>
-
-      <p style={{ display: 'flex', alignItems: 'center', gap: 8, margin: '8px 0' }}>
+    <section className="sm">
+      <p className="sm-question">
         <Asset name="santa-map/santa" fallback="🎅" size={40} alt="산타" />
         <span>
-          산타가 <strong>{answer.name}</strong>에 선물을 배달해야 해요
+          산타가 <strong>{answer.label}</strong>에 선물을 배달해야 해요
         </span>
       </p>
-      <p style={{ color: 'var(--muted)', margin: '0 0 8px' }}>
-        시도 {attempts} / {MAX_ATTEMPTS}
-        {status === 'playing' && last && ` · ${last.name}은(는) 정답에서 ${Math.round(last.km)}km`}
+      <p className="sm-status" aria-live="polite">
+        <span className="sm-count">
+          시도 {attempts} / {MAX_ATTEMPTS}
+        </span>
+        <span className="sm-pointed">
+          {pointed ? (
+            <>
+              {pointed.label}
+              {pointed.tried && pointed.tried.code !== answer.code && ` · 정답에서 ${Math.round(pointed.tried.km)}km`}
+            </>
+          ) : (
+            '지도에서 지역을 눌러 배달지를 골라요'
+          )}
+        </span>
       </p>
 
-      <svg viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`} style={{ width: '100%', display: 'block' }} role="img" aria-label="대한민국 시·도 지도">
-        {mapImage ? (
-          <image href={mapImage} x="0" y="0" width={MAP_WIDTH} height={MAP_HEIGHT} preserveAspectRatio="none" />
-        ) : (
-          <g fill="var(--fg)" fillOpacity="0.08" stroke="var(--muted)" strokeWidth="1.5">
-            <polygon points={mainlandPoints} />
-            <ellipse cx={jejuCenter.x} cy={jejuCenter.y} rx={JEJU.lngRadius * PX_PER_DEG * LNG_SHRINK} ry={JEJU.latRadius * PX_PER_DEG} />
-          </g>
-        )}
-        {REGIONS.map((region) => {
-          const p = project(region.lat, region.lng);
-          const tried = guesses.find((g) => g.name === region.name);
-          const isAnswer = region.name === answer.name;
-          const revealed = tried || (status !== 'playing' && isAnswer);
-          const fill = isAnswer && revealed ? 'var(--accent)' : tried ? distanceColor(tried.km) : 'var(--fg)';
-          return (
-            <g key={region.name} onClick={() => guess(region)} style={{ cursor: status === 'playing' && !tried ? 'pointer' : 'default' }}>
-              {/* 손가락으로 누르기 쉽게 보이지 않는 큰 원을 깐다 */}
-              <circle cx={p.x} cy={p.y} r={DOT_RADIUS * 2} fill="transparent" />
-              <circle cx={p.x} cy={p.y} r={DOT_RADIUS} fill={fill} stroke="var(--bg)" strokeWidth="2" />
-              {revealed && (
-                <text x={p.x} y={p.y - DOT_RADIUS - 4} textAnchor="middle" fontSize="13" fill="var(--fg)">
-                  {region.name}
-                  {tried && !isAnswer && ` ${Math.round(tried.km)}km`}
-                </text>
-              )}
-            </g>
-          );
-        })}
-      </svg>
-
       {status !== 'playing' && (
-        <div style={{ marginTop: 12 }}>
+        <div className="sm-end">
           {status === 'won' ? (
-            <p style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <p>
               <Asset name="santa-map/gift" fallback="🎁" size={40} alt="선물" />
               {attempts}번 만에 배달 성공! {score}점
             </p>
           ) : (
-            <p style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <p>
               <Asset name="santa-map/sled" fallback="🛷" size={40} alt="썰매" />
-              배달 실패… 정답은 {answer.name}. 0점
+              배달 실패… 정답은 {answer.label}. 0점
             </p>
           )}
           <SaveScoreButton gameId={GAME_ID} score={score} />
         </div>
       )}
+      <div className="sm-layout">
+        <div className="sm-map-col">
+          <div className="sm-toolbar">
+            <button type="button" onClick={() => zoomButton(ZOOM_STEP)} disabled={view.k >= MAX_ZOOM} aria-label="확대">
+              +
+            </button>
+            <button type="button" onClick={() => zoomButton(1 / ZOOM_STEP)} disabled={view.k <= MIN_ZOOM} aria-label="축소">
+              −
+            </button>
+            <button type="button" onClick={() => setView(INITIAL_VIEW)} disabled={view === INITIAL_VIEW}>
+              처음
+            </button>
+            <span className="sm-hint">드래그로 이동</span>
+          </div>
+          <svg
+            ref={svgRef}
+            className="sm-map"
+            viewBox={`0 0 ${width} ${height}`}
+            aria-label="대한민국 시군구 지도"
+            onPointerDown={onPointerDown}
+            onPointerMove={onPointerMove}
+            onPointerUp={onPointerUp}
+            onPointerCancel={onPointerUp}
+          >
+            <g transform={`translate(${view.x} ${view.y}) scale(${view.k})`}>
+              {map.regions.map((region) => (
+                <path
+                  key={region.code}
+                  d={region.d}
+                  className={guessOf(region.code) || status !== 'playing' ? 'sm-region' : 'sm-region sm-open'}
+                  style={{ fill: fillOf(region) }}
+                  aria-label={region.label}
+                  onClick={() => onRegionClick(region)}
+                  onMouseEnter={() => setHoverCode(region.code)}
+                  onMouseLeave={() => setHoverCode((c) => (c === region.code ? null : c))}
+                />
+              ))}
+              <path d={map.provinceBorders} className="sm-province" />
+              {/* 울릉군 상자는 섬이 너무 작아서 상자 전체를 누름 영역으로 쓴다 */}
+              <rect
+                className={guessOf(insetRegion.code) || status !== 'playing' ? 'sm-inset' : 'sm-inset sm-open'}
+                x={map.inset.x}
+                y={map.inset.y}
+                width={map.inset.width}
+                height={map.inset.height}
+                onClick={() => onRegionClick(insetRegion)}
+                onMouseEnter={() => setHoverCode(insetRegion.code)}
+                onMouseLeave={() => setHoverCode((c) => (c === insetRegion.code ? null : c))}
+              />
+              {status !== 'playing' && <path d={answer.d} className="sm-answer-ring" />}
+              {hovered && <path d={hovered.d} className="sm-hover" />}
+            </g>
+          </svg>
+          <small className="sm-credit">지도: 통계청 SGIS 2018 (이후 행정구역 변경은 반영 안 됨)</small>
+        </div>
+
+        <aside className="sm-log">
+          <h2>시도 기록</h2>
+          {guesses.length === 0 ? (
+            <p className="sm-empty">아직 없어요. 가까울수록 빨갛게, 멀수록 파랗게 칠해져요.</p>
+          ) : (
+            <ol>
+              {byDistance(guesses).map((g) => (
+                <li key={g.code} onMouseEnter={() => setHoverCode(g.code)} onMouseLeave={() => setHoverCode(null)}>
+                  <span className="sm-chip" style={{ background: g.code === answer.code ? 'var(--sm-answer)' : distanceColor(g.km) }} />
+                  <span className="sm-name">{g.label}</span>
+                  <span className="sm-km">{g.code === answer.code ? '정답' : `${Math.round(g.km)}km`}</span>
+                </li>
+              ))}
+            </ol>
+          )}
+        </aside>
+      </div>
+
     </section>
   );
 }

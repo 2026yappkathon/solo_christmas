@@ -1,0 +1,90 @@
+/* G5 화면 전용. 색은 디자이너가 style.css 에 --map-* 토큰을 정의하면 그 값으로 바뀐다 (없으면 아래 기본값). */
+.sm {
+  --sm-land: var(--map-land, color-mix(in srgb, var(--fg) 12%, transparent));
+  --sm-land-hover: var(--map-land-hover, color-mix(in srgb, var(--fg) 22%, transparent));
+  --sm-line: var(--map-line, var(--bg));
+  --sm-province: var(--map-province, var(--muted));
+  --sm-answer: var(--map-answer, var(--fg)); /* 거리 색(빨강~파랑)과 겹치지 않게 */
+}
+
+/* 넓은 화면에서는 main(480px) 밖으로 넓혀 지도 옆에 시도 기록을 둔다. */
+@media (min-width: 820px) {
+  .sm {
+    --sm-width: min(calc(100vw - 32px), 820px);
+    width: var(--sm-width);
+    margin-left: calc((100% - var(--sm-width)) / 2);
+  }
+  .sm-layout { grid-template-columns: minmax(0, 1fr) 260px; align-items: start; }
+}
+
+.sm-loading { color: var(--muted); }
+.sm-question { display: flex; align-items: center; gap: 8px; margin: 8px 0; }
+.sm-status { display: flex; gap: 12px; margin: 0 0 8px; color: var(--muted); font-size: 0.9rem; min-height: 1.4em; }
+.sm-count { flex: none; }
+.sm-pointed { color: var(--fg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.sm-end p { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; }
+.sm-end { margin-bottom: 12px; }
+
+.sm-layout { display: grid; gap: 12px; }
+.sm-map-col { min-width: 0; }
+.sm-toolbar { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+.sm-toolbar button { min-width: 40px; padding: 4px 10px; }
+.sm-hint { color: var(--muted); font-size: 0.8rem; margin-left: auto; }
+
+.sm-map {
+  display: block;
+  width: 100%;
+  touch-action: none; /* 지도 위 드래그가 페이지 스크롤이 되지 않게 */
+  user-select: none;
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--fg) 3%, transparent);
+  cursor: grab;
+}
+.sm-map:active { cursor: grabbing; }
+
+.sm-region {
+  fill: var(--sm-land);
+  stroke: var(--sm-line);
+  stroke-width: 0.8;
+  vector-effect: non-scaling-stroke;
+}
+.sm-region.sm-open { cursor: pointer; }
+.sm-region.sm-open:hover { fill: var(--sm-land-hover); }
+
+.sm-province,
+.sm-hover,
+.sm-answer-ring {
+  fill: none;
+  pointer-events: none;
+  vector-effect: non-scaling-stroke;
+}
+.sm-province { stroke: var(--sm-province); stroke-width: 1.4; }
+.sm-inset { fill: transparent; stroke: var(--sm-province); stroke-width: 1; stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; }
+.sm-inset.sm-open { cursor: pointer; }
+.sm-hover { stroke: var(--fg); stroke-width: 2.5; }
+.sm-answer-ring { stroke: var(--sm-answer); stroke-width: 4; animation: sm-blink 0.9s ease-in-out infinite alternate; }
+
+@keyframes sm-blink {
+  from { stroke-opacity: 1; }
+  to { stroke-opacity: 0.2; }
+}
+
+.sm-credit { display: block; margin-top: 4px; color: var(--muted); font-size: 0.7rem; text-align: right; }
+
+.sm-log h2 { margin: 0 0 6px; font-size: 1rem; }
+.sm-empty { margin: 0; color: var(--muted); font-size: 0.85rem; }
+.sm-log ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.sm-log li {
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px;
+  border-radius: calc(var(--radius) / 2);
+  font-size: 0.9rem;
+}
+.sm-log li:hover { background: color-mix(in srgb, var(--fg) 8%, transparent); }
+.sm-chip { width: 14px; height: 14px; border-radius: 50%; }
+.sm-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sm-km { color: var(--muted); font-variant-numeric: tabular-nums; }

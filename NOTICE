@@ -3,3 +3,7 @@
 everything-claude-code — https://github.com/affaan-m/everything-claude-code
 MIT License, Copyright (c) 2026 Affaan Mustafa
 참고한 것: build-fix · checkpoint/verify 흐름, planner · code-reviewer · build-error-resolver 에이전트 구성, PreToolUse 가드 훅 발상
+
+산타 배달지(client/src/features/santa-map/municipalities-2018.topo.json) 시군구 경계
+통계청 통계지리정보서비스(SGIS, https://sgis.kostat.go.kr/) 2018 자료, 공공누리 제1유형
+TopoJSON 변환본: southkorea-maps — https://github.com/southkorea/southkorea-maps
