@@ -14,3 +14,7 @@ server/.kotlin/
 .idea/
 report/ai-report.pdf
 9조_History.zip
+
+# e2e 결과물
+test-results/
+playwright-report/

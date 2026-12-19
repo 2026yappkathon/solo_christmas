@@ -20,13 +20,16 @@
     "status:loop": "node --env-file-if-exists=.env scripts/status.mjs --loop --llm --post --deploy",
     "tunnel": "cloudflared tunnel --url http://localhost:8081",
     "report:pdf": "node scripts/report-pdf.mjs",
-    "history:zip": "sh scripts/pack-history.sh"
+    "history:zip": "sh scripts/pack-history.sh",
+    "e2e": "playwright test",
+    "e2e:docker": "sh scripts/e2e-docker.sh"
   },
   "dependencies": {
     "react": "^19.1.0",
     "react-dom": "^19.1.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.57.0",
     "@vitejs/plugin-react": "^5.0.0",
     "concurrently": "^9.2.0",
     "vite": "^7.1.0"
