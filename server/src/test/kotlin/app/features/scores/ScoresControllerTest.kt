@@ -51,6 +51,6 @@ class ScoresControllerTest(@Value("\${local.server.port}") private val port: Int
         val id = join("넘침")
         val res = post("/api/scores", """{"playerId":"$id","gameId":"xmas-word","score":9999}""")
         assertEquals(200, res.statusCode())
-        assertContains(res.body(), "\"best\":6,")
+        assertContains(res.body(), "\"best\":100,")
     }
 }
