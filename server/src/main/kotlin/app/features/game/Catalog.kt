@@ -17,7 +17,7 @@ val GAMES = listOf(
     GameInfo("couple-slice", "커플템 부수기", 40, christmasEve(18)),
     GameInfo("solo-find", "솔로 찾기", 60, christmasEve(19)),
     GameInfo("xmas-word", "크리스마스 단어 맞추기", 6, christmasEve(20)),
-    GameInfo("santa-map", "산타 배달지 찾기", 10, christmasEve(21)),
+    GameInfo("santa-map", "산타 배달지 찾기", 100, christmasEve(21)),
 )
 
 val TREE_OPENS_AT: ZonedDateTime = christmasEve(22)
