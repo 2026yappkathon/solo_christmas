@@ -72,4 +72,8 @@ test('상점 → 트리 달기·떼기 → 새로고침해도 남는다 → 완�
   await expect(certificate).toBeVisible();
   await expect(certificate.getByText('1개')).toBeVisible();
   await expect(page.getByLabel('받은 칭호').locator('li').first()).toBeVisible();
+  // 엔딩 표창장: 등급(금·은·동)이 붙고 본문이 있다. 본문은 Claude 가 없으면 기본 문구.
+  const commendation = page.getByTestId('commendation');
+  await expect(commendation).toHaveAttribute('data-tier', /^(gold|silver|bronze)$/);
+  await expect(commendation.getByTestId('citation')).toContainText('위 요원은');
 });

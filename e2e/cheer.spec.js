@@ -20,7 +20,7 @@ test('점수가 있으면 축하 연출과 포인트가 끝까지 올라간다',
   await expect(page.getByTestId('result-operation')).toContainText(/작전 기여 \d+\.\d% · (다음 단계 '.+'까지 커플 [\d,]+쌍|크리스마스 탈환 완료)/);
   await expect(page.getByTestId('celebration')).toHaveAttribute('data-mood', 'cheer');
   await expect(page.getByTestId('result-points')).toHaveText(String(result.gamePoints));
-  await expect(page.getByRole('link', { name: '트리 꾸미러 가기' })).toBeVisible();
+  await expect(page.getByRole('link', { name: '작전 마치고 표창장 받기' })).toBeVisible();
 });
 
 test('0점이면 위로하고 최고 기록 배지를 붙이지 않는다', async ({ page, request }) => {
@@ -33,12 +33,13 @@ test('0점이면 위로하고 최고 기록 배지를 붙이지 않는다', asyn
   await expect(page.getByText('최고 기록', { exact: true })).toHaveCount(0);
 });
 
-test('게임판 진행 막대는 한 판 수와 트리 완성까지 남은 것을 보여 준다', async ({ page, request }) => {
+test('게임판 진행 막대는 한 판 수와 표창장 안내를 보여 준다', async ({ page, request }) => {
   await finishGame(page, request, 'e2e진행', 3);
   await page.goto('/#/board');
   const progress = page.getByTestId('board-progress');
   await expect(progress).toContainText('1/5판');
-  await expect(progress).toContainText('장식 1개 달면 트리 완성');
+  await expect(progress).toContainText('표창장을 받을 수 있다냥');
+  await expect(page.getByRole('link', { name: '작전 마치고 표창장 받기' })).toBeVisible();
   await expect(progress.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '1');
 
   await page.goto('/#/shop');

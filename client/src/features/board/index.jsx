@@ -150,7 +150,6 @@ function Board({ playerId, onLeave }) {
   const { schedule, me, tree } = data;
   const played = Object.fromEntries(me.games.map((g) => [g.gameId, g]));
   // 완성 화면과 같은 기준: 자유 장식 + 꼭대기 + 아래 중 하나라도 있으면 완성할 수 있다.
-  const decorations = tree.ornaments.length + (tree.slots?.topper ? 1 : 0) + (tree.slots?.base ? 1 : 0);
 
   return (
     <section className="stack">
@@ -168,7 +167,7 @@ function Board({ playerId, onLeave }) {
         <SoloCat size={3} bob={false} />
         <p className="card u-px-box board-cat__line">미션을 깰 때마다 커플이 지옥으로 간다냥. 포인트로 우리 트리도 꾸미자냥!</p>
       </div>
-      <Progress games={schedule.games} played={played} decorations={decorations} />
+      <Progress games={schedule.games} played={played} />
       {schedule.demoMode && (
         <div>
           <Badge>데모: 전부 열림</Badge>
@@ -198,25 +197,21 @@ function Board({ playerId, onLeave }) {
         );
       })}
 
-      {schedule.tree.open ? (
-        <a className="button button--primary button--block u-px-box" href="#/tree">
-          트리 꾸미러 가기
-        </a>
-      ) : (
-        <p className="muted">{openTime(schedule.tree.opensAt)}에 트리 꾸미기가 열려요.</p>
-      )}
+      <a className="button button--primary button--block u-px-box" href="#/finale">
+        작전 마치고 표창장 받기
+      </a>
     </section>
   );
 }
 
 // 듀오링고식 진행 막대 (T38): 몇 판 했는지와 트리 완성까지 남은 것.
-function Progress({ games, played, decorations }) {
+function Progress({ games, played }) {
   const done = games.filter((g) => played[g.gameId]).length;
   return (
     <div className="progress" data-testid="board-progress">
       <div className="between">
         <strong>{done}/{games.length}판</strong>
-        <span className="muted">{decorations > 0 ? `트리 장식 ${decorations}개 · 완성할 수 있어요` : '장식 1개 달면 트리 완성'}</span>
+        <span className="muted">{done > 0 ? '언제든 작전을 마치고 표창장을 받을 수 있다냥' : '미션 한 판이면 표창장을 받는다냥'}</span>
       </div>
       <div className="progress__bar" role="progressbar" aria-label="오늘 한 게임" aria-valuemin={0} aria-valuemax={games.length} aria-valuenow={done}>
         {games.map((g) => (

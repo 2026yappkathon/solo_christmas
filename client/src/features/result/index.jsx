@@ -168,11 +168,9 @@ export default function Result() {
       <a className="button button--primary button--block u-px-box" href={`#/${result.gameId}`}>
         한 판 더
       </a>
-      {data?.schedule.tree.open && (
-        <a className="button button--secondary button--block u-px-box" href="#/tree">
-          트리 꾸미러 가기
-        </a>
-      )}
+      <a className="button button--secondary button--block u-px-box" href="#/finale">
+        작전 마치고 표창장 받기
+      </a>
       <ShareButton block makeData={() => ({
         title: '솔로 크리스마스',
         text: `${title} ${result.score}점, ${result.rank}위예요. 한 판 같이 해요.`,
