@@ -216,7 +216,8 @@ function CoupleCatchGame() {
           fallback="🔨"
           size={64}
           className="cc-hammer is-pixel"
-          style={{ left: swing.x - 32, top: swing.y - 16 }}
+          // 9시 방향으로 누웠을 때 망치 머리(그림 32,16)가 탭한 자리에 오도록, 축(손잡이 끝 32,61)을 오른쪽 45px 에 둔다
+          style={{ left: swing.x + 13, top: swing.y - 61 }}
         />
       )}
 

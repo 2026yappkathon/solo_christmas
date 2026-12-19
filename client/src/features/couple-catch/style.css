@@ -64,7 +64,7 @@
 /* 감점: 캐릭터가 좌우로 흔들린다 */
 .cc-bad .cc-sprite { animation: cc-shake 300ms steps(1, end); }
 
-/* 휘두르는 망치: 손잡이 끝을 축으로 오른쪽으로 들었다가(+60°) 왼쪽으로 쾅 내려친다(−10° → 0°) */
+/* 휘두르는 망치: 손잡이 끝을 축으로 머리가 2시 방향(+60°)에서 출발해 9시 방향(−90°)으로 쾅 내려친다 */
 .cc-hammer {
   position: absolute;
   pointer-events: none;
@@ -99,9 +99,10 @@
 
 @keyframes cc-swing {
   0% { transform: rotate(60deg); }
-  35% { transform: rotate(-10deg); }
-  60% { transform: rotate(0deg); }
-  100% { transform: rotate(0deg); }
+  20% { transform: rotate(-15deg); }
+  40% { transform: rotate(-100deg); }
+  60% { transform: rotate(-90deg); }
+  100% { transform: rotate(-90deg); }
 }
 @keyframes cc-thump {
   0% { transform: translateY(6px); }
