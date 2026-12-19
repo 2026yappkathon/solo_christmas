@@ -1,0 +1,6 @@
+/* 트리 구경 목록. 색·간격은 토큰만 쓴다 (DESIGN.md). */
+.trees-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(144px, 1fr)); gap: var(--space-4); }
+.trees-card { padding: var(--space-2); }
+.trees-card[aria-current='true'] { --px-bc: var(--color-accent); }
+.trees-card__info { display: grid; gap: var(--space-2); margin-top: var(--space-1); }
+.trees-card small { font-size: var(--font-body); }
