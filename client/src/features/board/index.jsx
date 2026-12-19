@@ -10,6 +10,7 @@ import SoloCheck from './SoloCheck.jsx';
 import './board.css';
 import Name from '../../ui/Name.jsx';
 import { acceptPendingInvite, rememberInvite } from '../../ui/invite.js';
+import { OperationGauge } from '../../ui/Operation.jsx';
 
 const PLAYER_GONE = 404;
 
@@ -146,6 +147,7 @@ function Board({ playerId, onLeave }) {
         </span>
       </div>
       {invited && <p className="card u-px-box" role="status" data-testid="invite-status">{invited} <a href="#/friends">친구 보기</a></p>}
+      <OperationGauge />
       <h1 className="board-title">오늘의 솔로 게임 5판</h1>
       <Progress games={schedule.games} played={played} decorations={decorations} />
       {schedule.demoMode && (

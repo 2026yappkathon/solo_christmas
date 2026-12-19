@@ -134,7 +134,7 @@ class TreeControllerTest(@Value("\${local.server.port}") private val port: Int) 
     @Test
     fun `꼭대기는 사서 갈아 끼우고 비울 수 있다, 같은 걸 두 번 사지는 않는다`() {
         val id = join("꼭대기손님")
-        post("/api/scores", """{"playerId":"$id","gameId":"xmas-word","score":6}""")
+        post("/api/scores", """{"playerId":"$id","gameId":"xmas-word","score":100}""")
         assertEquals(400, put("/api/tree/$id/slots/topper", """{"itemId":"bow"}""").statusCode())
 
         val bought = post("/api/tree/$id/purchases", """{"itemId":"bow"}""")
@@ -150,7 +150,7 @@ class TreeControllerTest(@Value("\${local.server.port}") private val port: Int) 
     @Test
     fun `종류가 안 맞으면 400 — 꼭대기에 나무, 자유 장식으로 꼭대기 장식, 나무 비우기`() {
         val id = join("종류검사")
-        post("/api/scores", """{"playerId":"$id","gameId":"xmas-word","score":6}""")
+        post("/api/scores", """{"playerId":"$id","gameId":"xmas-word","score":100}""")
         post("/api/tree/$id/purchases", """{"itemId":"bow"}""")
         assertEquals(400, put("/api/tree/$id/slots/topper", """{"itemId":"fir"}""").statusCode())
         assertEquals(400, post("/api/tree/$id/ornaments", """{"itemId":"bow","x":0.5,"y":0.5}""").statusCode())
@@ -161,7 +161,7 @@ class TreeControllerTest(@Value("\${local.server.port}") private val port: Int) 
     @Test
     fun `나무를 사서 바꾼다`() {
         val id = join("나무손님")
-        post("/api/scores", """{"playerId":"$id","gameId":"xmas-word","score":6}""")
+        post("/api/scores", """{"playerId":"$id","gameId":"xmas-word","score":100}""")
         post("/api/tree/$id/purchases", """{"itemId":"snowy"}""")
         assertContains(put("/api/tree/$id/slots/tree", """{"itemId":"snowy"}""").body(), "\"tree\":\"snowy\"")
     }

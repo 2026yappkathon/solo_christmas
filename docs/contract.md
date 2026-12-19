@@ -158,6 +158,14 @@
 
 목록은 `totalPoints` 큰 순. `games` 는 기록이 있는 게임만. 초대 링크는 화면 주소 `#/board?invite=<보낸 사람 playerId>` — 게임판이 열리면 입장 뒤(이미 입장했으면 바로) 이 요청을 보낸다.
 
+## GET /api/operation — 크리스마스 탈환 작전 (T51)
+
+```json
+{ "couples": 1557, "stages": [ { "goal": 3000, "title": "커플석에 눈폭탄", "reached": false }, { "goal": 10000, "title": "광장 트리 조명 소등", "reached": false }, { "goal": 30000, "title": "크리스마스 탈환", "reached": false } ] }
+```
+
+`couples` = 모든 참가자가 낸 한 판 점수(최대 점수에서 자른 값)의 합. 최고 점수가 아니라 판마다 더한다. 데모 씨앗 점수도 들어간다. 재시작 사본(T33)에 함께 저장된다.
+
 ## GET /api/tree/shop — 장식 목록
 
 ```json

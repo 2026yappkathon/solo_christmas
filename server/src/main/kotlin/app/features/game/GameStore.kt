@@ -45,7 +45,8 @@ data class PlayerState(
     val tokenHash: String? = null,
 )
 
-data class GameState(val order: Long = 0, val players: List<PlayerState> = emptyList())
+// couplesSent (T51): 지옥 보낸 커플 수. 기본값이 있어 이 필드가 없던 옛 사본도 그대로 읽힌다.
+data class GameState(val order: Long = 0, val players: List<PlayerState> = emptyList(), val couplesSent: Long = 0)
 
 private const val NICKNAME_MAX_LENGTH = 12
 private const val TREE_NAME_MAX_LENGTH = 16
@@ -80,6 +81,11 @@ data class Slots(val tree: String, val topper: String?, val base: String?)
 
 @Service
 class GameStore(@Value("\${DEMO_MODE:true}") val demoMode: Boolean) {
+    // T51 크리스마스 탈환 작전: 모든 솔로가 낸 한 판 점수의 합 = 지옥으로 보낸 커플 수 (최고 점수가 아니라 판마다 더한다).
+    private val couplesSent = AtomicLong(0)
+
+    fun couplesSentToHell(): Long = couplesSent.get()
+
     // 같은 점수면 먼저 도달한 사람이 앞선다. 그 "먼저"를 정하는 순번.
     private class Best(val score: Int, val reachedOrder: Long)
 
@@ -178,6 +184,7 @@ class GameStore(@Value("\${DEMO_MODE:true}") val demoMode: Boolean) {
     // 점수는 화면이 보낸 값을 믿되 게임 최대 점수에서 자른다 — 공개 주소라 9999 같은 값으로 순위를 덮지 못하게.
     fun submit(playerId: String, game: GameInfo, sentScore: Int): SubmitResult {
         val score = min(sentScore, game.maxScore)
+        couplesSent.addAndGet(max(score, 0).toLong())
         plays.getOrPut(playerId) { ConcurrentHashMap() }.merge(game.gameId, 1, Int::plus)
         val gameBests = bests.getOrPut(game.gameId) { ConcurrentHashMap() }
         val previous = gameBests[playerId]
@@ -352,6 +359,7 @@ class GameStore(@Value("\${DEMO_MODE:true}") val demoMode: Boolean) {
                 tokenHash = tokenHashes[id],
             )
         },
+        couplesSent = couplesSent.get(),
     )
 
     // 지금 상태(데모 씨앗 포함)를 지우고 스냅숏으로 갈아 끼운다.
@@ -370,6 +378,7 @@ class GameStore(@Value("\${DEMO_MODE:true}") val demoMode: Boolean) {
             p.tokenHash?.let { tokenHashes[id] = it }
         }
         order.set(state.order)
+        couplesSent.set(state.couplesSent)
         rankedCache.clear()
     }
 
