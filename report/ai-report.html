@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<title>AI 활용 보고서 — 얍커톤 9조</title>
+<!--
+  제출용 AI 활용 보고서. A4 1페이지를 넘으면 안 된다.
+  npm run report:pdf → report/ai-report.pdf 를 만들고 페이지 수를 검사한다.
+  [대괄호] 부분을 채우고, 넘치면 문장을 줄인다 (글자 크기를 줄여 우겨넣지 않는다).
+-->
+<style>
+  @page { size: A4; margin: 14mm 15mm; }
+  body { font-family: 'Apple SD Gothic Neo', 'Pretendard', system-ui, sans-serif; font-size: 10pt; line-height: 1.5; color: #111; margin: 0; }
+  h1 { font-size: 15pt; margin: 0 0 2mm; }
+  .meta { color: #555; margin-bottom: 4mm; }
+  h2 { font-size: 11pt; margin: 4mm 0 1.5mm; padding-bottom: 1mm; border-bottom: 1px solid #ccc; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { border: 1px solid #ccc; padding: 1.2mm 2mm; text-align: left; vertical-align: top; }
+  th { background: #f3f3f3; width: 22%; }
+  ul { margin: 0; padding-left: 5mm; }
+  li { margin: 0.6mm 0; }
+</style>
+</head>
+<body>
+<h1>AI 활용 보고서 — [서비스 이름]</h1>
+<div class="meta">얍커톤 9조 · [조원 이름] · 주제: 크리스마스 + 솔로 · 결과물: [서비스 URL]</div>
+
+<h2>1. 활용한 AI 도구</h2>
+<table>
+  <tr><th>Claude Code</th><td>[기획 정리 · 태스크 분해 · 서버/화면 구현 · 리뷰 · 배포 설정] — 조원별 사용 범위를 적는다</td></tr>
+  <tr><th>[Codex / Cursor 등]</th><td>[사용했다면 용도]</td></tr>
+  <tr><th>[이미지·디자인 AI]</th><td>[사용했다면 용도]</td></tr>
+</table>
+
+<h2>2. 주요 활용 방식</h2>
+<ul>
+  <li><b>규칙을 레포에 심었다</b> — 모든 조원과 AI 가 같은 규칙 파일(CLAUDE.md)을 읽고, 기능 하나 = 파일 하나로 나눠 동시에 작업해도 충돌하지 않게 했다.</li>
+  <li><b>계약 먼저</b> — AI 가 API 계약 문서와 목(mock) 서버를 먼저 만들어, 화면과 서버가 서로를 기다리지 않고 병렬로 출발했다.</li>
+  <li><b>AI 에 가드레일</b> — 강제 push · 테스트 건너뛰기 · API 키 노출을 훅으로 막고, push 전 빌드·테스트를 자동으로 돌렸다.</li>
+  <li><b>진행 상황 자동 요약</b> — 30분마다 git 기록으로 방치된 태스크를 계산하고 AI 가 요약해 팀 이슈에 올렸다.</li>
+  <li>[서비스 기능 자체에 AI 를 썼다면 — 예: 추천·생성·대화 기능과 그 방식]</li>
+</ul>
+
+<h2>3. AI 로 해결한 문제</h2>
+<ul>
+  <li><b>[문제 1]</b> — [상황] → [AI 를 어떻게 썼나] → [결과·걸린 시간]</li>
+  <li><b>[문제 2]</b> — [상황] → [AI 를 어떻게 썼나] → [결과]</li>
+  <li><b>[문제 3]</b> — [상황] → [AI 를 어떻게 썼나] → [결과]</li>
+</ul>
+
+<h2>4. 사람이 판단한 것 · 한계</h2>
+<ul>
+  <li>[아이디어 선택 · 범위 자르기 · 최종 문구처럼 사람이 정한 것]</li>
+  <li>[AI 가 틀렸거나 고쳐야 했던 사례 한 줄]</li>
+</ul>
+</body>
+</html>

@@ -18,7 +18,9 @@
     "verify": "npm run build && npm test",
     "status": "node --env-file-if-exists=.env scripts/status.mjs",
     "status:loop": "node --env-file-if-exists=.env scripts/status.mjs --loop --llm --post",
-    "tunnel": "cloudflared tunnel --url http://localhost:8081"
+    "tunnel": "cloudflared tunnel --url http://localhost:8081",
+    "report:pdf": "node scripts/report-pdf.mjs",
+    "history:zip": "sh scripts/pack-history.sh"
   },
   "dependencies": {
     "react": "^19.1.0",

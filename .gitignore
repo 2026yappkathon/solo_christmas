@@ -12,3 +12,5 @@ server/build/
 server/.gradle/
 server/.kotlin/
 .idea/
+report/ai-report.pdf
+9조_History.zip
