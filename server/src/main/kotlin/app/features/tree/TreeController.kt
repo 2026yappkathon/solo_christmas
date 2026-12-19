@@ -5,6 +5,7 @@ import app.features.game.Ornament
 import app.features.game.Points
 import app.features.game.SHOP_ITEMS
 import app.features.game.ShopItem
+import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
@@ -14,7 +15,9 @@ import org.springframework.web.bind.annotation.RestController
 
 data class ShopResponse(val items: List<ShopItem>)
 
-data class TreeResponse(val ornaments: List<Ornament>, val points: Points)
+data class TreeResponse(val ornaments: List<Ornament>, val inventory: Map<String, Int>, val points: Points)
+
+data class PurchaseRequest(val itemId: String? = null)
 
 data class OrnamentRequest(val itemId: String? = null, val x: Double? = null, val y: Double? = null)
 
@@ -27,13 +30,27 @@ class TreeController(private val store: GameStore) {
     @GetMapping("/{playerId}")
     fun tree(@PathVariable playerId: String): TreeResponse {
         store.player(playerId)
-        return TreeResponse(store.ornaments(playerId), store.points(playerId))
+        return TreeResponse(store.ornaments(playerId), store.inventory(playerId), store.points(playerId))
     }
 
     @PostMapping("/{playerId}/ornaments")
     fun addOrnament(@PathVariable playerId: String, @RequestBody request: OrnamentRequest): TreeResponse {
         store.player(playerId)
         store.addOrnament(playerId, request.itemId, request.x, request.y)
+        return tree(playerId)
+    }
+
+    @PostMapping("/{playerId}/purchases")
+    fun buy(@PathVariable playerId: String, @RequestBody request: PurchaseRequest): TreeResponse {
+        store.player(playerId)
+        store.buy(playerId, request.itemId)
+        return tree(playerId)
+    }
+
+    @DeleteMapping("/{playerId}/ornaments/{index}")
+    fun removeOrnament(@PathVariable playerId: String, @PathVariable index: Int): TreeResponse {
+        store.player(playerId)
+        store.removeOrnament(playerId, index)
         return tree(playerId)
     }
 }

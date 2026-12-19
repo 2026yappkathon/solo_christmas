@@ -39,6 +39,8 @@ class GameStore(@Value("\${DEMO_MODE:true}") val demoMode: Boolean) {
     private val players = ConcurrentHashMap<String, Player>()
     private val bests = ConcurrentHashMap<String, ConcurrentHashMap<String, Best>>()
     private val ornaments = ConcurrentHashMap<String, CopyOnWriteArrayList<Ornament>>()
+    // 산 장식의 itemId. 쓴 포인트는 여기서 계산하고, 산 것 중 트리에 안 단 것이 보관함이다. 떼도 환불하지 않는다.
+    private val purchases = ConcurrentHashMap<String, CopyOnWriteArrayList<String>>()
     // playerId → gameId → 판 수. 칭호(오뚝이상·꾸준상)와 기록증에 쓴다.
     private val plays = ConcurrentHashMap<String, ConcurrentHashMap<String, Int>>()
     private val order = AtomicLong()
@@ -90,23 +92,48 @@ class GameStore(@Value("\${DEMO_MODE:true}") val demoMode: Boolean) {
 
     fun points(playerId: String): Points {
         val total = GAMES.sumOf { game -> standing(game.gameId, playerId)?.let { gamePoints(game, it.best, it.rank) } ?: 0 }
-        val spent = ornaments(playerId).sumOf { ornament -> SHOP_ITEMS.first { it.itemId == ornament.itemId }.price }
+        val spent = purchases[playerId].orEmpty().sumOf { itemId -> SHOP_ITEMS.first { it.itemId == itemId }.price }
         return Points(total, spent, max(0, total - spent))
     }
 
     fun ornaments(playerId: String): List<Ornament> = ornaments[playerId].orEmpty()
+
+    // itemId → 보관함에 남은 개수. 0개인 장식은 빠진다.
+    fun inventory(playerId: String): Map<String, Int> {
+        val placed = ornaments(playerId).groupingBy { it.itemId }.eachCount()
+        return purchases[playerId].orEmpty().groupingBy { it }.eachCount()
+            .mapValues { (itemId, bought) -> bought - (placed[itemId] ?: 0) }
+            .filterValues { it > 0 }
+    }
 
     fun plays(playerId: String): Map<String, Int> = plays[playerId].orEmpty()
 
     fun allPlayerIds(): Set<String> = players.keys
 
     @Synchronized
+    fun buy(playerId: String, itemId: String?) {
+        val item = SHOP_ITEMS.find { it.itemId == itemId } ?: throw IllegalArgumentException("없는 장식: $itemId")
+        require(isOpen(TREE_OPENS_AT)) { "아직 트리를 꾸밀 시간이 아닙니다" }
+        require(points(playerId).available >= item.price) { "포인트가 부족합니다" }
+        purchases.getOrPut(playerId) { CopyOnWriteArrayList() }.add(item.itemId)
+    }
+
+    // 보관함에 있으면 그것을 달고, 없으면 사서 단다 (상점이 생기기 전 계약과 호환).
+    @Synchronized
     fun addOrnament(playerId: String, itemId: String?, x: Double?, y: Double?) {
         val item = SHOP_ITEMS.find { it.itemId == itemId } ?: throw IllegalArgumentException("없는 장식: $itemId")
         require(x != null && y != null && x in 0.0..1.0 && y in 0.0..1.0) { "x, y 는 0~1 사이여야 합니다" }
         require(isOpen(TREE_OPENS_AT)) { "아직 트리를 꾸밀 시간이 아닙니다" }
-        require(points(playerId).available >= item.price) { "포인트가 부족합니다" }
+        if ((inventory(playerId)[item.itemId] ?: 0) == 0) buy(playerId, item.itemId)
         ornaments.getOrPut(playerId) { CopyOnWriteArrayList() }.add(Ornament(item.itemId, x, y))
+    }
+
+    // 뗀 장식은 보관함으로 돌아간다.
+    @Synchronized
+    fun removeOrnament(playerId: String, index: Int) {
+        val placed = ornaments[playerId]
+        require(placed != null && index in placed.indices) { "없는 장식 번호: $index" }
+        placed.removeAt(index)
     }
 
     // 무료 호스팅이 재시작돼도 순위표가 비지 않게 하는 가짜 참가자. 만점은 주지 않아 실제 참가자가 1위를 할 수 있다.

@@ -54,4 +54,42 @@ class TreeControllerTest(@Value("\${local.server.port}") private val port: Int) 
         assertEquals(400, post("/api/tree/$id/ornaments", """{"itemId":"nope","x":0.5,"y":0.5}""").statusCode())
         assertEquals(400, post("/api/tree/$id/ornaments", """{"itemId":"snow","x":1.5,"y":0.5}""").statusCode())
     }
+
+    private fun delete(path: String): HttpResponse<String> =
+        http.send(HttpRequest.newBuilder(URI("http://localhost:$port$path")).DELETE().build(), HttpResponse.BodyHandlers.ofString())
+
+    @Test
+    fun `상점에서 사면 포인트가 줄고 보관함에 담긴다, 보관함 장식은 포인트 없이 단다`() {
+        val id = join("상점손님")
+        post("/api/scores", """{"playerId":"$id","gameId":"xmas-word","score":0}""")
+        val bought = post("/api/tree/$id/purchases", """{"itemId":"snow"}""")
+        assertEquals(200, bought.statusCode())
+        assertContains(bought.body(), "\"inventory\":{\"snow\":1}")
+        assertContains(bought.body(), "\"spent\":10")
+
+        val placed = post("/api/tree/$id/ornaments", """{"itemId":"snow","x":0.5,"y":0.5}""")
+        assertContains(placed.body(), "\"inventory\":{}")
+        assertContains(placed.body(), "\"spent\":10")
+    }
+
+    @Test
+    fun `떼면 보관함으로 돌아가고 환불은 없다`() {
+        val id = join("떼기손님")
+        post("/api/scores", """{"playerId":"$id","gameId":"xmas-word","score":0}""")
+        post("/api/tree/$id/ornaments", """{"itemId":"snow","x":0.5,"y":0.5}""")
+        val removed = delete("/api/tree/$id/ornaments/0")
+        assertEquals(200, removed.statusCode())
+        assertContains(removed.body(), "\"ornaments\":[]")
+        assertContains(removed.body(), "\"inventory\":{\"snow\":1}")
+        assertContains(removed.body(), "\"spent\":10")
+        assertEquals(400, delete("/api/tree/$id/ornaments/5").statusCode())
+    }
+
+    @Test
+    fun `포인트가 모자라면 살 수 없다`() {
+        val id = join("빈지갑")
+        val broke = post("/api/tree/$id/purchases", """{"itemId":"star"}""")
+        assertEquals(400, broke.statusCode())
+        assertContains(broke.body(), "포인트가 부족")
+    }
 }

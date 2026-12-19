@@ -112,14 +112,23 @@
 ## GET /api/tree/{playerId} — 내 트리
 
 ```json
-{ "ornaments": [ { "itemId": "star", "x": 0.5, "y": 0.08 } ], "points": { "total": 310, "spent": 120, "available": 190 } }
+{ "ornaments": [ { "itemId": "star", "x": 0.5, "y": 0.08 } ], "inventory": { "ball": 2 }, "points": { "total": 310, "spent": 120, "available": 190 } }
 ```
 
-`x`·`y` 는 트리 그림 안의 비율 좌표(0~1).
+`x`·`y` 는 트리 그림 안의 비율 좌표(0~1). `inventory` 는 사 놓고 아직 안 단 장식 개수(0개는 빠짐). `spent` 는 산 장식 값의 합이다 — 떼어도 돌려받지 않는다.
+
+## POST /api/tree/{playerId}/purchases — 상점에서 사기 (T14)
+
+요청 `{ "itemId": "ball" }` → 응답 200 은 `GET /api/tree/{playerId}` 와 같은 모양 (`inventory` 에 담긴다).
+에러: 400 포인트 부족 · 없는 itemId · 트리 시간이 아님.
+
+## DELETE /api/tree/{playerId}/ornaments/{index} — 장식 떼기 (T14)
+
+`index` 는 `ornaments` 배열의 순번(0부터). 뗀 장식은 `inventory` 로 돌아간다. 응답 200 은 `GET /api/tree/{playerId}` 와 같은 모양. 에러: 400 없는 번호.
 
 ## POST /api/tree/{playerId}/ornaments — 장식 달기
 
-요청 `{ "itemId": "ball", "x": 0.42, "y": 0.55 }` → 응답 200 은 `GET /api/tree/{playerId}` 와 같은 모양.
+요청 `{ "itemId": "ball", "x": 0.42, "y": 0.55 }` → 응답 200 은 `GET /api/tree/{playerId}` 와 같은 모양. 보관함에 그 장식이 있으면 그것을 달고, 없으면 그 자리에서 사서 단다.
 에러: 400 포인트 부족 · 없는 itemId · 트리 시간이 아님(데모 모드면 항상 가능).
 
 ## GET /api/awards/{playerId} — 칭호 · 기록증
