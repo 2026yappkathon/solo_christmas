@@ -17,18 +17,18 @@ import Button from '../../components/Button/Button.jsx';
 
 // 결산 카드는 한 번 보면 다음부터 건너뛴다 (플레이어별, 이 브라우저 안에서만).
 const recapSeenKey = (playerId) => `recap-seen:${playerId}`;
-// 엔딩: 인트로(작전 브리핑)에 짝을 맞춘 작전 보고 + 솔로 사령부 표창장(Claude 가 쓴 citation, 없으면 기본 문구).
+// 엔딩: 솔로냥 프롤로그에 짝을 맞춘 작전 보고 + 솔로 천국 표창장(Claude 가 쓴 citation, 없으면 기본 문구).
 function EndingReport({ nickname, couples, citation }) {
   return (
     <section className="ending u-px-box stack" aria-labelledby="ending-title" data-testid="ending">
       <h2 id="ending-title">작전 보고</h2>
-      <Mascot />
-      <p>{nickname} 요원은 오늘 밤 커플 <strong>{couples.toLocaleString('ko-KR')}쌍</strong>을 지옥으로 보냈어요.</p>
+      <Mascot mood="happy" />
+      <p>작전 보고다냥. {nickname} 요원은 오늘 밤 커플 <strong>{couples.toLocaleString('ko-KR')}쌍</strong>을 지옥으로 보냈다냥.</p>
       <figure className="ending__citation">
-        <figcaption>솔로 사령부 표창장</figcaption>
+        <figcaption>솔로 천국 표창장</figcaption>
         <p data-testid="citation">{citation ?? '위 요원은 크리스마스 이브 밤, 홀로 작전에 나서 끝까지 자리를 지켰기에 이 표창장을 드립니다.'}</p>
       </figure>
-      <p className="muted">산타는 끝내 오지 않았지만, 크리스마스는 솔로들이 되찾았어요.</p>
+      <p className="muted">산타는 끝내 안 왔지만, 크리스마스는 우리가 되찾았다냥. 메리 크리스마스!</p>
     </section>
   );
 }

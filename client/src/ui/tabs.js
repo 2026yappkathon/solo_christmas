@@ -2,10 +2,9 @@
 // screens: 이 탭에 속한 화면 이름. 그 화면에 있으면 탭이 켜지고, 첫 번째가 탭을 눌렀을 때 가는 화면이다.
 // glyph: 탭 아이콘 SVG(DESIGN.md 8.5)가 오기 전까지 보여 줄 글자.
 export const TABS = [
-  { label: '게임판', glyph: '🎮', screens: ['board', 'couple-catch', 'couple-slice', 'solo-find', 'couple-split', 'santa-map', 'result'] },
-  { label: '트리', glyph: '🎄', screens: ['tree', 'shop', 'finale'] },
-  { label: '구경', glyph: '👀', screens: ['trees', 'certificate'] },
-  { label: '랭킹', glyph: '🏆', screens: ['rankings', 'friends'] },
+// 트리·구경 탭은 숨겼다(발표 전 결정: 작전 이야기에 집중). 화면은 남아 있어 결과 화면·게임판·친구 카드의 링크로 들어간다.
+  { label: '게임판', glyph: '🎮', screens: ['board', 'couple-catch', 'couple-slice', 'solo-find', 'couple-split', 'santa-map', 'result', 'tree', 'shop', 'finale'] },
+  { label: '랭킹', glyph: '🏆', screens: ['rankings', 'friends', 'trees', 'certificate'] },
   { label: '내 정보', glyph: '👤', screens: ['me'] },
 ];
 
