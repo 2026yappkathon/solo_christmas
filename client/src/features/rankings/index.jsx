@@ -17,6 +17,7 @@ export default function Rankings() {
   const [gameId, setGameId] = useState(null);
   const [ranking, setRanking] = useState(null);
   const [error, setError] = useState(null);
+  const [scope, setScope] = useState('all'); // 'all' 전체 · 'friends' 나와 친구만 (T48)
   const playerId = getPlayerId();
 
   useEffect(() => {
@@ -30,9 +31,9 @@ export default function Rankings() {
     if (!gameId) return;
     setRanking(null);
     setError(null);
-    const query = playerId ? `?playerId=${playerId}` : '';
+    const query = playerId ? `?playerId=${playerId}${scope === 'friends' ? '&scope=friends' : ''}` : '';
     api(`/rankings/${gameId}${query}`).then(setRanking, (e) => setError(e.message));
-  }, [gameId, playerId]);
+  }, [gameId, playerId, scope]);
 
   const me = ranking?.me;
   const isMe = (row) => me && row.rank === me.rank && row.nickname === me.nickname;
@@ -41,6 +42,16 @@ export default function Rankings() {
   return (
     <section className="stack">
       <h1 className="screen-title">랭킹</h1>
+      {playerId && (
+        <div role="tablist" aria-label="범위" className="row-wrap">
+          {[['all', '전체'], ['friends', '친구']].map(([value, label]) => (
+            <Button key={value} variant="secondary" role="tab" aria-selected={scope === value} onClick={() => setScope(value)}
+              className={`button button--secondary u-px-box${scope === value ? ' is-selected' : ''}`}>
+              {label}
+            </Button>
+          ))}
+        </div>
+      )}
       <div role="tablist" aria-label="게임" className="row-wrap">
         {games.map((g) => (
           <Button key={g.gameId} variant="secondary" role="tab" aria-selected={g.gameId === gameId} onClick={() => setGameId(g.gameId)}
@@ -60,7 +71,7 @@ export default function Rankings() {
           </thead>
           <tbody>
             {ranking.top.map((row) => <Row key={row.rank} row={row} mine={isMe(row)} />)}
-            {ranking.top.length === 0 && <tr><td colSpan={3} className="muted">아직 아무도 안 했어요</td></tr>}
+            {ranking.top.length === 0 && <tr><td colSpan={3} className="muted">{scope === 'friends' ? '친구 중엔 아직 아무도 안 했어요' : '아직 아무도 안 했어요'}</td></tr>}
             {me && !meInTop && (
               <>
                 <tr><td colSpan={3} className="muted">...</td></tr>
@@ -78,6 +89,7 @@ export default function Rankings() {
           url: shareUrl('board'),
         })}>내 순위 공유하기</ShareButton>
       )}
+      {playerId && <a href="#/friends">{scope === 'friends' ? '친구 추가 · 초대하기' : '친구 보기'}</a>}
       {!playerId && <p className="muted">입장하면 내 자리도 보여요.</p>}
     </section>
   );

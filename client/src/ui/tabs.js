@@ -5,7 +5,7 @@ export const TABS = [
   { label: '게임판', glyph: '🎮', screens: ['board', 'couple-catch', 'couple-slice', 'solo-find', 'xmas-word', 'santa-map', 'result'] },
   { label: '트리', glyph: '🎄', screens: ['tree', 'shop', 'finale'] },
   { label: '구경', glyph: '👀', screens: ['trees', 'certificate'] },
-  { label: '랭킹', glyph: '🏆', screens: ['rankings'] },
+  { label: '랭킹', glyph: '🏆', screens: ['rankings', 'friends'] },
   { label: '내 정보', glyph: '👤', screens: ['me'] },
 ];
 

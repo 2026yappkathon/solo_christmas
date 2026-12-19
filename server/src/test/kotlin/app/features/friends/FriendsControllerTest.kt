@@ -43,7 +43,7 @@ class FriendsControllerTest(@Value("\${local.server.port}") private val port: In
         val added = send("POST", "/api/friends", """{"playerId":"${me.id}","nickname":"친구B","tag":"#${other.tag}"}""")
         assertEquals(200, added.statusCode())
         assertContains(added.body(), "\"nickname\":\"친구B\",\"tag\":\"${other.tag}\",\"treeName\":\"친구B의 트리\"")
-        assertContains(added.body(), "{\"gameId\":\"xmas-word\",\"best\":1,")
+        assertContains(added.body(), "{\"gameId\":\"xmas-word\",\"title\":\"크리스마스 단어 맞추기\",\"best\":1,")
         assertContains(send("GET", "/api/friends/${other.id}").body(), "\"playerId\":\"${me.id}\"")
     }
 

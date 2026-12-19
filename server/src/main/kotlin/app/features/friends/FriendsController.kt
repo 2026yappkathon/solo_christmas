@@ -16,7 +16,7 @@ data class AddFriendRequest(val playerId: String? = null, val nickname: String? 
 
 data class InviteRequest(val playerId: String? = null, val inviterId: String? = null)
 
-data class FriendGame(val gameId: String, val best: Int, val rank: Int)
+data class FriendGame(val gameId: String, val title: String, val best: Int, val rank: Int)
 
 // 친구 한 명의 요약: 점수·등수·트리. playerId 는 트리 구경 링크(#/trees?tree=)에 쓴다.
 data class FriendCard(
@@ -79,7 +79,7 @@ class FriendsController(private val store: GameStore, private val friends: Frien
 
     private fun card(id: String): FriendCard {
         val player = store.player(id)
-        val games = GAMES.mapNotNull { game -> store.standing(game.gameId, id)?.let { FriendGame(game.gameId, it.best, it.rank) } }
+        val games = GAMES.mapNotNull { game -> store.standing(game.gameId, id)?.let { FriendGame(game.gameId, game.title, it.best, it.rank) } }
         return FriendCard(id, player.nickname, player.tag, store.treeName(id), store.decorations(id), store.points(id).total, games)
     }
 }

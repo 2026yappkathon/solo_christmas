@@ -138,6 +138,26 @@
 
 데모 참가자(데모 모드에서 서버가 심은 8명)는 한 게임에 실제 참가자 기록이 10명 이상 쌓이면 그 게임 순위에서 빠진다. 등수와 순위 포인트도 빠진 순위로 다시 계산된다.
 
+`scope` (T48): `?playerId=…&scope=friends` 면 나와 친구만 남기고 등수를 그 안에서 1부터 다시 매긴다. 이때 `top` 은 10명으로 자르지 않는다(친구는 50명까지). 응답에 `"scope": "friends"` 가 붙고, 없으면 `"all"`. `scope=friends` 인데 `playerId` 가 없으면 400. 포인트는 전체 등수 기준 그대로다.
+
+## 친구 (T48)
+
+친구는 서로 맺어진다(수락 단계 없음). 한 사람당 50명까지. 데모 참가자와 나 자신은 친구로 맺을 수 없다.
+
+| 요청 | 응답 · 에러 |
+|---|---|
+| `GET /api/friends/{playerId}` | 200 친구 목록 · 404 없는 플레이어 |
+| `POST /api/friends` `{ "playerId", "nickname", "tag" }` | 200 내 친구 목록. `tag` 앞의 `#` 은 붙여도 된다 · 400 빈 값·나 자신·인원 초과 · 404 그 닉네임#번호 없음(데모 포함) |
+| `POST /api/friends/invite` `{ "playerId", "inviterId" }` | 200 내 친구 목록 · 400 데모·나 자신·인원 초과 · 404 없는 플레이어 |
+| `DELETE /api/friends/{playerId}/{friendId}` | 200 내 친구 목록 (양쪽에서 끊긴다) |
+
+```json
+{ "friends": [ { "playerId": "p_2", "nickname": "호빵", "tag": "0003", "treeName": "호빵의 트리", "decorations": 3, "totalPoints": 42,
+    "games": [ { "gameId": "santa-map", "title": "산타 배달지 찾기", "best": 80, "rank": 4 } ] } ] }
+```
+
+목록은 `totalPoints` 큰 순. `games` 는 기록이 있는 게임만. 초대 링크는 화면 주소 `#/board?invite=<보낸 사람 playerId>` — 게임판이 열리면 입장 뒤(이미 입장했으면 바로) 이 요청을 보낸다.
+
 ## GET /api/tree/shop — 장식 목록
 
 ```json
@@ -234,7 +254,7 @@ POST 요청 `{ "playerId": "p_8f3a" }` → `{ "likes": 4, "likedByMe": true }`. 
 |---|---|
 | 상태 | 구현됨 |
 
-서버끼리·GitHub Actions 가 기록을 옮기는 내부 형식이다. `{ "version": 1, "takenAt", "game": { "order", "players": [ { "playerId", "nickname", "tag", "demo", "bests", "plays", "ornaments", "purchases", "equipped", "treeName" } ] }, "likes": { ownerId: [playerId] } }`. 이 응답은 공개 repo `data` 브랜치에 그대로 저장되므로 비밀번호 같은 값을 넣지 않는다. 새 상태를 서버에 추가하면 `GameStore.exportState`·`importState` 에도 넣어야 재시작 뒤에 남는다.
+서버끼리·GitHub Actions 가 기록을 옮기는 내부 형식이다. `{ "version": 1, "takenAt", "game": { "order", "players": [ { "playerId", "nickname", "tag", "demo", "bests", "plays", "ornaments", "purchases", "equipped", "treeName" } ] }, "likes": { ownerId: [playerId] }, "friends": { playerId: [friendId] } }`. `friends`(T48)는 없으면 빈 값으로 읽는다. 이 응답은 공개 repo `data` 브랜치에 그대로 저장되므로 비밀번호 같은 값을 넣지 않는다. 새 상태를 서버에 추가하면 `GameStore.exportState`·`importState` 에도 넣어야 재시작 뒤에 남는다.
 
 ## METHOD /api/<기능>/<경로>
 
