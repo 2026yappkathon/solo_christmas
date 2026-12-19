@@ -12,7 +12,7 @@ body:has(.landing) .bottom-tabs { display: none; }
 .landing__sky {
   position: relative;
   flex: 1;
-  min-block-size: calc(var(--lh-title-l) + 72px + 2 * var(--space-6));
+  min-block-size: calc(var(--lh-title-l) + 72px + 2 * var(--lh-body) + 2 * var(--space-6));
   display: grid;
   place-items: center;
   overflow: hidden;
@@ -20,6 +20,14 @@ body:has(.landing) .bottom-tabs { display: none; }
 .landing__logo { position: relative; display: grid; justify-items: center; gap: var(--space-2); }
 .landing__logo img { image-rendering: pixelated; }
 .landing__title { margin: 0; font-size: var(--font-title-l); line-height: var(--lh-title-l); }
+.landing__tagline {
+  margin: 0;
+  max-inline-size: 18em;
+  padding-inline: var(--space-4);
+  text-align: center;
+  word-break: keep-all; /* 줄바꿈은 단어 단위로 */
+  text-wrap: balance;
+}
 
 .landing__star {
   position: absolute;
