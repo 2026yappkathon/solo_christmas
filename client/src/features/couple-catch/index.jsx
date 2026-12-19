@@ -156,7 +156,10 @@ export default function CoupleCatch() {
             onPointerDown={() => whack(i)}
             aria-label={h ? h.item.alt : '빈 굴뚝'}
           >
-            <Asset name="couple-catch/hole" fallback="🎁" size={SPRITE_SIZE / 2} className="cc-hole-img" />
+            {/* 🎁 자리표시는 캐릭터와 겹쳐 보여서 빈 구멍에만 둔다. hole.png 가 오면 항상 뒤에 깐다 */}
+            {(!h || assetUrl('couple-catch/hole')) && (
+              <Asset name="couple-catch/hole" fallback="🎁" size={SPRITE_SIZE / 2} className="cc-hole-img" />
+            )}
             {h && <Sprite item={h.item} hit={h.hit} />}
           </button>
         ))}
