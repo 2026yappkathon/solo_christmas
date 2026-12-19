@@ -5,6 +5,13 @@
 
 <!-- 새 블록은 이 줄 바로 아래에 넣는다 -->
 
+## 2026-12-19 13:24 동현 — T4 G2 커플템 부수기 완료
+- **Branch/Worktree**: `main`
+- **Changed**: `client/src/features/couple-slice/`(게임 `#/couple-slice`) · `test/couple-slice.test.js` · `docs/spec.md` G2 줄 · `client/src/assets/README.md` 커플템 부수기 파일명
+- **Verified**: `npm run verify` 통과(스크립트 테스트 41개). 브라우저 폰 폭에서 자르기·감점·점수 전송 → 결과 화면까지 확인(시간 규칙을 바꾸기 전 버전). 실제 폰 스와이프는 미확인
+- **Next**: 소현 — 커플템 그림 파일명이 바뀌었다: `item-ring` · `item-letter` · `item-chocolate` · `item-bouquet` · `item-photo` (이전 `item-cup` · `item-tshirt` · `item-keyring` 은 안 쓴다). 민석 — 한 판이 1분·커플템 100개라 만점이 100점이다. `Catalog.kt` 의 couple-slice maxScore(40)와 데모 점수를 맞출지 정해 달라
+- **Blocker/Note**: 규칙 — 1분, 물체 120개(커플템 100 · 감점 20, 순서 무작위), 뒤로 갈수록 빨리 나옴, 트리·산타를 자르면 −1점 · −1초. 숫자는 `game.js` 위쪽. 게임 설명은 공용 `HowToPlay` 가 아니라 자체 시작 화면을 쓴다
+
 ## 2026-12-19 13:16 [Claude] T17 트리 꾸미기 개편 완료 (#7)
 - **Branch/Worktree**: ~/playground/hackathon-starter-mvp (feature/mvp → origin main)
 - **Changed**: 서버(Catalog kind·GameStore slots/equip·PUT /slots) · 화면(상점 4칸·꾸미기 고정 자리+자유 장식·TreeView) · e2e decorate.spec.js
