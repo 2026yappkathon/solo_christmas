@@ -45,7 +45,12 @@
 
 | 파일 | 용도 | 자리표시 |
 |---|---|---|
-| `santa-map/map.png` | 대한민국 지도 (없으면 점 지도) | — |
+| `xmas-word/title.png` | 제목 옆 아이콘 | 🎄 |
+| `xmas-word/win.png` · `xmas-word/lose.png` | 맞혔을 때 / 못 맞혔을 때 결과 그림 | 🎁 / ☃️ |
+| `santa-map/map.png` | 대한민국 지도 380×580 비율. 점 지도 뒤에 깔린다 — 서쪽 끝 경도 125.5 · 북쪽 끝 위도 38.8, 1도 = 세로 100px · 가로 81px 에 맞춰야 점이 제자리에 온다 (없으면 선으로 그린 윤곽) | — |
+| `santa-map/santa.png` | 문제 옆 산타 | 🎅 |
+| `santa-map/gift.png` | 배달 성공 | 🎁 |
+| `santa-map/sled.png` | 배달 실패 | 🛷 |
 
 ## 트리 `tree/`
 
