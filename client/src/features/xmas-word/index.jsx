@@ -7,6 +7,8 @@ import { MAX_TRIES, judge, keyStates, scoreFor } from './judge.js';
 import { WORDS } from './words.js';
 import SaveScoreButton from '../../ui/SaveScoreButton.jsx';
 import './xmas-word.css';
+import HowToPlay from '../../ui/HowToPlay.jsx';
+import { HOWTO } from './howto.js';
 
 export const meta = { title: '단어 맞추기', order: 40 };
 
@@ -21,6 +23,14 @@ function newGame() {
 }
 
 export default function XmasWord() {
+  return (
+    <HowToPlay {...HOWTO}>
+      <XmasWordGame />
+    </HowToPlay>
+  );
+}
+
+function XmasWordGame() {
   const [game, setGame] = useState(newGame);
   const [notice, setNotice] = useState('');
   const { word, answer, rows, current } = game;

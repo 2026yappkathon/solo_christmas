@@ -7,6 +7,8 @@ import { MAX_ATTEMPTS, byDistance, distanceColor, scoreFor } from './game.js';
 import { buildMap, distanceKm } from './map-data.js';
 import { INITIAL_VIEW, MAX_ZOOM, MIN_ZOOM, clampView, zoomAt } from './zoom.js';
 import './santa-map.css';
+import HowToPlay from '../../ui/HowToPlay.jsx';
+import { HOWTO } from './howto.js';
 
 export const meta = { title: '산타 배달지', order: 50 };
 
@@ -17,6 +19,14 @@ const WHEEL_ZOOM_STEP = 1.2;
 const DRAG_THRESHOLD_PX = 6;
 
 export default function SantaMap() {
+  return (
+    <HowToPlay {...HOWTO}>
+      <SantaMapGame />
+    </HowToPlay>
+  );
+}
+
+function SantaMapGame() {
   const [map, setMap] = useState(null);
   const [error, setError] = useState(null);
 

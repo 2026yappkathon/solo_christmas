@@ -10,6 +10,8 @@ import {
   hitTarget, toNormalized, gameStatus, scoreFor, pickScene, pickHintTarget,
 } from './game.js';
 import './solo-find.css';
+import HowToPlay from '../../ui/HowToPlay.jsx';
+import { HOWTO } from './howto.js';
 
 export const meta = { title: '솔로 찾기', order: 30 };
 
@@ -29,6 +31,14 @@ const spotStyle = (spot) => ({ left: pct(spot.x), top: pct(spot.y), width: pct(s
 const round = (value) => Number(value.toFixed(COORD_DIGITS));
 
 export default function SoloFind() {
+  return (
+    <HowToPlay {...HOWTO}>
+      <SoloFindGame />
+    </HowToPlay>
+  );
+}
+
+function SoloFindGame() {
   const [game, setGame] = useState(() => ({ round: 0, scene: pickScene(SCENES.length, -1) }));
   const [editing, setEditing] = useState(false);
 
