@@ -23,6 +23,7 @@ Node 22.9 이상, JDK 21. Claude Code 를 쓰면 이 폴더에서 `claude` 를 �
 |---|---|---|
 | 주제 발표 직후 | 한 명 | `/kickoff <주제·심사기준·마감>` → spec · 계약 · 태스크 생성 후 push |
 | 그 다음 | 전원 | `git pull` → `/claim T1` (각자 다른 태스크) |
+| 새 기능을 하고 싶을 때 | 각자 | `/task <설명>` → 표 맨 아래에 줄 추가 + 내 것으로 잡기 (이슈는 안 만든다) |
 | 작업 중 | 각자 | 내 feature 파일만 고친다. 30분 안에 `/ship` |
 | 계약·공용 파일 변경 | 바꾼 사람 | `contract:` 커밋 + `/handoff` |
 | 첫 1시간 안 | 한 명 | Render 배포 경로 뚫기 (`docs/demo.md` 배포) — 빈 화면이라도 공개 URL 먼저 |
@@ -42,6 +43,7 @@ Node 22.9 이상, JDK 21. Claude Code 를 쓰면 이 폴더에서 `claude` 를 �
 | 명령 | 손으로 하면 |
 |---|---|
 | `/claim T3` | `git pull --rebase` → `docs/tasks.md` T3 줄에 담당·`진행` → `git add docs/tasks.md && git commit -m "chore: claim T3" && git push` |
+| `/task 설명` | `git pull --rebase` → `docs/tasks.md` 맨 아래에 `| T<최대+1> | 영역 | 할 일 | 완료 기준 | 내 이름 | 진행 | |` → 커밋·push (거절되면 rebase 후 번호 다시) |
 | `/ship` | `npm run verify` → 파일별 `git add` → `git commit -m "feat: ..."` → `git pull --rebase` → `git push` → tasks 줄 `완료` |
 | `/handoff` | `docs/handoff.md` 맨 위에 5필드 블록 (파일 안 틀 참고) |
 

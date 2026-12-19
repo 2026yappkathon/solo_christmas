@@ -7,7 +7,7 @@
 
 1. `git pull --rebase` 부터. SessionStart 훅이 최신 handoff 와 진행 중 태스크를 보여준다.
 2. `docs/spec.md` 의 한 줄 피치와 데모 시나리오를 읽는다. 데모 시나리오에 없는 기능은 만들지 않는다.
-3. 할 일은 `docs/tasks.md` 에서 고른다. `/claim <id>` 로 잡고 나서 손댄다.
+3. 할 일은 `docs/tasks.md` 에서 고른다. `/claim <id>` 로 잡고 나서 손댄다. 표에 없는 일은 `/task <설명>` 으로 줄을 만들고 시작한다. GitHub 이슈는 쓰지 않는다 (진행 요약 #1 만).
 
 ## 2. 파일 소유 — 충돌을 막는 핵심
 
@@ -64,7 +64,8 @@
 | 명령 | 하는 일 |
 |---|---|
 | `/kickoff <주제·심사기준>` | 주제 발표 직후 1회. spec · contract 초안 · tasks 를 만든다 |
-| `/claim <id>` | 태스크를 잡고 바로 push 해 선점을 알린다 |
+| `/claim <id>` | 표에 있는 태스크를 잡고 바로 push 해 선점을 알린다 |
+| `/task <설명>` | 표에 없는 새 일을 맨 아래에 추가하고 바로 잡는다 |
 | `/ship` | verify → 커밋 → rebase → push → tasks 완료 표시 |
 | `/handoff` | `docs/handoff.md` 맨 위에 5필드 블록 추가 |
 | `/review` | `code-reviewer` 에이전트로 push 전 diff 점검 (데모를 깨는 것만) |
