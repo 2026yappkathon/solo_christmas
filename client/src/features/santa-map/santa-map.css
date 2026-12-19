@@ -1,59 +1,41 @@
-/* G5 화면 전용. 색은 디자이너가 style.css 에 --map-* 토큰을 정의하면 그 값으로 바뀐다 (없으면 아래 기본값). */
-.sm {
-  /* 땅은 차분한 단색, 시군구 경계는 땅보다 살짝 어두운 가는 선, 시·도 경계만 조금 굵고 밝게 */
-  --sm-land: var(--map-land, color-mix(in srgb, var(--fg) 14%, var(--bg)));
-  --sm-land-hover: var(--map-land-hover, color-mix(in srgb, var(--fg) 24%, var(--bg)));
-  --sm-line: var(--map-line, color-mix(in srgb, var(--fg) 5%, var(--bg)));
-  --sm-province: var(--map-province, color-mix(in srgb, var(--muted) 70%, var(--bg)));
-  --sm-answer: var(--map-answer, var(--fg)); /* 거리 색(빨강~파랑)과 겹치지 않게 */
-}
+/* G5 화면 전용. 색은 DESIGN.md 3.1 팔레트만 쓴다 (지도 그림 포함).
+   지도 색: 바다 gray-900 · 땅 gray-800(누를 수 있는 곳에 올리면 gray-600) · 시군구 경계 gray-900 · 시·도 경계 gray-400
+   · 가리킨 곳 테두리 white · 정답 white. 거리 색은 game.js DISTANCE_STEPS. */
 
-/* 넓은 화면에서는 main(480px) 밖으로 넓혀 지도 옆에 시도 기록을 둔다. */
-@media (min-width: 820px) {
-  .sm {
-    --sm-width: min(calc(100vw - 32px), 820px);
-    width: var(--sm-width);
-    margin-left: calc((100% - var(--sm-width)) / 2);
-  }
-  .sm-layout { grid-template-columns: minmax(0, 1fr) 260px; align-items: start; }
-}
-
-.sm-loading { color: var(--muted); }
-.sm-question { display: flex; align-items: center; gap: 8px; margin: 8px 0; }
-.sm-status { display: flex; align-items: center; gap: 12px; margin: 0 0 8px; color: var(--muted); font-size: 0.9rem; min-height: 1.4em; }
+.sm-loading { color: var(--color-text-muted); }
+.sm-question { margin: var(--space-2) 0; }
+.sm-status { display: flex; align-items: center; gap: var(--space-3); margin: 0 0 var(--space-2); color: var(--color-text-muted); min-height: var(--lh-body); }
 .sm-count { flex: none; font-variant-numeric: tabular-nums; }
-.sm-giveup { flex: none; margin-left: auto; padding: 4px 10px; font-size: 0.85rem; }
-.sm-pointed { color: var(--fg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sm-pointed { min-width: 0; color: var(--color-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
 
-.sm-end p { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; }
-.sm-end { margin-bottom: 12px; }
+.sm-end { display: grid; justify-items: start; gap: var(--space-4); margin: var(--space-4) 0 var(--space-6); }
+.sm-end p { margin: 0; }
 
-.sm-layout { display: grid; gap: 12px; }
+.sm-layout { display: grid; gap: var(--space-6); }
 .sm-map-col { min-width: 0; }
-.sm-toolbar { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
-.sm-toolbar button { min-width: 40px; padding: 4px 10px; }
-.sm-hint { color: var(--muted); font-size: 0.8rem; margin-left: auto; }
+/* .u-px-box 사이는 최소 16px (6.3) */
+.sm-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); margin: var(--space-1) 0 var(--space-4); }
+.sm-hint { color: var(--color-text-muted); margin-left: auto; }
 
 .sm-map {
   display: block;
   width: 100%;
   touch-action: none; /* 지도 위 드래그가 페이지 스크롤이 되지 않게 */
   user-select: none;
-  border-radius: var(--radius);
-  background: color-mix(in srgb, var(--fg) 3%, transparent);
+  background: var(--px-gray-900);
   cursor: grab;
 }
 .sm-map:active { cursor: grabbing; }
 
 .sm-region {
-  fill: var(--sm-land);
-  stroke: var(--sm-line);
-  stroke-width: 0.6;
+  fill: var(--px-gray-800);
+  stroke: var(--px-gray-900);
+  stroke-width: 1;
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
 }
 .sm-region.sm-open { cursor: pointer; }
-.sm-region.sm-open:hover { fill: var(--sm-land-hover); }
+.sm-region.sm-open:hover { fill: var(--px-gray-600); }
 
 .sm-province,
 .sm-hover,
@@ -62,32 +44,27 @@
   pointer-events: none;
   vector-effect: non-scaling-stroke;
 }
-.sm-province { stroke: var(--sm-province); stroke-width: 1.2; stroke-linejoin: round; stroke-linecap: round; }
-.sm-inset { fill: transparent; stroke: var(--sm-province); stroke-width: 1; stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; }
+.sm-province { stroke: var(--px-gray-400); stroke-width: 1; stroke-linejoin: round; stroke-linecap: round; }
+.sm-inset { fill: transparent; stroke: var(--px-gray-400); stroke-width: 1; stroke-dasharray: 4 4; vector-effect: non-scaling-stroke; }
 .sm-inset.sm-open { cursor: pointer; }
-.sm-hover { stroke: var(--fg); stroke-width: 2; stroke-linejoin: round; }
-.sm-answer-ring { stroke: var(--sm-answer); stroke-width: 3; stroke-linejoin: round; animation: sm-blink 0.9s ease-in-out infinite alternate; }
+.sm-hover { stroke: var(--px-white-100); stroke-width: 2; stroke-linejoin: round; }
+/* 정답 테두리 깜빡임 — 게임 안 피드백. M2 px-blink 를 같은 박자(steps)로 쓴다. 동작 줄이기면 base.css 가 멈춘다. */
+.sm-answer-ring { stroke: var(--px-white-100); stroke-width: 4; stroke-linejoin: round; animation: px-blink var(--dur-blink) var(--ease-step-1) infinite; }
 
-@keyframes sm-blink {
-  from { stroke-opacity: 1; }
-  to { stroke-opacity: 0.2; }
-}
+.sm-credit { display: block; margin-top: var(--space-1); color: var(--color-text-muted); font-size: var(--font-body); line-height: var(--lh-body); }
+.sm-giveup { margin-top: var(--space-4); }
 
-.sm-credit { display: block; margin-top: 4px; color: var(--muted); font-size: 0.7rem; text-align: right; }
-
-.sm-log h2 { margin: 0 0 6px; font-size: 1rem; }
-.sm-empty { margin: 0; color: var(--muted); font-size: 0.85rem; }
-.sm-log ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.sm-log h2 { margin: 0 0 var(--space-2); font-size: var(--font-title-s); line-height: var(--lh-title-s); }
+.sm-empty { margin: 0; color: var(--color-text-muted); max-inline-size: var(--measure); }
+.sm-log ol { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-1); }
 .sm-log li {
   display: grid;
-  grid-template-columns: 14px minmax(0, 1fr) auto;
+  grid-template-columns: var(--space-4) minmax(0, 1fr) auto;
   align-items: center;
-  gap: 8px;
-  padding: 4px 6px;
-  border-radius: calc(var(--radius) / 2);
-  font-size: 0.9rem;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2);
 }
-.sm-log li:hover { background: color-mix(in srgb, var(--fg) 8%, transparent); }
-.sm-chip { width: 14px; height: 14px; border-radius: 50%; }
+.sm-log li:hover { background: var(--color-surface); }
+.sm-chip { width: var(--space-4); height: var(--space-4); }
 .sm-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sm-km { color: var(--muted); font-variant-numeric: tabular-nums; }
+.sm-km { color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
