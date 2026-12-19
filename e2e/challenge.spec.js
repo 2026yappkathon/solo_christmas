@@ -2,13 +2,14 @@
 import { test, expect } from '@playwright/test';
 
 async function enterAs(page, request, nickname) {
-  const { playerId } = await (await request.post('/api/players', { data: { nickname } })).json();
-  await page.addInitScript(([id, name]) => {
+  const { playerId, token } = await (await request.post('/api/players', { data: { nickname } })).json();
+  await page.addInitScript(([id, name, t]) => {
     localStorage.setItem('playerId', id);
     localStorage.setItem('nickname', name);
+    localStorage.setItem('playerToken', t); // 쓰기 토큰 (T45)
     // 공유 시트 대신 보낸 내용을 받아 둔다.
     navigator.share = async (data) => { window.__shared = data; };
-  }, [playerId, nickname]);
+  }, [playerId, nickname, token]);
 }
 
 const challengeHash = (gameId, nickname, score) =>
