@@ -1,0 +1,81 @@
+/* 색·모서리는 style.css 의 토큰만 쓴다 (디자이너 소유) */
+.cc {
+  position: relative;
+  padding: 16px;
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--accent) 12%, var(--bg)) center / cover no-repeat;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+.cc-hud {
+  display: flex;
+  justify-content: space-between;
+  font-size: 1.1rem;
+  margin-bottom: 12px;
+}
+.cc-hud b { color: var(--accent); }
+.cc-hurry { color: var(--danger); font-weight: 700; }
+
+.cc-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.cc-hole {
+  position: relative;
+  aspect-ratio: 1;
+  border: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 70%, var(--bg) 45%, color-mix(in srgb, var(--fg) 15%, var(--bg)) 46%);
+  overflow: hidden;
+  cursor: inherit;
+  padding: 0;
+}
+.cc-hole-img { position: absolute; bottom: 4%; left: 50%; transform: translateX(-50%); opacity: 0.6; }
+
+.cc-sprite {
+  position: absolute;
+  left: 50%;
+  bottom: 10%;
+  transform: translate(-50%, 0);
+  animation: cc-pop 0.12s ease-out;
+}
+.cc-hit .cc-sprite { filter: grayscale(1) brightness(0.8); transform: translate(-50%, 8%) scale(0.9); }
+.cc-hit-fx { position: absolute; top: -20%; right: -30%; }
+.cc-bad { background: radial-gradient(circle at 50% 70%, var(--bg) 45%, color-mix(in srgb, var(--danger) 40%, var(--bg)) 46%); }
+
+@keyframes cc-pop {
+  from { transform: translate(-50%, 100%); }
+  to { transform: translate(-50%, 0); }
+}
+
+.cc-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 24px;
+  text-align: center;
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+}
+.cc-overlay h1 { margin: 0; }
+.cc-overlay p { margin: 0; }
+.cc-final { font-size: 2.5rem; font-weight: 800; color: var(--accent); }
+
+.cc-btn {
+  margin-top: 8px;
+  padding: 12px 28px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--bg);
+  font-size: 1.1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
