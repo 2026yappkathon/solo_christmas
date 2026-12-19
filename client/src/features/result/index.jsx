@@ -7,6 +7,8 @@ import '../../components/Button/Button.css';
 import '../../ui/ui.css';
 import './result.css';
 import Name from '../../ui/Name.jsx';
+import ShareButton from '../../ui/ShareButton.jsx';
+import { shareUrl } from '../../ui/share.js';
 
 export const meta = { title: '결과', order: 90 };
 
@@ -90,6 +92,11 @@ export default function Result() {
       <a className="button button--primary button--block u-px-box" href={`#/${result.gameId}`}>
         한 판 더
       </a>
+      <ShareButton block makeData={() => ({
+        title: '솔로 크리스마스',
+        text: `${title} ${result.score}점, ${result.rank}위예요. 우리끼리도 꽤 재밌어요.`,
+        url: shareUrl(result.gameId),
+      })}>결과 공유하기</ShareButton>
       <a className="button button--secondary button--block u-px-box" href="#/board">
         게임판으로
       </a>

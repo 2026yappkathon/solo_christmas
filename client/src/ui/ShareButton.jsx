@@ -10,7 +10,7 @@ const MESSAGES = {
   cancelled: null,
 };
 
-export default function ShareButton({ makeData, variant = 'secondary', children = '공유하기' }) {
+export default function ShareButton({ makeData, variant = 'secondary', block = false, children = '공유하기' }) {
   const [status, setStatus] = useState(null);
 
   async function click() {
@@ -24,7 +24,7 @@ export default function ShareButton({ makeData, variant = 'secondary', children 
 
   return (
     <>
-      <Button variant={variant} onClick={click}>{children}</Button>
+      <Button variant={variant} block={block} onClick={click}>{children}</Button>
       {status && <p role="status">{status}</p>}
     </>
   );
