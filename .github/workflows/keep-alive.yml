@@ -1,0 +1,60 @@
+name: keep-alive
+# 서버가 잠들지 않게 5분마다 깨우고, 그때마다 기록 사본을 data 브랜치에 저장한다 (T33).
+# Render 무료는 15분 동안 요청이 없으면 잠들고, 잠들거나 다시 배포되면 메모리 기록이 사라진다.
+# 다시 뜬 서버는 SnapshotRestorer 가 이 사본(raw.githubusercontent.com/.../data/snapshot.json)을 받아 이어 간다.
+# 공개 repo 라 Actions 는 무료이고, 쓰는 토큰은 Actions 가 주는 github.token 뿐이다 (따로 넣을 비밀값 없음).
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: keep-alive
+  cancel-in-progress: false
+
+env:
+  SITE: https://solo-christmas.onrender.com
+
+jobs:
+  ping-and-save:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: 깨우기 — 잠들어 있으면 깨어날 때까지 최대 2분 기다린다
+        run: curl -fsS --retry 6 --retry-delay 20 --retry-all-errors --max-time 60 "$SITE/api/health"
+
+      - name: 기록 사본 받기
+        id: fetch
+        # 스냅숏 API 가 아직 배포 전이면 HTML 이 온다. 실패로 빨갛게 만들지 않고 저장만 건너뛴다.
+        run: |
+          if curl -fsS --max-time 30 "$SITE/api/snapshot" -o snapshot.json \
+            && jq -e '.version == 1 and (.game.players | length) > 0' snapshot.json > /dev/null 2>&1; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::스냅숏을 받지 못했다 (배포 전이거나 응답이 이상함). 이번에는 저장하지 않는다"
+          fi
+
+      - name: data 브랜치에 저장 — 저장된 사본보다 순번이 작으면 덮지 않는다
+        if: steps.fetch.outputs.ok == 'true'
+        run: |
+          git init -q data
+          cd data
+          git config user.name "keep-alive"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          if git fetch -q --depth 1 origin data; then git checkout -q -B data FETCH_HEAD; else git checkout -q --orphan data; fi
+          new_order=$(jq '.game.order' ../snapshot.json)
+          old_order=$( [ -f snapshot.json ] && jq '.game.order' snapshot.json || echo -1 )
+          # 순번은 점수를 낼 때마다 늘고 복원 뒤에도 이어진다. 작아졌다면 서버가 복원에 실패하고 빈 상태로 뜬 것이다 — 좋은 사본을 지키고 넘어간다.
+          if [ "$new_order" -lt "$old_order" ]; then
+            echo "::warning::서버 순번 $new_order < 저장된 순번 $old_order — 서버가 기록 없이 다시 뜬 것으로 보고 덮지 않는다"
+            exit 0
+          fi
+          cp ../snapshot.json snapshot.json
+          git add snapshot.json
+          # takenAt 만 바뀐 경우도 새 커밋이 생긴다. 5분마다 한 줄이라 data 브랜치에만 쌓이고 main 과 배포에는 영향이 없다.
+          git commit -q -m "snapshot: 참가자 $(jq '.game.players | length' snapshot.json)명 · 순번 $new_order" || exit 0
+          git push -q origin data

@@ -198,6 +198,14 @@ POST 요청 `{ "playerId": "p_8f3a" }` → `{ "likes": 4, "likedByMe": true }`. 
 
 <!-- 새 API 는 아래 틀을 복사한다
 
+## GET /api/snapshot — 서버 메모리 전체 (T33, 화면은 쓰지 않음)
+
+| 항목 | 값 |
+|---|---|
+| 상태 | 구현됨 |
+
+서버끼리·GitHub Actions 가 기록을 옮기는 내부 형식이다. `{ "version": 1, "takenAt", "game": { "order", "players": [ { "playerId", "nickname", "tag", "demo", "bests", "plays", "ornaments", "purchases", "equipped", "treeName" } ] }, "likes": { ownerId: [playerId] } }`. 이 응답은 공개 repo `data` 브랜치에 그대로 저장되므로 비밀번호 같은 값을 넣지 않는다. 새 상태를 서버에 추가하면 `GameStore.exportState`·`importState` 에도 넣어야 재시작 뒤에 남는다.
+
 ## METHOD /api/<기능>/<경로>
 
 | 항목 | 값 |

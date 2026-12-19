@@ -19,5 +19,13 @@ class LikeStore {
 
     fun count(ownerId: String): Int = likes[ownerId]?.size ?: 0
 
+    // 재시작 대비 스냅숏 (T33). ownerId → 누른 사람 id 목록.
+    fun exportState(): Map<String, List<String>> = likes.mapValues { it.value.toList() }
+
+    fun importState(state: Map<String, List<String>>) {
+        likes.clear()
+        state.forEach { (ownerId, fans) -> likes[ownerId] = ConcurrentHashMap.newKeySet<String>().apply { addAll(fans) } }
+    }
+
     fun likedBy(ownerId: String, playerId: String?): Boolean = playerId != null && likes[ownerId]?.contains(playerId) == true
 }
