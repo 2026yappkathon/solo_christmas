@@ -1,191 +1,126 @@
-/* T25 칭호 메달과 증서. 디자인이 정해지면 아래 변수만 바꾼다 (색·글꼴). */
-:root {
-  --gold-dark: #7a5a14;
-  --gold-mid: #c99a2e;
-  --gold-light: #ffe9a3;
-  --gold-ink: #4a3608;
-  --silver-dark: #66707d;
-  --silver-mid: #b9c1cc;
-  --silver-light: #f7f9fc;
-  --silver-ink: #2f3741;
-  --ribbon: #a51f35;
-  --ribbon-dark: #6e1222;
-  --paper: #f4f7fb;
-  --paper-ink: #1c2621;
-  --paper-muted: #56655d;
-  --frame: #183d2e;
-  --serif: 'Noto Serif KR', 'Nanum Myeongjo', 'AppleMyungjo', 'Batang', serif;
-}
+/* T25 칭호 메달과 기록증. 색·글꼴·간격은 styles/tokens.css 토큰만 쓴다 (DESIGN.md). */
 
-/* 메달 = 리본 두 갈래 + 톱니 테두리(로제트) + 광택 면 */
+/* 메달 = 도트 그림(SVG, Emblem.jsx 가 칸을 계산) + 그 위 면 자리에 글리프·칭호 이름 */
 .emblem {
-  --size: 64px;
   position: relative;
-  display: inline-grid;
-  justify-items: center;
-  width: var(--size);
-  height: calc(var(--size) * 1.22);
+  display: inline-block;
   flex: none;
 }
-.emblem--large { --size: clamp(176px, 54vw, 224px); }
-.emblem--gold { --m-dark: var(--gold-dark); --m-mid: var(--gold-mid); --m-light: var(--gold-light); --m-ink: var(--gold-ink); }
-.emblem--silver { --m-dark: var(--silver-dark); --m-mid: var(--silver-mid); --m-light: var(--silver-light); --m-ink: var(--silver-ink); }
-
-.emblem__ribbon {
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  width: calc(var(--size) * 0.56);
-  height: calc(var(--size) * 0.62);
-  translate: -50% 0;
-}
-.emblem__ribbon::before,
-.emblem__ribbon::after {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  width: 46%;
-  height: 100%;
-  background: linear-gradient(var(--ribbon), var(--ribbon-dark));
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
-  transform-origin: top center;
-}
-.emblem__ribbon::before { left: 0; rotate: 16deg; }
-.emblem__ribbon::after { right: 0; rotate: -16deg; }
-
-.emblem__rosette {
-  position: relative;
-  z-index: 1;
-  width: var(--size);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: repeating-conic-gradient(var(--m-dark) 0 5deg, var(--m-light) 5deg 7deg, var(--m-mid) 7deg 10deg);
-  box-shadow: 0 calc(var(--size) * 0.05) calc(var(--size) * 0.12) rgb(0 0 0 / 0.35);
-}
-
+.emblem__art { display: block; }
 .emblem__face {
-  position: relative;
-  overflow: hidden;
-  width: 82%;
-  aspect-ratio: 1;
-  border-radius: 50%;
+  position: absolute;
   display: grid;
   place-content: center;
   justify-items: center;
-  gap: calc(var(--size) * 0.02);
+  gap: var(--space-2);
   text-align: center;
-  color: var(--m-ink);
-  background: radial-gradient(circle at 32% 26%, var(--m-light), var(--m-mid) 50%, var(--m-dark) 100%);
-  box-shadow:
-    inset 0 0 0 calc(var(--size) * 0.022) var(--m-light),
-    inset 0 0 0 calc(var(--size) * 0.04) var(--m-dark),
-    inset 0 calc(var(--size) * -0.05) calc(var(--size) * 0.1) rgb(0 0 0 / 0.25);
-  /* 눌러 새긴 글자: 아래쪽 밝은 선 + 위쪽 어두운 선 */
-  text-shadow: 0 1px 0 rgb(255 255 255 / 0.6), 0 -1px 0 rgb(0 0 0 / 0.3);
+  color: var(--color-on-accent);
 }
-.emblem__glyph { font-family: var(--serif); font-size: calc(var(--size) * 0.36); line-height: 1; }
-.emblem--large .emblem__glyph { font-size: calc(var(--size) * 0.15); }
+.emblem__glyph { display: block; }
 .emblem__name {
-  max-width: 74%;
-  font-family: var(--serif);
-  font-weight: 800;
-  font-size: calc(var(--size) * 0.1);
-  line-height: 1.25;
+  max-inline-size: 128px;
+  font-family: var(--font-family);
+  font-weight: var(--font-weight-bold);
+  font-size: var(--font-title-s);
+  line-height: var(--lh-title-s);
+  letter-spacing: 0;
   word-break: keep-all;
+  overflow-wrap: break-word;
 }
 
-/* 반짝임: 빛줄기가 면을 한 번 훑고 한참 쉰다 */
-.emblem--shine .emblem__face::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(115deg, transparent 38%, rgb(255 255 255 / 0.85) 50%, transparent 62%);
-  background-size: 300% 100%;
-  background-position: 100% 0;
-  animation: emblem-shine 5s ease-in-out 0.8s infinite;
-}
-@keyframes emblem-shine {
-  0% { background-position: 100% 0; }
-  28%, 100% { background-position: 0% 0; }
+/* 반짝임: 면 왼쪽 위 도트 별이 켜졌다 꺼진다 (opacity 0·1 만, 11장) */
+.emblem__sparkle { opacity: 0; animation: emblem-twinkle 2.4s var(--ease-step-1) 0.8s infinite; }
+@keyframes emblem-twinkle {
+  0%, 60% { opacity: 0; }
+  62%, 78% { opacity: 1; }
+  80%, 100% { opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .emblem--shine .emblem__face::after { animation: none; opacity: 0; }
+  .emblem__sparkle { animation: none; opacity: 1; }
 }
 
-/* 증서: 눈처럼 찬 흰 종이 + 전나무색 두 줄 테두리 + 금박 안쪽 선 */
+/* 기록증 = 메인 카드 면(gray-900) + 노랑 계단 모서리 테두리 (u-px-box). 그림자·둥근 모서리·명조체 없음 */
 .certificate {
+  --px-fill: var(--color-surface-main);
+  --px-bc: var(--color-accent);
   position: relative;
-  max-width: 440px;
-  margin: 16px auto;
-  padding: clamp(24px, 7vw, 36px) clamp(16px, 5vw, 28px);
+  max-inline-size: 440px;
+  margin: var(--space-6) auto;
+  padding: var(--space-7) var(--space-5);
   text-align: center;
-  color: var(--paper-ink);
-  background: var(--paper);
-  border: 6px double var(--frame);
-  outline: 1px solid var(--gold-mid);
-  outline-offset: -14px;
-  border-radius: 4px;
-  box-shadow: 0 12px 32px rgb(0 0 0 / 0.45);
+  color: var(--color-text);
+  background: var(--px-fill);
+  word-break: keep-all;
+  overflow-wrap: break-word;
 }
 .certificate h2 {
-  margin: 0 0 16px;
-  font-family: var(--serif);
-  font-size: 1.5rem;
-  letter-spacing: 0.6em;
-  text-indent: 0.6em;
-  color: var(--frame);
+  margin: 0 0 var(--space-6);
+  font-size: var(--font-title-m);
+  line-height: var(--lh-title-m);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0;
+  color: var(--color-accent);
 }
-.certificate__line { margin: 4px auto 0; max-width: 32ch; color: var(--paper-muted); word-break: keep-all; }
-.certificate__name { margin: 20px 0 0; font-family: var(--serif); font-size: clamp(1.5rem, 7vw, 2rem); font-weight: 800; }
-.certificate__text { margin: 8px auto 0; max-width: 28ch; line-height: 1.75; word-break: keep-all; }
+.certificate__line { margin: var(--space-3) auto 0; max-inline-size: var(--measure); color: var(--color-text-muted); }
+.certificate__name {
+  margin: var(--space-6) 0 0;
+  font-size: var(--font-title-s);
+  line-height: var(--lh-title-s);
+  font-weight: var(--font-weight-bold);
+}
+.certificate__text { margin: var(--space-3) auto 0; max-inline-size: var(--measure); }
 
 .certificate__titles {
   list-style: none;
-  margin: 24px 0;
+  margin: var(--space-7) 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
-  gap: 16px 8px;
+  grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+  gap: var(--space-6) var(--space-2);
 }
-.certificate__titles li { display: grid; justify-items: center; align-content: start; gap: 4px; }
-.certificate__titles strong { font-size: 0.9rem; word-break: keep-all; }
-.certificate__titles small { font-size: 0.75rem; color: var(--paper-muted); word-break: keep-all; }
+.certificate__titles li { display: grid; justify-items: center; align-content: start; gap: var(--space-1); }
+.certificate__titles strong { font-weight: var(--font-weight-bold); color: var(--color-accent); }
+.certificate__titles small { font-size: var(--font-body); line-height: var(--lh-body); color: var(--color-text-muted); }
 
+/* 기록 표: 위에 배경색 한 줄(4px)로 칸을 나눈다 (border 대신 box-shadow, 6.2) */
 .certificate dl {
   display: grid;
   grid-template-columns: auto 1fr;
-  gap: 6px 16px;
-  max-width: 300px;
+  gap: var(--space-2) var(--space-4);
+  max-inline-size: 320px;
   margin: 0 auto;
-  padding-top: 16px;
+  padding-top: var(--space-4);
   text-align: left;
-  border-top: 1px solid rgb(24 61 46 / 0.2);
+  box-shadow: 0 calc(-1 * var(--dot)) 0 0 var(--color-bg);
 }
-.certificate dt { color: var(--paper-muted); }
-.certificate dd { margin: 0; font-weight: 600; }
+.certificate dt { color: var(--color-text-muted); }
+.certificate dd { margin: 0; font-weight: var(--font-weight-bold); font-variant-numeric: tabular-nums; }
 
-.certificate__tree { margin-top: 20px; }
-.certificate__tree-name { margin: 0 0 8px; font-family: var(--serif); font-weight: 700; }
+.certificate__tree { margin-top: var(--space-7); }
+.certificate__tree-name { margin: 0 0 var(--space-2); font-weight: var(--font-weight-bold); color: var(--color-accent); }
 
-.certificate__footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 20px; text-align: left; }
-.certificate__date { margin: 0; font-family: var(--serif); color: var(--paper-muted); }
-/* 도장: 붉은 인주 원 안에 두 글자씩 두 줄 */
+.certificate__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-top: var(--space-7);
+  text-align: left;
+}
+.certificate__date { margin: 0; color: var(--color-text-muted); }
+/* 도장: 노랑 면 + 계단 모서리 네모, 두 글자씩 두 줄 (기울이면 도트가 뭉개져 똑바로 둔다) */
 .certificate__stamp {
+  --px-fill: var(--color-accent);
+  --px-bc: var(--px-outline);
   display: grid;
   place-content: center;
-  width: 64px;
-  aspect-ratio: 1;
+  inline-size: 64px;
+  block-size: 64px;
   flex: none;
-  border: 3px solid var(--ribbon);
-  border-radius: 50%;
-  color: var(--ribbon);
-  font-family: var(--serif);
-  font-size: 0.8rem;
-  font-weight: 800;
-  line-height: 1.15;
-  rotate: -10deg;
-  opacity: 0.85;
+  margin-right: var(--space-1);
+  background: var(--px-fill);
+  color: var(--color-on-accent);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--lh-body);
+  text-align: center;
 }

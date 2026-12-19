@@ -24,7 +24,7 @@ export default function Certificate({ awards, tree, games, treeLabel = '내 트�
   ];
 
   return (
-    <article aria-label="기록증" className="certificate">
+    <article aria-label="기록증" className="certificate u-px-box">
       <h2>커플 헌터 자격증</h2>
 
       {hero && (
@@ -58,7 +58,7 @@ export default function Certificate({ awards, tree, games, treeLabel = '내 트�
 
       <div className="certificate__footer">
         <p className="certificate__date">{EVENT_DATE}</p>
-        <span className="certificate__stamp" aria-label="솔로 인증 도장">솔로<br />인증</span>
+        <span className="certificate__stamp u-px-box" aria-label="솔로 인증 도장">솔로<br />인증</span>
       </div>
     </article>
   );
