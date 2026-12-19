@@ -20,15 +20,15 @@ const HIT_RADIUS = 0.1; // 무대 가로 기준
 // name 은 assets/couple-slice/<name>.png (client/src/assets/README.md)
 // 누가 봐도 커플 것인 것만 둔다 (컵·티셔츠·열쇠고리는 그림만으로는 커플템인지 알 수 없어 뺐다).
 export const COUPLE_ITEMS = [
-  { name: 'item-ring', emoji: '💍' }, // 커플링
-  { name: 'item-letter', emoji: '💌' }, // 러브레터
-  { name: 'item-chocolate', emoji: '💝' }, // 하트 초콜릿 상자
-  { name: 'item-bouquet', emoji: '💐' }, // 꽃다발
-  { name: 'item-photo', emoji: '💑' }, // 커플 사진
+  { name: 'item_ring', emoji: '💍' }, // 커플링
+  { name: 'item_letter', emoji: '💌' }, // 러브레터
+  { name: 'item_chocolate', emoji: '💝' }, // 하트 초콜릿 상자
+  { name: 'item_bouquet', emoji: '💐' }, // 꽃다발
+  { name: 'item_photo', emoji: '💑' }, // 커플 사진
 ];
 export const PENALTY_ITEMS = [
-  { name: 'penalty-tree', emoji: '🎄' },
-  { name: 'penalty-santa', emoji: '🎅' },
+  { name: 'penalty_tree', emoji: '🎄' },
+  { name: 'penalty_santa', emoji: '🎅' },
 ];
 
 function pick(list, rand) {

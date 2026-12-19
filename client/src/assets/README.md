@@ -37,8 +37,8 @@ DESIGN.md 규칙대로 만든 도트 PNG 가 들어가 있다 (1도트 = 1px 원
 
 | 파일 | 용도 | 자리표시 |
 |---|---|---|
-| `item-ring.png` · `item-letter.png` · `item-chocolate.png` · `item-bouquet.png` · `item-photo.png` | 자를 커플템 — 커플링 · 러브레터 · 하트 초콜릿 상자 · 꽃다발 · 커플 사진 | 💍 💌 💝 💐 💑 |
-| `penalty-tree.png` · `penalty-santa.png` | 자르면 감점 | 🎄 🎅 |
+| `item_ring.png` · `item_letter.png` · `item_chocolate.png` · `item_bouquet.png` · `item_photo.png` | 자를 커플템 — 커플링 · 러브레터 · 하트 초콜릿 상자 · 꽃다발 · 커플 사진 | 💍 💌 💝 💐 💑 |
+| `penalty_tree.png` · `penalty_santa.png` | 자르면 감점 | 🎄 🎅 |
 
 ## G3 솔로 찾기 `solo-find/`
 
