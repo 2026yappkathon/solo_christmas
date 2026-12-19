@@ -213,14 +213,14 @@ class GameStore(@Value("\${DEMO_MODE:true}") val demoMode: Boolean) {
     // 무료 호스팅이 재시작돼도 순위표가 비지 않게 하는 가짜 참가자. 만점은 주지 않아 실제 참가자가 1위를 할 수 있다.
     private fun seedDemoPlayers() {
         val seeds = listOf(
-            "루돌프" to listOf(33, 30, 41, 5, 80),
-            "눈사람" to listOf(28, 25, 35, 4, 70),
-            "진저브레드" to listOf(25, 31, 28, 3, 60),
-            "산타조수" to listOf(21, 19, 22, 4, 50),
-            "캐럴요정" to listOf(18, 22, 30, 2, null),
-            "썰매꾼" to listOf(15, 14, null, 3, 40),
+            "루돌프" to listOf(33, 30, 41, 82, 80),
+            "눈사람" to listOf(28, 25, 35, 67, 70),
+            "진저브레드" to listOf(25, 31, 28, 52, 60),
+            "산타조수" to listOf(21, 19, 22, 63, 50),
+            "캐럴요정" to listOf(18, 22, 30, 36, null),
+            "썰매꾼" to listOf(15, 14, null, 48, 40),
             "호빵" to listOf(12, null, 18, null, 30),
-            "겨울왕자" to listOf(null, 10, 12, 1, 20),
+            "겨울왕자" to listOf(null, 10, 12, 19, 20),
         )
         for ((nickname, scores) in seeds) {
             val player = join(nickname)
