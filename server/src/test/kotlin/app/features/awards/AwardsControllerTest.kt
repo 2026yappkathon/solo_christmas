@@ -42,7 +42,7 @@ class AwardsControllerTest(@Value("\${local.server.port}") private val port: Int
     @Test
     fun `5개 게임을 모두 하면 완주상, 한 게임 5판이면 오뚝이상, 판 수가 기록된다`() {
         val id = join("완주러")
-        listOf("couple-catch", "couple-slice", "solo-find", "xmas-word", "santa-map").forEach {
+        listOf("couple-catch", "couple-slice", "solo-find", "couple-split", "santa-map").forEach {
             post("/api/scores", """{"playerId":"$id","gameId":"$it","score":1}""")
         }
         repeat(4) { post("/api/scores", """{"playerId":"$id","gameId":"couple-catch","score":1}""") }
@@ -52,6 +52,15 @@ class AwardsControllerTest(@Value("\${local.server.port}") private val port: Int
         assertContains(body, "\"id\":\"persistent\"")
         assertContains(body, "\"plays\":9")
         assertContains(body, "\"gamesPlayed\":5")
+    }
+
+    @Test
+    fun `커플 헌터 자격증 — 낸 점수를 모두 더한 만큼 지옥 보낸 커플 수가 쌓인다`() {
+        val id = join("헌터")
+        assertContains(get("/api/awards/$id").body(), "\"couplesSent\":0")
+        post("/api/scores", """{"playerId":"$id","gameId":"solo-find","score":30}""")
+        post("/api/scores", """{"playerId":"$id","gameId":"solo-find","score":20}""")
+        assertContains(get("/api/awards/$id").body(), "\"couplesSent\":50")
     }
 
     @Test

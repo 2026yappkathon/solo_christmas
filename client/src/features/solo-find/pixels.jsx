@@ -116,13 +116,62 @@ const RING_CELLS = (() => {
 })();
 const DASH_SEGMENTS = 12;
 
-export function Ring({ dashed = false }) {
+// 방어막 = 원 안쪽을 같은 색으로 옅게 채운다.
+const SHIELD_CELLS = (() => {
+  const cells = [];
+  const c = RING_SIZE / 2;
+  for (let y = 0; y < RING_SIZE; y += 1) {
+    for (let x = 0; x < RING_SIZE; x += 1) {
+      if (Math.hypot(x + 0.5 - c, y + 0.5 - c) < RING_INNER) cells.push({ x, y });
+    }
+  }
+  return cells;
+})();
+const SHIELD_OPACITY = 0.25;
+const cellsPath = (cells) => cells.map(({ x, y }) => `M${x} ${y}h1v1h-1z`).join('');
+
+export function Ring({ dashed = false, shield = false }) {
   const cells = dashed
     ? RING_CELLS.filter(({ angle }) => Math.floor(((angle + Math.PI) / (2 * Math.PI)) * DASH_SEGMENTS) % 2 === 0)
     : RING_CELLS;
   return (
     <svg className="sf-ring-art" viewBox={`0 0 ${RING_SIZE} ${RING_SIZE}`} shapeRendering="crispEdges" aria-hidden="true">
-      <path d={cells.map(({ x, y }) => `M${x} ${y}h1v1h-1z`).join('')} fill="currentColor" />
+      {shield && <path d={cellsPath(SHIELD_CELLS)} fill="currentColor" fillOpacity={SHIELD_OPACITY} />}
+      <path d={cellsPath(cells)} fill="currentColor" />
+    </svg>
+  );
+}
+
+// 총알 구멍. k = 구멍(black-900), d = 그을린 테(gray-900), c = 금(gray-700). 1도트 = 3px.
+const HOLE_DOT_PX = 3;
+const HOLE_MAP = [
+  '.....c.....',
+  '.c...c...c.',
+  '..c.ddd.c..',
+  '...dkkkd...',
+  '..dkkkkkd..',
+  'ccdkkkkkdcc',
+  '..dkkkkkd..',
+  '...dkkkd...',
+  '..c.ddd..c.',
+  '.c...c....c',
+  '.....c.....',
+];
+const HOLE_PALETTE = { k: '#181818', d: '#2D3239', c: '#5A6472' };
+const HOLE_SIZE = HOLE_MAP.length;
+const HOLE_GRID = paint(HOLE_MAP, HOLE_PALETTE);
+
+export function BulletHole() {
+  return (
+    <svg
+      className="sf-hole-art"
+      viewBox={`0 0 ${HOLE_SIZE} ${HOLE_SIZE}`}
+      width={HOLE_SIZE * HOLE_DOT_PX}
+      height={HOLE_SIZE * HOLE_DOT_PX}
+      shapeRendering="crispEdges"
+      aria-hidden="true"
+    >
+      {HOLE_GRID.map((row, y) => row?.map((color, x) => color && <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" fill={color} />))}
     </svg>
   );
 }

@@ -4,11 +4,11 @@ import { test, expect } from '@playwright/test';
 async function finishGame(page, request, nickname, score) {
   const { playerId, token } = await (await request.post('/api/players', { data: { nickname } })).json();
   await page.addInitScript((t) => localStorage.setItem('playerToken', t), token); // 쓰기 토큰 (T45)
-  const result = await (await request.post('/api/scores', { headers: { 'X-Player-Token': token }, data: { playerId, gameId: 'xmas-word', score } })).json();
+  const result = await (await request.post('/api/scores', { headers: { 'X-Player-Token': token }, data: { playerId, gameId: 'couple-split', score } })).json();
   await page.addInitScript(([id, last]) => {
     localStorage.setItem('playerId', id);
     sessionStorage.setItem('lastResult', JSON.stringify(last));
-  }, [playerId, { gameId: 'xmas-word', score, ...result }]);
+  }, [playerId, { gameId: 'couple-split', score, ...result }]);
   return result;
 }
 

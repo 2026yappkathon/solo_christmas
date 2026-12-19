@@ -4,6 +4,7 @@
 // 점수 = 커플을 잡을 때마다 콤보 점수(1~5콤보 1점, 6~10콤보 2점 …) − 감점 (0 미만이면 0). 커플을 놓치거나 감점이면 콤보가 끊긴다.
 // 끝나면 점수를 먼저 보여 주고, SaveScoreButton 을 누르면 저장 → 공통 결과 화면.
 import { useCallback, useEffect, useRef, useState } from 'react';
+import Button from '../../components/Button/Button.jsx';
 import Asset, { assetUrl } from '../../ui/Asset.jsx';
 import HowToPlay, { useStartedFromHowTo } from '../../ui/HowToPlay.jsx';
 import SaveScoreButton from '../../ui/SaveScoreButton.jsx';
@@ -251,7 +252,7 @@ function CoupleCatchGame() {
             <span>감점 −1</span>
             {PENALTIES.map((t) => <Asset key={t.name} name={`couple-catch/${t.name}`} fallback={t.fallback} size={32} alt={t.alt} className="is-pixel" />)}
           </p>
-          <button type="button" className="cc-btn" onClick={start}>시작 (30초)</button>
+          <Button onClick={start}>시작</Button>
         </div>
       )}
 

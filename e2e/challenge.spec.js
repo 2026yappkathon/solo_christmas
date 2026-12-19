@@ -20,7 +20,7 @@ test('도전장: 산타 배달지를 한 번에 맞히면 도전 성공, 내 점
   await page.goto(challengeHash('santa-map', '루돌프', 1));
   await expect(page.getByText('루돌프 님의 도전장')).toBeVisible();
 
-  const answer = await page.locator('.sm-question strong').textContent();
+  const answer = await page.locator('.sm-question').getAttribute('data-answer');
   // 정답은 무작위라 섬·오목한 지역이면 가운데를 눌러도 남의 땅이 잡힌다. 그 지역 path 에 click 을 직접 보낸다.
   await page.locator(`svg[aria-label="대한민국 시군구 지도"] path[aria-label="${answer}"]`).first().dispatchEvent('click');
   await expect(page.getByText(/도전 성공\. 루돌프 님보다 \d+점 높아요\./)).toBeVisible();

@@ -18,6 +18,7 @@ import {
 } from '../client/src/features/santa-map/game.js';
 import { OBJECT_NAME, buildMap, distanceKm } from '../client/src/features/santa-map/map-data.js';
 import { simplifyLine } from '../scripts/simplify-map.mjs';
+import { MAX_COUPLES, MIN_COUPLES, SPOTS, coupleRemark, pickCouples, pickSpot } from '../client/src/features/santa-map/spots.js';
 
 const topo = JSON.parse(readFileSync(new URL('../client/src/features/santa-map/municipalities-2018.simple.topo.json', import.meta.url), 'utf8'));
 const map = buildMap(topo);
@@ -31,13 +32,14 @@ test('시군구 250개, 시·도 코드 17개 모두 이름이 있다', () => {
   for (const code of codes) assert.ok(PROVINCE_NAMES[code], `시·도 이름 없음: ${code}`);
 });
 
-test('정답 문구는 시·도 이름으로 시작하고 250개가 모두 다르다', () => {
-  assert.equal(map.regions.length, 250);
+test('정답 문구는 시·도 이름으로 시작하고 249개(옹진군 제외)가 모두 다르다', () => {
+  assert.equal(map.regions.length, 249); // 옹진군(23320) 제외
+  assert.ok(!map.regions.some((r) => r.code === '23320'));
   for (const region of map.regions) {
     assert.ok(region.label.startsWith(PROVINCE_NAMES[provinceCode(region.code)]), region.label);
     assert.ok(region.d.length > 0, `경계 없음: ${region.label}`);
   }
-  assert.equal(new Set(map.regions.map((r) => r.label)).size, 250);
+  assert.equal(new Set(map.regions.map((r) => r.label)).size, 249);
   assert.equal(regionLabel({ code: '31011', name: '수원시장안구' }), '경기도 수원시 장안구');
   assert.equal(regionLabel({ code: '29010', name: '세종시' }), '세종특별자치시');
   assert.ok(byLabel('부산광역시 중구') && byLabel('서울특별시 중구'));
@@ -150,4 +152,49 @@ test('pinchView — 두 손가락 거리가 두 배면 두 배 확대, 손가락
   // 손가락을 같은 거리로 옮기기만 하면 이동
   const moved = pinchView({ k: 2, x: -100, y: -100 }, [[100, 100], [140, 100]], [[90, 90], [130, 90]], 400, 600);
   assert.deepEqual(moved, { k: 2, x: -110, y: -110 });
+});
+
+test('도트 지도 — 모든 시군구가 칸을 하나 이상 갖고, 좌표는 칸 크기 배수, 테두리 path 가 있다', async () => {
+  const { CELL } = await import('../client/src/features/santa-map/map-data.js');
+  for (const r of map.regions) {
+    assert.ok(r.d.startsWith('M'), `${r.label} 칸 없음`);
+    assert.ok(r.outline.startsWith('M'), `${r.label} 테두리 없음`);
+    for (const n of r.d.match(/-?\d+(\.\d+)?/g)) assert.equal(Math.abs(Number(n) % CELL), 0, `${r.label} ${n}`);
+  }
+  assert.ok(map.districtBorders.length > map.provinceBorders.length);
+});
+
+test('커플 명소 — 모두 지도에 있는 시군구를 가리키고 이름이 겹치지 않는다', () => {
+  assert.ok(SPOTS.length >= 30);
+  for (const spot of SPOTS) assert.ok(byLabel(spot.region), `${spot.name}: ${spot.region} 이 지도에 없다`);
+  assert.equal(new Set(SPOTS.map((spot) => spot.name)).size, SPOTS.length);
+});
+
+test('명소를 고르면 그 명소의 시군구가 정답이 된다', () => {
+  const first = pickSpot(map.regions, () => 0);
+  assert.equal(first.spot, SPOTS[0]);
+  assert.equal(first.region.label, SPOTS[0].region);
+  const last = pickSpot(map.regions, () => 0.999999);
+  assert.equal(last.region.label, SPOTS.at(-1).region);
+});
+
+test('흩어진 커플 수는 1~30쌍이고, 수에 따라 한마디가 달라진다', () => {
+  assert.equal(new Set([1, 5, 6, 15, 16, 25, 26, 30].map(coupleRemark)).size, 4);
+  assert.equal(coupleRemark(5), coupleRemark(1));
+  assert.notEqual(coupleRemark(6), coupleRemark(5));
+  for (let n = MIN_COUPLES; n <= MAX_COUPLES; n++) assert.ok(coupleRemark(n).length <= 30, `${n}쌍 한마디가 30자를 넘는다`);
+  assert.equal(pickCouples(() => 0), MIN_COUPLES);
+  assert.equal(pickCouples(() => 0.999999), MAX_COUPLES);
+  assert.equal(MIN_COUPLES, 1);
+  assert.equal(MAX_COUPLES, 30);
+});
+
+test('번개 줄기 — 지도 위쪽 끝에서 시작해 정답 지역 가운데에서 끝나고, 좌우로 번갈아 꺾인다', async () => {
+  const { BOLT_SEGMENTS, BOLT_SWAY, boltPoints } = await import('../client/src/features/santa-map/thunder.js');
+  const points = boltPoints(100, 210, 0);
+  assert.equal(points.length, BOLT_SEGMENTS + 1);
+  assert.deepEqual(points[0], [100 + BOLT_SWAY, 0]);
+  assert.deepEqual(points.at(-1), [100, 210]);
+  assert.deepEqual(points[1], [100 - BOLT_SWAY, 30]);
+  for (let i = 1; i < points.length; i++) assert.ok(points[i][1] > points[i - 1][1], '아래로만 내려온다');
 });

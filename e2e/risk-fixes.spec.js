@@ -11,7 +11,7 @@ async function join(request, nickname) {
 }
 
 test('입장 전에 끝낸 판: 게임판으로 가서 점수를 알려 주고, 입장하면 그 점수가 기록된다', async ({ page, request }) => {
-  await page.goto('/#/xmas-word');
+  await page.goto('/#/solo-find');
   await page.getByRole('button', { name: '포기하기' }).click();
   await page.getByRole('button', { name: '결과 보기' }).click();
   await expect(page).toHaveURL(/#\/board$/);
@@ -22,7 +22,7 @@ test('입장 전에 끝낸 판: 게임판으로 가서 점수를 알려 주고, 
   await page.evaluate(([id, t]) => { localStorage.setItem('playerId', id); localStorage.setItem('playerToken', t); }, [playerId, tokens.get(playerId)]);
   const saved = page.waitForResponse((r) => r.url().endsWith('/api/scores'));
   await page.reload();
-  expect((await saved).request().postDataJSON()).toMatchObject({ playerId, gameId: 'xmas-word', score: 0 });
+  expect((await saved).request().postDataJSON()).toMatchObject({ playerId, gameId: 'solo-find', score: 0 });
   await expect(page).toHaveURL(/#\/result$/);
 });
 

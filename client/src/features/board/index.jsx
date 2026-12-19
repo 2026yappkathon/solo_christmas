@@ -9,6 +9,8 @@ import '../../ui/ui.css';
 import SoloCheck from './SoloCheck.jsx';
 import './board.css';
 import Name from '../../ui/Name.jsx';
+import { acceptPendingInvite, rememberInvite } from '../../ui/invite.js';
+import { OperationGauge } from '../../ui/Operation.jsx';
 
 const PLAYER_GONE = 404;
 
@@ -90,6 +92,15 @@ function Board({ playerId, onLeave }) {
     submitPendingScore().catch((e) => setError(e));
   }, [playerId]);
 
+  // 친구 초대 링크(#/board?invite=)로 왔으면 친구를 맺는다 (T48). 실패해도 게임판은 그대로 보여 준다.
+  const [invited, setInvited] = useState(null);
+  useEffect(() => {
+    acceptPendingInvite().then(
+      (r) => r && setInvited('초대한 친구와 친구가 됐어요.'),
+      (e) => setInvited(`친구를 맺지 못했어요. ${e.message}`),
+    );
+  }, [playerId]);
+
   useEffect(() => {
     setError(null);
     Promise.all([api('/schedule'), api(`/players/${playerId}`), api(`/tree/${playerId}`)]).then(
@@ -135,6 +146,8 @@ function Board({ playerId, onLeave }) {
           {me.points.available}
         </span>
       </div>
+      {invited && <p className="card u-px-box" role="status" data-testid="invite-status">{invited} <a href="#/friends">친구 보기</a></p>}
+      <OperationGauge />
       <h1 className="board-title">오늘의 솔로 게임 5판</h1>
       <Progress games={schedule.games} played={played} decorations={decorations} />
       {schedule.demoMode && (
@@ -195,6 +208,7 @@ function Progress({ games, played, decorations }) {
 }
 
 export default function BoardScreen() {
+  useState(() => rememberInvite()); // 첫 렌더 때 한 번만: 초대 링크의 ?invite= 를 맡겨 둔다
   const [playerId, setPlayerId] = useState(getPlayerId);
 
   function leave() {

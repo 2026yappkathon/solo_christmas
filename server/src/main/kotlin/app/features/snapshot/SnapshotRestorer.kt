@@ -1,6 +1,7 @@
 package app.features.snapshot
 
 import app.features.game.GameStore
+import app.features.friends.FriendStore
 import app.features.trees.LikeStore
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Value
@@ -23,11 +24,12 @@ private val RENDER_SOURCES = listOf(
 // 잠에서 깰 때 첫 출처(우리 자신의 공개 주소)는 우리가 뜰 때까지 대답이 없다. 오래 기다리지 않고 다음 출처로 넘어간다.
 private val FETCH_TIMEOUT: Duration = Duration.ofSeconds(8)
 
-// 서버가 요청을 받기 전에(빈 초기화 단계) 이전 기록을 받아 와 GameStore·LikeStore 에 채운다 (T33).
+// 서버가 요청을 받기 전에(빈 초기화 단계) 이전 기록을 받아 와 GameStore·LikeStore·FriendStore 에 채운다 (T33).
 @Component
 class SnapshotRestorer(
     private val store: GameStore,
     private val likes: LikeStore,
+    private val friends: FriendStore,
     private val mapper: JsonMapper,
     @Value("\${SNAPSHOT_URLS:}") urls: String,
 ) {
@@ -45,6 +47,7 @@ class SnapshotRestorer(
         val newest = newestOf(found) ?: return log.warn("받아 온 스냅숏이 없다. 빈 상태(데모 씨앗)로 시작한다")
         store.importState(newest.game)
         likes.importState(newest.likes)
+        friends.importState(newest.friends)
         log.info("스냅숏으로 복원: 참가자 {}명 ({})", newest.game.players.size, newest.takenAt)
     }
 

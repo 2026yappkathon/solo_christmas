@@ -17,6 +17,7 @@ export default function Certificate({ awards, tree, games, treeLabel = '내 트�
   const hero = heroOf(awards);
   const gameTitle = (gameId) => games.find((g) => g.gameId === gameId)?.title ?? gameId;
   const rows = [
+    ['지옥 보낸 커플', `${record.couplesSent ?? 0}쌍`],
     ['한 게임', `${record.gamesPlayed} / ${games.length || 5}개`],
     ['판 수', `${record.plays}판`],
     ['모은 포인트', `${record.totalPoints}`],
@@ -26,7 +27,7 @@ export default function Certificate({ awards, tree, games, treeLabel = '내 트�
 
   return (
     <article aria-label="기록증" className="certificate">
-      <h2>기록증</h2>
+      <h2>커플 헌터 자격증</h2>
 
       {hero && (
         <div aria-label={aiTitle ? '나만의 칭호' : undefined}>
@@ -36,7 +37,7 @@ export default function Certificate({ awards, tree, games, treeLabel = '내 트�
       )}
 
       <p className="certificate__name"><Name nickname={record.nickname} tag={record.tag} /></p>
-      <p className="certificate__text">위 사람은 2026년 솔로 크리스마스 밤을 끝까지 지켜 냈기에 이 증서를 드립니다.</p>
+      <p className="certificate__text">위 사람은 2026년 크리스마스 밤 커플을 지옥으로 보내 크리스마스 탈환에 앞장섰기에 커플 헌터 자격을 드립니다.</p>
 
       <ul aria-label="받은 칭호" className="certificate__titles">
         {titles.map((t) => (
