@@ -2,7 +2,6 @@
 import { test, expect } from '@playwright/test';
 
 async function passSoloCheck(page) {
-  await page.getByRole('checkbox', { name: '저는 커플이 아닙니다' }).click();
   for (let i = 0; i < 3; i++) {
     await page.locator('.check-tile').first().click();
     await page.getByRole('button', { name: '확인' }).click();
