@@ -53,6 +53,7 @@ test('산타 배달지: 몇 곳 고르다 포기하면 0점이 저장되고 칭�
   const playerId = await join(request, 'e2e산타');
   await enterAs(page, playerId);
   await page.goto('/#/santa-map');
+  await page.getByRole('button', { name: '시작', exact: true }).click(); // 시작 전 화면 (a197c97)
 
   const map = page.locator('svg[aria-label="대한민국 시군구 지도"]');
   const answer = await page.locator('.sm-question').getAttribute('data-answer');
@@ -85,6 +86,7 @@ test('산타 배달지: 시도 버튼으로 확대하고, 손가락으로 누르
   const playerId = await join(request, 'e2e산타2');
   await enterAs(page, playerId);
   await page.goto('/#/santa-map');
+  await page.getByRole('button', { name: '시작', exact: true }).click(); // 시작 전 화면 (a197c97)
   const map = page.locator('svg[aria-label="대한민국 시군구 지도"]');
   const zoomLayer = map.locator('g').first();
   await expect(zoomLayer).toHaveAttribute('transform', /scale\(1\)/);
@@ -117,8 +119,9 @@ test('산타 배달지: 시도 기록은 3개까지만 보이고 모두 보기�
   const playerId = await join(request, 'e2e산타3');
   await enterAs(page, playerId);
   await page.goto('/#/santa-map');
+  await page.getByRole('button', { name: '시작', exact: true }).click(); // 시작 전 화면 (a197c97)
   const map = page.locator('svg[aria-label="대한민국 시군구 지도"]');
-  const answer = await page.locator('.sm-question strong').textContent();
+  const answer = await page.locator('.sm-question').getAttribute('data-answer');
   const picks = [...SANTA_PICKS, '전라남도 순천시'].filter((label) => label !== answer).slice(0, 4);
   for (const label of picks) await map.locator(`path[aria-label="${label}"]`).click();
   await expect(page.getByText('시도 4')).toBeVisible();

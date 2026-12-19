@@ -19,6 +19,7 @@ test('도전장: 산타 배달지를 한 번에 맞히면 도전 성공, 내 점
   await enterAs(page, request, 'e2e도전');
   await page.goto(challengeHash('santa-map', '루돌프', 1));
   await expect(page.getByText('루돌프 님의 도전장')).toBeVisible();
+  await page.getByRole('button', { name: '시작', exact: true }).click(); // 시작 전 화면 (a197c97)
 
   const answer = await page.locator('.sm-question').getAttribute('data-answer');
   // 정답은 무작위라 섬·오목한 지역이면 가운데를 눌러도 남의 땅이 잡힌다. 그 지역 path 에 click 을 직접 보낸다.
@@ -41,6 +42,7 @@ test('도전장: 산타 배달지를 한 번에 맞히면 도전 성공, 내 점
 test('도전장: 포기하면 모자란 점수를 알려 주고 0점은 도전장을 보내지 않는다', async ({ page, request }) => {
   await enterAs(page, request, 'e2e도전2');
   await page.goto(challengeHash('santa-map', '눈사람', 100));
+  await page.getByRole('button', { name: '시작', exact: true }).click(); // 시작 전 화면 (a197c97)
   await page.getByRole('button', { name: '포기하기' }).click();
   await expect(page.getByText('눈사람 님까지 100점 모자라요.')).toBeVisible();
   await expect(page.getByRole('button', { name: '도전장 보내기' })).toHaveCount(0);
