@@ -86,7 +86,7 @@ export default function Tree() {
       </section>
     );
   }
-  if (!tree) return <section><h1>트리 꾸미기</h1>{error ? <p className="error">{error}</p> : <p>트리 불러오는 중…</p>}</section>;
+  if (!tree) return <section><h1>트리 꾸미기</h1>{error ? <p className="error">{error}</p> : <p>트리 불러오는 중...</p>}</section>;
 
   const nameOf = (itemId) => shop.find((i) => i.itemId === itemId)?.name ?? itemId;
   const ownedOf = (kind) => tree.owned.filter((id) => shop.find((i) => i.itemId === id)?.kind === kind);

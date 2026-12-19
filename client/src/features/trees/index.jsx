@@ -5,6 +5,7 @@ import { api } from '../../api.js';
 import { getPlayerId } from '../../ui/player.js';
 import TreeView from '../../ui/TreeView.jsx';
 import Name from '../../ui/Name.jsx';
+import Button from '../../components/Button/Button.jsx';
 
 export const meta = { title: '트리 구경', order: 65 };
 
@@ -50,11 +51,11 @@ export default function Trees() {
           return (
             <li key={tree.playerId} aria-label={tree.name} aria-current={shared || undefined} style={shared ? { outline: '4px solid var(--color-accent)', outlineOffset: 4 } : undefined}>
               <TreeView slots={tree.slots} ornaments={tree.ornaments} maxWidth={180} />
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginTop: 4 }}>
+              <div style={{ display: 'grid', gap: 8, marginTop: 4 }}>
                 <span><strong>{tree.name}</strong><br /><small style={{ color: 'var(--muted)' }}><Name nickname={tree.nickname} tag={tree.tag} />{mine ? ' (나)' : ''}</small></span>
-                <button type="button" disabled={!playerId || mine} aria-pressed={tree.likedByMe} onClick={() => toggle(tree)}>
-                  {tree.likedByMe ? '❤️' : '🤍'} {tree.likes}
-                </button>
+                <Button variant={tree.likedByMe ? 'primary' : 'secondary'} block disabled={!playerId || mine} aria-pressed={tree.likedByMe} onClick={() => toggle(tree)}>
+                  좋아요 {tree.likes}
+                </Button>
               </div>
             </li>
           );

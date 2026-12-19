@@ -51,7 +51,7 @@ export default function Shop() {
       </section>
     );
   }
-  if (!tree) return <section><h1>상점</h1>{error ? <p className="error">{error}</p> : <p>불러오는 중…</p>}</section>;
+  if (!tree) return <section><h1>상점</h1>{error ? <p className="error">{error}</p> : <p>불러오는 중...</p>}</section>;
 
   const available = tree.points.available;
   return (
