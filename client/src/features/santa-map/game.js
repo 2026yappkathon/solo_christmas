@@ -85,3 +85,13 @@ export function formatElapsed(seconds) {
 export function byDistance(guesses) {
   return [...guesses].sort((a, b) => a.km - b.km);
 }
+
+// 시도 기록 정렬 기준. 최근 순은 마지막 시도가 맨 위에 온다.
+export const LOG_ORDERS = [
+  { id: 'near', label: '가까운 순' },
+  { id: 'recent', label: '최근 순' },
+];
+
+export function sortGuesses(guesses, order) {
+  return order === 'recent' ? [...guesses].reverse() : byDistance(guesses);
+}

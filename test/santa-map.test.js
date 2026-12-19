@@ -6,6 +6,7 @@ import {
   MAX_SCORE,
   PROVINCE_NAMES,
   byDistance,
+  sortGuesses,
   DISTANCE_STEPS,
   distanceColor,
   distanceStep,
@@ -64,6 +65,13 @@ test('가까울수록 빨강, 멀수록 파랑', () => {
 test('시도 기록은 가까운 순', () => {
   const sorted = byDistance([{ km: 300 }, { km: 12 }, { km: 90 }]);
   assert.deepEqual(sorted.map((g) => g.km), [12, 90, 300]);
+});
+
+test('시도 기록 정렬 — 최근 순은 마지막 시도가 맨 위, 가까운 순은 거리순', () => {
+  const guesses = [{ km: 300 }, { km: 12 }, { km: 90 }];
+  assert.deepEqual(sortGuesses(guesses, 'recent').map((g) => g.km), [90, 12, 300]);
+  assert.deepEqual(sortGuesses(guesses, 'near').map((g) => g.km), [12, 90, 300]);
+  assert.deepEqual(guesses.map((g) => g.km), [300, 12, 90], '원본 순서는 그대로');
 });
 
 test('점수 — 1번·0초 100점, 시도 하나에 5점·3초에 1점 감점, 맞히면 최소 10점, 포기 0점', () => {

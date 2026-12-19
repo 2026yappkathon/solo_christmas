@@ -60,6 +60,12 @@ test('산타 배달지: 몇 곳 고르다 포기하면 0점이 저장되고 칭�
   for (const label of picks) await map.locator(`path[aria-label="${label}"]`).click();
   await expect(page.getByText(`시도 ${SANTA_TRIES}`)).toBeVisible();
 
+  // 시도 기록: 최근 순이면 마지막에 누른 곳이 맨 위
+  await page.getByRole('button', { name: '최근 순' }).click();
+  await expect(page.locator('.sm-log li .sm-name').first()).toHaveText(picks[picks.length - 1]);
+  await page.getByRole('button', { name: '가까운 순' }).click();
+  await expect(page.getByRole('button', { name: '가까운 순' })).toHaveAttribute('aria-pressed', 'true');
+
   await page.getByRole('button', { name: '포기하기' }).click();
   await expect(page.getByText(`정답은 ${answer}`)).toBeVisible();
   const saved = scoreSaved(page, 'santa-map');
