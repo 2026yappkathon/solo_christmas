@@ -12,6 +12,13 @@
 
 <!-- 새 블록은 이 줄 바로 아래에 넣는다 -->
 
+## 2026-12-19 15:39 소현(Claude) — 카드 확정: 사이트 공용 카드 = 메인 카드
+- **Branch/Worktree**: `main`
+- **Changed**: 공용 `ui/ui.css` `.card` 면 `--color-surface-main`(gray-900) + 테두리 `--px-outline-main`(검은색 60%). **동현** `features/board/board.css` — `.game-card` 열림 노랑·완료 흰 테두리 두 줄 삭제. DESIGN.md v1.4.1
+- **Verified**: `npm run build` · 로컬 서버(8081)로 입장해 게임판 게임 목록 5장 확인
+- **Next**: 모두 — 진초록 카드가 전부 아주 진한 회색으로 바뀐다(게임판·결과·상점·트리 구경·랭킹). 동현 — 게임 카드 상태는 이제 테두리가 아니라 오른쪽 글자(아직 안 함·점수)로만 구분된다. 확인 부탁
+- **Blocker/Note**: 잠긴 카드(`aria-disabled`)·내 트리(`trees-card[aria-current]` 노랑)는 화면 CSS 그대로
+
 ## 2026-12-19 15:36 소현(Claude) — 버튼 색 확정: 주 버튼 빨강 · 보조 버튼 gray-800
 - **Branch/Worktree**: `main`
 - **Changed**: `tokens.css` `--color-button-primary`(red-500) · `--color-button-secondary`(gray-800) 추가, `components/Button/Button.css` 기본 면을 새 토큰으로, 미리보기 처음 값, DESIGN.md v1.4
