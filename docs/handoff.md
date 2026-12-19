@@ -5,6 +5,14 @@
 
 <!-- 새 블록은 이 줄 바로 아래에 넣는다 -->
 
+## 2026-12-19 12:34 민석 — T8 트리 꾸미기 · T9 완성 화면 (디자인 전 기능만)
+
+- **Branch/Worktree**: `main` (작업은 `~/playground/hackathon-starter-mvp` worktree, `feature/mvp`)
+- **Changed**: `features/tree/` · `features/finale/` · 공용 `ui/JoinLine.jsx` · `ui/TreeView.jsx` · `e2e/tree-finale.spec.js` · e2e 컨테이너 이름 포트별
+- **Verified**: `E2E_PORT=8091 npm run e2e:docker` 4개 통과, 스크립트 테스트 20개, `vite build`
+- **Next**: 소현 — `assets/tree/tree.png` · 장식 5종을 넣으면 트리·기록증에 바로 반영. 기록증 이미지 저장은 시간 남으면
+- **Blocker/Note**: 장식 떼기·옮기기 API 없음 (잘못 달면 그대로 남는다)
+
 ## 2026-12-19 12:26 민석 — 칭호 API + AI 칭호, G4 단어 맞추기 · G5 산타 배달지
 
 - **Branch/Worktree**: `main`
