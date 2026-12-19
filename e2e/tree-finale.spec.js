@@ -1,4 +1,4 @@
-// 게임 다음 흐름: 포인트로 장식 달기 → 새로고침해도 남는다 → 완성 화면에 칭호와 기록증.
+// 게임 다음 흐름: 상점에서 사기 → 트리에 달기·떼기 → 새로고침해도 남는다 → 완성 화면에 칭호와 기록증.
 import { test, expect } from '@playwright/test';
 
 async function playerWithPoints(request, nickname) {
@@ -9,25 +9,43 @@ async function playerWithPoints(request, nickname) {
   return playerId;
 }
 
-test('트리: 장식을 달면 포인트가 줄고 새로고침해도 남는다, 완성 화면에 기록증이 나온다', async ({ page, request }) => {
+const treeChanged = (page, method) =>
+  page.waitForResponse((r) => r.url().includes('/ornaments') && r.request().method() === method);
+
+test('상점 → 트리 달기·떼기 → 새로고침해도 남는다 → 완성 화면 기록증', async ({ page, request }) => {
   const playerId = await playerWithPoints(request, 'e2e트리');
   await page.addInitScript((id) => localStorage.setItem('playerId', id), playerId);
-  await page.goto('/#/tree');
 
+  await page.goto('/#/shop');
   const available = page.getByTestId('available');
   const before = Number(await available.textContent());
-  expect(before).toBeGreaterThanOrEqual(20);
+  await page.getByRole('button', { name: '오너먼트 사기' }).click();
+  await page.getByRole('button', { name: '오너먼트 사기' }).click();
+  await expect(available).toHaveText(String(before - 40));
+  await expect(page.getByText('보관함 2')).toBeVisible();
 
-  await page.getByRole('button', { name: /오너먼트 20/ }).click();
-  const placed = page.waitForResponse((r) => r.url().endsWith('/ornaments') && r.request().method() === 'POST');
-  await page.getByLabel('내 트리').click({ position: { x: 150, y: 250 } });
+  await page.getByRole('link', { name: /트리에 달러/ }).click();
+  await page.getByRole('button', { name: '오너먼트 ×2' }).click();
+  const tree = page.getByLabel('내 트리');
+  let placed = treeChanged(page, 'POST');
+  await tree.click({ position: { x: 150, y: 250 } });
   expect((await placed).status()).toBe(200);
-  await expect(available).toHaveText(String(before - 20));
+  placed = treeChanged(page, 'POST');
+  await tree.click({ position: { x: 100, y: 300 } });
+  expect((await placed).status()).toBe(200);
+  await expect(page.getByText('단 장식 2개')).toBeVisible();
+
+  const removed = treeChanged(page, 'DELETE');
+  await page.getByTestId('ornament').first().click();
+  expect((await removed).status()).toBe(200);
+  await expect(page.getByText('단 장식 1개')).toBeVisible();
+  await expect(page.getByRole('button', { name: '오너먼트 ×1' })).toBeVisible();
+  await expect(available).toHaveText(String(before - 40));
 
   await page.reload();
   await expect(page.getByText('단 장식 1개')).toBeVisible();
 
-  await page.getByRole('link', { name: /완성/ }).last().click();
+  await page.getByRole('link', { name: '다 꾸몄어요 → 완성' }).click();
   const certificate = page.getByLabel('기록증');
   await expect(certificate).toBeVisible();
   await expect(certificate.getByText('1개')).toBeVisible();
