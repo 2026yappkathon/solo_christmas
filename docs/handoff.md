@@ -26,6 +26,13 @@
 
 <!-- 새 블록은 이 줄 바로 아래에 넣는다 -->
 
+## 2026-12-19 15:55 소현(Claude) — [요청] 성주: 커플 잡기 플레이 중 HUD·나가기 버튼
+- **Branch/Worktree**: `main` (코드 변경 없음, 요청만)
+- **Changed**: 없음
+- **Verified**: 로컬(폰 375 폭)에서 커플 잡기 "시작" → 플레이 화면 확인
+- **Next**: 성주 — ① 플레이 중에도 시작 전과 같은 공용 HUD(`components/Hud`, SCORE·TIME)를 써 주세요. 지금은 시작하면 공용 HUD 가 사라지고 무대 안 `.cc-hud`("점수 N · ⏱ N초")로 바뀌어 다른 게임과 모양이 다릅니다. ② `couple-catch/style.css` 의 `.howto-frame:has(.cc.is-playing) .howto-open { display: none; }` 가 `?` 와 함께 `×`(게임 목록으로)까지 숨겨서 게임 중 나갈 방법이 없습니다. `?` 만 숨기고 `×` 는 남겨 주세요
+- **Blocker/Note**: 디자이너(소현) 요청. 다른 게임 4개는 플레이 중에도 공용 HUD·`×` 가 보인다
+
 ## 2026-12-19 15:39 소현(Claude) — 카드 확정: 사이트 공용 카드 = 메인 카드
 - **Branch/Worktree**: `main`
 - **Changed**: 공용 `ui/ui.css` `.card` 면 `--color-surface-main`(gray-900) + 테두리 `--px-outline-main`(검은색 60%). **동현** `features/board/board.css` — `.game-card` 열림 노랑·완료 흰 테두리 두 줄 삭제. DESIGN.md v1.4.1
