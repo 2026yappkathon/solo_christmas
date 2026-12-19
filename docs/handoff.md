@@ -5,6 +5,13 @@
 
 <!-- 새 블록은 이 줄 바로 아래에 넣는다 -->
 
+## 2026-12-19 13:53 동현 — 계약: couple-slice maxScore 40 → 100
+- **Branch/Worktree**: `main`
+- **Changed**: `docs/contract.md` 게임 id 표의 `couple-slice` maxScore 를 100 으로 (계약만, 서버 코드는 안 건드림)
+- **Verified**: `npm run verify` 통과(push 훅). 서버는 아직 40 이라 지금은 40 을 넘는 점수가 40 으로 잘려 저장된다
+- **Next**: 민석 — `server/src/main/kotlin/app/features/game/Catalog.kt` 17번째 줄 `GameInfo("couple-slice", "커플템 부수기", 40, …)` 의 40 을 100 으로. 데모 참가자의 couple-slice 점수도 필요하면 함께
+- **Blocker/Note**: 커플템 부수기는 1분에 커플템 100개라 만점이 100. 다른 게임(G3·G4·G5)도 100 기준이라 맞춘다
+
 ## 2026-12-19 13:52 [Claude] T25 칭호 앰블럼·증서
 - **Branch/Worktree**: ~/playground/hackathon-starter-mvp (feature/mvp → origin main)
 - **Changed**: client/src/ui/Emblem.jsx·emblem.css 새로, features/finale 을 증서 한 장으로
