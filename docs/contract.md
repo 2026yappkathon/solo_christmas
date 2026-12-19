@@ -147,7 +147,7 @@
 | 요청 | 응답 · 에러 |
 |---|---|
 | `GET /api/friends/{playerId}` | 200 친구 목록 · 404 없는 플레이어 |
-| `POST /api/friends` `{ "playerId", "nickname", "tag" }` | 200 내 친구 목록. `tag` 앞의 `#` 은 붙여도 된다 · 400 빈 값·나 자신·인원 초과 · 404 그 닉네임#번호 없음(데모 포함) |
+| `POST /api/friends` `{ "playerId", "nickname", "tag" }` | 200 내 친구 목록. 401 `X-Player-Token` 이 `playerId` 의 것이 아님(T45, 아래 둘도 같다). `tag` 앞의 `#` 은 붙여도 된다 · 400 빈 값·나 자신·인원 초과 · 404 그 닉네임#번호 없음(데모 포함) |
 | `POST /api/friends/invite` `{ "playerId", "inviterId" }` | 200 내 친구 목록 · 400 데모·나 자신·인원 초과 · 404 없는 플레이어 |
 | `DELETE /api/friends/{playerId}/{friendId}` | 200 내 친구 목록 (양쪽에서 끊긴다) |
 

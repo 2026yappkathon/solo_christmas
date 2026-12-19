@@ -2,12 +2,14 @@ package app.features.friends
 
 import app.features.game.GAMES
 import app.features.game.GameStore
+import app.features.game.TOKEN_HEADER
 import org.springframework.http.HttpStatus
 import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
+import org.springframework.web.bind.annotation.RequestHeader
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
 import org.springframework.web.server.ResponseStatusException
@@ -42,9 +44,9 @@ class FriendsController(private val store: GameStore, private val friends: Frien
 
     // 닉네임#번호로 친구 맺기. 데모 참가자는 찾지 않는다(findByTag).
     @PostMapping
-    fun add(@RequestBody request: AddFriendRequest): FriendsResponse {
+    fun add(@RequestBody request: AddFriendRequest, @RequestHeader(TOKEN_HEADER, required = false) token: String?): FriendsResponse {
         val playerId = requireNotNull(request.playerId) { "playerId 가 필요합니다" }
-        store.player(playerId)
+        store.requireToken(playerId, token)
         val nickname = request.nickname?.trim().orEmpty()
         val tag = request.tag?.trim()?.removePrefix("#").orEmpty()
         require(nickname.isNotEmpty() && tag.isNotEmpty()) { "닉네임과 번호를 모두 넣어 주세요" }
@@ -56,10 +58,10 @@ class FriendsController(private val store: GameStore, private val friends: Frien
 
     // 초대 링크(#/board?invite=<초대한 사람 id>)로 들어온 사람이 초대한 사람과 친구가 된다.
     @PostMapping("/invite")
-    fun invite(@RequestBody request: InviteRequest): FriendsResponse {
+    fun invite(@RequestBody request: InviteRequest, @RequestHeader(TOKEN_HEADER, required = false) token: String?): FriendsResponse {
         val playerId = requireNotNull(request.playerId) { "playerId 가 필요합니다" }
         val inviterId = requireNotNull(request.inviterId) { "inviterId 가 필요합니다" }
-        store.player(playerId)
+        store.requireToken(playerId, token)
         val inviter = store.player(inviterId)
         require(!inviter.demo) { "데모 참가자와는 친구를 맺을 수 없어요" }
         friends.befriend(playerId, inviterId)
@@ -67,8 +69,8 @@ class FriendsController(private val store: GameStore, private val friends: Frien
     }
 
     @DeleteMapping("/{playerId}/{friendId}")
-    fun remove(@PathVariable playerId: String, @PathVariable friendId: String): FriendsResponse {
-        store.player(playerId)
+    fun remove(@PathVariable playerId: String, @PathVariable friendId: String, @RequestHeader(TOKEN_HEADER, required = false) token: String?): FriendsResponse {
+        store.requireToken(playerId, token)
         friends.unfriend(playerId, friendId)
         return response(playerId)
     }

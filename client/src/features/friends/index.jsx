@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { api } from '../../api.js';
 import Button from '../../components/Button/Button.jsx';
 import Name from '../../ui/Name.jsx';
+import NeedEntry from '../../ui/NeedEntry.jsx';
 import ShareButton from '../../ui/ShareButton.jsx';
 import { shareUrl } from '../../ui/share.js';
 import { inviteLink } from '../../ui/invite.js';
@@ -24,8 +25,7 @@ export default function FriendsScreen() {
     return (
       <section className="stack">
         <h1 className="screen-title">친구</h1>
-        <p className="muted">입장하면 친구를 맺을 수 있어요.</p>
-        <a className="button button--primary button--block u-px-box" href="#/board">입장하러 가기</a>
+        <NeedEntry next="friends">입장하면 친구를 맺을 수 있어요.</NeedEntry>
       </section>
     );
   }
