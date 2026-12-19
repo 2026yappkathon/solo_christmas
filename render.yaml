@@ -6,7 +6,8 @@ services:
     runtime: docker
     plan: free
     healthCheckPath: /api/health
-    autoDeploy: true
+    # push 마다가 아니라 정각마다 배포한다. npm run status:loop 가 매시 정각에 RENDER_DEPLOY_HOOK 을 호출한다
+    autoDeploy: false
     envVars:
       - key: PORT
         value: "8080"

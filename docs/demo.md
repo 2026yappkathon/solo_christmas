@@ -27,7 +27,7 @@
 
 1. render.com 가입(GitHub 로그인) → New → Blueprint → `2026yappkathon/solo_christmas` 선택 → `render.yaml` 그대로 적용
 2. 키가 필요하면 Render 대시보드 Environment 에 넣는다 (레포에 쓰지 않는다)
-3. 이후 main 에 push 하면 자동 재배포. 빌드 5분 안팎
+3. 배포는 **매시 정각**에 한 번. `npm run status:loop` 가 `.env` 의 `RENDER_DEPLOY_HOOK` 을 호출한다. 급하면 대시보드 Manual Deploy. 빌드 5분 안팎. 마지막 배포는 16:00 정각 (마감 전 확인 시간 확보)
 4. 무료 플랜은 15분 동안 요청이 없으면 잠들고, 첫 접속이 30~60초 걸린다. 제출 직전과 발표 직전에 한 번 열어 깨운다
 
 배포가 막히면 임시로 터널을 쓴다 (노트북이 켜져 있는 동안만 살아 있다).

@@ -4,7 +4,7 @@
 //   npm run status            한 번 출력 (사실 기반 요약)
 //   npm run status -- --llm   claude -p 로 요약 문장 생성
 //   npm run status -- --post  STATUS_WEBHOOK_URL(Slack·Discord) 이 있으면 웹훅, 없으면 STATUS_ISSUE 이슈에 댓글
-//   npm run status:loop       HACKATHON_START~END 사이 STATUS_EVERY_MIN 마다 --llm --post 반복
+//   npm run status:loop       HACKATHON_START~END 사이 STATUS_EVERY_MIN 마다 --llm --post 반복, 정각엔 --deploy 로 Render 배포
 //
 // 활동 기준은 origin/main 에 push 된 커밋이다. push 안 한 작업은 안 보인다 — "30분 안에 push" 규칙과 짝이다.
 import { readFileSync, existsSync } from 'node:fs';
@@ -22,6 +22,7 @@ const config = {
   staleMin: Number(process.env.STALE_MIN ?? 45),
   webhook: process.env.STATUS_WEBHOOK_URL ?? '',
   issue: process.env.STATUS_ISSUE ?? '',
+  deployHook: process.env.RENDER_DEPLOY_HOOK ?? '',
   llmModel: process.env.STATUS_LLM_MODEL ?? 'haiku',
 };
 
@@ -186,10 +187,20 @@ async function postWebhook(text) {
   if (!res.ok) throw new Error(`웹훅 전송 실패 ${res.status}: ${await res.text()}`);
 }
 
-async function runOnce({ useLlm, doPost }) {
+// 정각 회차에만 배포한다. 빌드 시간을 아끼고, 배포 주소가 한 시간 단위로만 바뀌게 한다.
+async function deployIfOnTheHour(now) {
+  if (!config.deployHook || now.getMinutes() >= 5) return null;
+  const res = await fetch(config.deployHook, { method: 'POST' });
+  if (!res.ok) throw new Error(`배포 훅 실패 ${res.status}: ${await res.text()}`);
+  return `🚀 정각 배포 시작 — 5분 뒤 반영`;
+}
+
+async function runOnce({ useLlm, doPost, deploy }) {
   const facts = collectFacts();
   const plain = plainSummary(facts);
-  const text = useLlm ? llmSummary(facts, plain) : plain;
+  const deployed = deploy ? await deployIfOnTheHour(new Date()) : null;
+  const summary = useLlm ? llmSummary(facts, plain) : plain;
+  const text = deployed ? `${summary}\n${deployed}` : summary;
   console.log(text);
   if (doPost) await post(text);
 }
@@ -221,7 +232,7 @@ async function loop(options) {
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const args = process.argv.slice(2);
-  const options = { useLlm: args.includes('--llm'), doPost: args.includes('--post') };
+  const options = { useLlm: args.includes('--llm'), doPost: args.includes('--post'), deploy: args.includes('--deploy') };
   if (args.includes('--loop')) await loop(options);
   else await runOnce(options);
 }
