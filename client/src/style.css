@@ -13,8 +13,8 @@
 
 * { box-sizing: border-box; }
 body { margin: 0; min-height: 100dvh; }
-/* 아래 여백은 하단 탭(ui/bottom-tabs.css 의 --bottom-tabs-h) 높이만큼 더 둬서 마지막 버튼이 탭에 가리지 않게 한다. */
-main { max-width: 480px; margin: 0 auto; padding: 24px 16px calc(24px + var(--bottom-tabs-h, 0px) + env(safe-area-inset-bottom)); }
+/* 위 여백은 위 색인 탭(ui/bottom-tabs.css 의 --bottom-tabs-h) 높이만큼 더 둬서 첫 줄이 탭에 가리지 않게 한다. */
+main { max-width: 480px; margin: 0 auto; padding: calc(24px + var(--bottom-tabs-h, 0px) + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom)); }
 .error { color: var(--danger); }
 
 .name-tag { margin-left: 2px; color: var(--muted); font-weight: 400; font-size: 0.8em; }

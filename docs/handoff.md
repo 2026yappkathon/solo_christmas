@@ -3,6 +3,13 @@
 > 최신 블록이 맨 위. 결정의 이유는 `docs/decisions.md`, 할 일은 `docs/tasks.md`.
 > 5필드 외 다른 항목을 넣지 않는다. 남에게 부탁할 일은 **Next** 에 이름을 붙여 쓴다.
 
+## 2026-12-19 16:02 소현(Claude) — 이동 탭을 화면 위 색인 탭으로
+- **Branch/Worktree**: `design/landing-graphic-drafts`
+- **Changed**: `ui/bottom-tabs.css` 화면 맨 위 고정 · 서류철 색인 탭 모양(고른 탭은 본문 면과 이어지고 나머지는 gray-900 으로 뒤에 꽂힘) · 글자만(아이콘 숨김), `style.css` `main` 여백을 아래 → 위로, `tokens.css` `--color-tab-idle`·`--color-tab-line` 추가. 클래스 이름·JSX 는 그대로(`bottom-tabs`)
+- **Verified**: `npm run build` · 로컬 375 화면 게임판·랭킹에서 탭 위치·고른 탭 표시 확인, 게임 화면엔 탭 없음 그대로
+- **Next**: 모두 — 화면 맨 위 48px 는 탭 자리다. 위에 붙는(sticky top:0) 요소를 새로 만들면 `top: var(--bottom-tabs-h)` 를 쓴다
+- **Blocker/Note**: 없음
+
 <!-- 새 블록은 이 줄 바로 아래에 넣는다 -->
 
 ## 2026-12-19 16:01 소현(Claude) — 도트 그림 1차본 36개 (로고·포인트·입장 체크 27·커플템 7)
