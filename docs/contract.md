@@ -22,6 +22,106 @@
 { "ok": true, "time": "2026-12-19T10:00:00.000Z" }
 ```
 
+## 게임 id · 포인트 규칙 (서버·화면 공통)
+
+| gameId | 게임 | maxScore (환산 기준) |
+|---|---|---|
+| `couple-catch` | 커플 잡기 | 40 |
+| `couple-slice` | 커플템 부수기 | 40 |
+| `solo-find` | 솔로 찾기 | 60 (남은 초) |
+| `xmas-word` | 크리스마스 단어 맞추기 | 6 (남은 시도 + 1) |
+| `santa-map` | 산타 배달지 찾기 | 10 (11 − 시도 수) |
+
+게임별 포인트 = **참여 50** (한 판이라도 하면) + **점수 환산** `round(100 × min(best, maxScore) / maxScore)` + **등수 보너스** (1위 50 · 2위 30 · 3위 20 · 4~10위 10).
+- 포인트는 쌓는 값이 아니라 **게임별 최고 점수로 매번 계산**한다. 같은 게임을 여러 번 해도 참여 포인트는 한 번만 붙는다.
+- `available` = 전체 포인트 − 트리에 쓴 포인트 (0 미만이면 0). 등수가 밀려 포인트가 줄어도 이미 단 장식은 그대로 둔다.
+- 5개 게임을 한 번씩만 해도 참여 포인트만 250 → 기본 트리를 완성할 수 있다.
+
+## POST /api/players — 입장
+
+| 항목 | 값 |
+|---|---|
+| 담당 | 서버 공통 (T1) |
+| 상태 | 목 |
+
+요청 `{ "nickname": "솔로산타" }` (1~12자) → 응답 200
+
+```json
+{ "playerId": "p_8f3a", "nickname": "솔로산타" }
+```
+
+화면은 `playerId` 를 localStorage `playerId` 에 저장하고 이후 요청에 쓴다. 에러: 400 닉네임 비었거나 12자 초과.
+
+## GET /api/players/{playerId} — 내 상태
+
+```json
+{
+  "playerId": "p_8f3a",
+  "nickname": "솔로산타",
+  "points": { "total": 310, "spent": 120, "available": 190 },
+  "games": [
+    { "gameId": "couple-catch", "best": 28, "rank": 4, "points": 130 }
+  ]
+}
+```
+
+하지 않은 게임은 `games` 에 없다. 에러: 404 없는 플레이어.
+
+## GET /api/schedule — 게임판
+
+```json
+{
+  "demoMode": true,
+  "games": [
+    { "gameId": "couple-catch", "title": "커플 잡기", "opensAt": "2026-12-24T17:00:00+09:00", "open": true, "maxScore": 40 }
+  ],
+  "tree": { "opensAt": "2026-12-24T22:00:00+09:00", "open": true }
+}
+```
+
+게임 5개가 위 표 순서로 17·18·19·20·21시에 열린다. `demoMode` 면 `open` 이 전부 `true`.
+
+## POST /api/scores — 한 판 끝
+
+요청 `{ "playerId": "p_8f3a", "gameId": "couple-catch", "score": 28 }` → 응답 200
+
+```json
+{ "best": 28, "isNewBest": true, "rank": 4, "gamePoints": 130, "points": { "total": 310, "spent": 120, "available": 190 } }
+```
+
+에러: 400 없는 gameId · 음수 점수 · 열리지 않은 게임, 404 없는 플레이어.
+
+## GET /api/rankings/{gameId} — 게임별 순위 (상위 10 + 나)
+
+`?playerId=p_8f3a` 를 주면 `me` 가 붙는다.
+
+```json
+{
+  "gameId": "couple-catch",
+  "top": [ { "rank": 1, "nickname": "루돌프", "best": 39 } ],
+  "me": { "rank": 14, "nickname": "솔로산타", "best": 12 }
+}
+```
+
+## GET /api/tree/shop — 장식 목록
+
+```json
+{ "items": [ { "itemId": "star", "name": "별", "price": 100 }, { "itemId": "light", "name": "전구", "price": 40 }, { "itemId": "ball", "name": "오너먼트", "price": 20 }, { "itemId": "gift", "name": "선물 상자", "price": 60 }, { "itemId": "snow", "name": "눈송이", "price": 10 } ] }
+```
+
+## GET /api/tree/{playerId} — 내 트리
+
+```json
+{ "ornaments": [ { "itemId": "star", "x": 0.5, "y": 0.08 } ], "points": { "total": 310, "spent": 120, "available": 190 } }
+```
+
+`x`·`y` 는 트리 그림 안의 비율 좌표(0~1).
+
+## POST /api/tree/{playerId}/ornaments — 장식 달기
+
+요청 `{ "itemId": "ball", "x": 0.42, "y": 0.55 }` → 응답 200 은 `GET /api/tree/{playerId}` 와 같은 모양.
+에러: 400 포인트 부족 · 없는 itemId · 트리 시간이 아님(데모 모드면 항상 가능).
+
 <!-- 새 API 는 아래 틀을 복사한다
 
 ## METHOD /api/<기능>/<경로>
