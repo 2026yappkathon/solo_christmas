@@ -5,6 +5,13 @@
 
 <!-- 새 블록은 이 줄 바로 아래에 넣는다 -->
 
+## 2026-12-19 13:52 [Claude] T25 칭호 앰블럼·증서
+- **Branch/Worktree**: ~/playground/hackathon-starter-mvp (feature/mvp → origin main)
+- **Changed**: client/src/ui/Emblem.jsx·emblem.css 새로, features/finale 을 증서 한 장으로
+- **Verified**: 스크립트 테스트 43 · Docker e2e 26/26 · 폰·PC 스크린샷 확인
+- **Next**: 디자인 확정 뒤 emblem.css 맨 위 변수만 교체 · 증서 이미지 저장 버튼
+- **Blocker/Note**: 명조 글꼴은 기기에 있을 때만 — 리눅스 headless 에선 고딕으로 보인다
+
 ## 2026-12-19 13:49 [Claude] G3·G4·G5 무제한 도전 + 시간·시도 종합 점수 (계약 변경)
 - **Branch/Worktree**: ~/playground/hackathon-starter-merge (merge-tune → origin main 57ba342)
 - **Changed**: solo-find·xmas-word·santa-map maxScore 60/6/10 → 100, 포기 0 · 맞히면 max(10, 100 − k×시도/오답 − ⌊초÷3⌋) / 시군구 지도 540KB → 94KB / e2e-docker.sh 실패 시 종료 코드 유지
