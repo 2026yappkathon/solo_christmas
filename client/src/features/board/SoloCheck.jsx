@@ -56,8 +56,7 @@ const QUESTIONS = [
 export default function SoloCheck({ onDone }) {
   const [started, setStarted] = useState(false);
   const [index, setIndex] = useState(0);
-  const [picked, setPicked] = useState([]);
-  const [tally, setTally] = useState({ solo: 0, couple: 0 });
+  const [answers, setAnswers] = useState([]); // 문제별로 고른 칸 id. 이전으로 돌아가도 고른 칸이 남는다
 
   if (!started) {
     return (
@@ -83,24 +82,24 @@ export default function SoloCheck({ onDone }) {
   }
 
   const question = QUESTIONS[index];
+  const picked = answers[index] ?? [];
 
   function toggle(id) {
-    setPicked((prev) => (prev.includes(id) ? prev.filter((p) => p !== id) : [...prev, id]));
+    setAnswers((prev) => {
+      const next = [...prev];
+      next[index] = picked.includes(id) ? picked.filter((p) => p !== id) : [...picked, id];
+      return next;
+    });
   }
 
   function confirm() {
-    const chosen = question.tiles.filter((t) => picked.includes(t.id));
-    const next = {
-      solo: tally.solo + chosen.filter((t) => t.solo).length,
-      couple: tally.couple + chosen.filter((t) => !t.solo).length,
-    };
     if (index + 1 < QUESTIONS.length) {
-      setTally(next);
       setIndex(index + 1);
-      setPicked([]);
-    } else {
-      onDone(next.couple <= next.solo);
+      return;
     }
+    const chosen = QUESTIONS.flatMap((q, i) => q.tiles.filter((t) => (answers[i] ?? []).includes(t.id)));
+    const solo = chosen.filter((t) => t.solo).length;
+    onDone(chosen.length - solo <= solo);
   }
 
   return (
@@ -125,9 +124,16 @@ export default function SoloCheck({ onDone }) {
         <span className="muted">
           {index + 1} / {QUESTIONS.length}
         </span>
-        <Button disabled={picked.length === 0} onClick={confirm}>
-          확인
-        </Button>
+        <span className="check-actions">
+          {index > 0 && (
+            <Button variant="secondary" onClick={() => setIndex(index - 1)}>
+              이전
+            </Button>
+          )}
+          <Button disabled={picked.length === 0} onClick={confirm}>
+            확인
+          </Button>
+        </span>
       </div>
     </div>
   );

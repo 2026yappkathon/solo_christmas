@@ -5,6 +5,13 @@
 
 <!-- 새 블록은 이 줄 바로 아래에 넣는다 -->
 
+## 2026-12-19 15:23 소현(Claude) — 입장 인증: 9칸 타일 테두리 없앰 · 2·3번 문제 이전 버튼 · 체크 문구 24px
+- **Branch/Worktree**: `main`
+- **Changed**: **동현** `features/board/SoloCheck.jsx` — `picked`/`tally` 대신 문제별 `answers` 배열(이전으로 가도 고른 칸 유지), 마지막 확인 때 세 문제 고른 칸을 한 번에 세서 판정(규칙 그대로: 커플 칸 ≤ 솔로 칸이면 솔로), 2·3번에 secondary "이전" 버튼. **동현** `board.css` — `.check-tile` 테두리 색 = 상자 면 색(안 보임, 고른 칸은 초록 면으로만 표시), `.solo-check__label` 24/32, `.check-actions`
+- **Verified**: `npm run build` · 화면 테스트 66/66 · 로컬에서 1번 고름 → 확인 → 2번에 이전 → 1번으로 돌아가 고른 칸 유지 확인
+- **Next**: 동현 — e2e 에 입장 인증 흐름이 있으면 확인 부탁 (버튼 이름 "확인" 그대로, "이전" 추가)
+- **Blocker/Note**: 없음
+
 ## 2026-12-19 15:20 소현(Claude) — 입장 인증 문제 상자 = 메인 상자, 노란 질문 상자 없앰
 - **Branch/Worktree**: `main`
 - **Changed**: **동현** `features/board/SoloCheck.jsx` — 문제 카드에 `check-card` 클래스, 질문 상자에서 `u-px-box` 뺌, "커플이 아님을 증명하세요" 줄 뺌, 문장을 본문(16px) 한 줄(`prompt + suffix`)로, 1번 문제 문장 "1인분에 해당하는 음식을 모두 고르세요"(`suffix`). **동현** `features/board/board.css` — `.check-card` 메인 상자(면 gray-900 + 검은색 60% 테두리), `.check-prompt` 노란 면 제거
