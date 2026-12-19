@@ -1,0 +1,56 @@
+// T15 트리 구경: 다른 사람 트리를 보고 좋아요를 누른다. 좋아요 최다는 "트리 인기상".
+// 디자인 전이라 기능만 둔다. 트리 그림은 ui/TreeView.jsx 공용.
+import { useEffect, useState } from 'react';
+import { api } from '../../api.js';
+import { getPlayerId } from '../../ui/player.js';
+import TreeView from '../../ui/TreeView.jsx';
+
+export const meta = { title: '트리 구경', order: 65 };
+
+export default function Trees() {
+  const [trees, setTrees] = useState(null);
+  const [error, setError] = useState(null);
+  const playerId = getPlayerId();
+
+  useEffect(() => {
+    const query = playerId ? `?playerId=${playerId}` : '';
+    api(`/trees${query}`).then((r) => setTrees(r.trees), (e) => setError(e.message));
+  }, [playerId]);
+
+  function toggle(tree) {
+    setError(null);
+    const request = tree.likedByMe
+      ? api(`/trees/${tree.playerId}/likes?playerId=${playerId}`, { method: 'DELETE' })
+      : api(`/trees/${tree.playerId}/likes`, { method: 'POST', body: { playerId } });
+    request.then(
+      (r) => setTrees((list) => list.map((t) => (t.playerId === tree.playerId ? { ...t, ...r } : t))),
+      (e) => setError(e.message),
+    );
+  }
+
+  return (
+    <section>
+      <h1>트리 구경</h1>
+      {!playerId && <p style={{ color: 'var(--muted)' }}>입장하면 좋아요를 누를 수 있어요.</p>}
+      {error && <p className="error">{error}</p>}
+      {!trees && !error && <p>불러오는 중…</p>}
+      {trees?.length === 0 && <p style={{ color: 'var(--muted)' }}>아직 꾸민 트리가 없어요.</p>}
+      <ul style={{ listStyle: 'none', padding: 0, display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: 16 }}>
+        {trees?.map((tree) => {
+          const mine = tree.playerId === playerId;
+          return (
+            <li key={tree.playerId} aria-label={`${tree.nickname} 트리`}>
+              <TreeView ornaments={tree.ornaments} maxWidth={180} />
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginTop: 4 }}>
+                <span>{tree.nickname}{mine ? ' (나)' : ''}</span>
+                <button type="button" disabled={!playerId || mine} aria-pressed={tree.likedByMe} onClick={() => toggle(tree)}>
+                  {tree.likedByMe ? '❤️' : '🤍'} {tree.likes}
+                </button>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
