@@ -5,6 +5,13 @@
 
 <!-- 새 블록은 이 줄 바로 아래에 넣는다 -->
 
+## 2026-12-19 13:49 [Claude] G3·G4·G5 무제한 도전 + 시간·시도 종합 점수 (계약 변경)
+- **Branch/Worktree**: ~/playground/hackathon-starter-merge (merge-tune → origin main 57ba342)
+- **Changed**: solo-find·xmas-word·santa-map maxScore 60/6/10 → 100, 포기 0 · 맞히면 max(10, 100 − k×시도/오답 − ⌊초÷3⌋) / 시군구 지도 540KB → 94KB / e2e-docker.sh 실패 시 종료 코드 유지
+- **Verified**: 서버 테스트 · 단위 51 · Docker e2e 26/26
+- **Next**: 화면 붙이는 사람은 docs/contract.md 점수 표의 새 만점(100)을 기준으로
+- **Blocker/Note**: —
+
 ## 2026-12-19 13:42 [Claude] T23 트리 이름 + 트리 마감 검사
 - **Branch/Worktree**: ~/playground/hackathon-starter-mvp (feature/mvp → origin main)
 - **Changed**: 트리 이름 PUT /name·🎲 랜덤(client/src/ui/tree-names.js)·구경·기록증 표시 / GameStore 트리 변경 6곳 마감 검사 + 꾸미기 화면 잠금
