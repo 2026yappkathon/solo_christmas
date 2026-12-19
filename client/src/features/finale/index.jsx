@@ -1,5 +1,6 @@
 // T9 완성 화면: 받은 칭호 + 기록증 한 장 + 내 트리. 순위권 밖이어도 "오늘 해냈다"를 보여 주는 자리.
-// 칭호는 GET /api/awards — aiTitle 은 Claude 가 쓴 문구라 1~3초 걸리거나 null 일 수 있다.
+// 칭호는 GET /api/awards — aiTitle 은 Claude 가 쓴 문구라 1~6초 걸리거나 null 일 수 있다.
+// 처음 들어오면 결산 카드(Recap, T37)를 먼저 보여 준다. 카드 앞장은 /api/players 로 바로 그려 AI 대기 시간을 가린다.
 // 완성 기준(docs/spec.md): 장식 1개 이상. 트리 시간이 끝나면(schedule.tree.closed) 장식이 없어도 자동으로 완성으로 본다.
 import { useEffect, useState } from 'react';
 import { api } from '../../api.js';
@@ -8,12 +9,20 @@ import JoinLine from '../../ui/JoinLine.jsx';
 import Certificate, { heroOf } from '../../ui/Certificate.jsx';
 import ShareButton from '../../ui/ShareButton.jsx';
 import { shareUrl } from '../../ui/share.js';
+import Mascot, { MASCOT_LINES } from '../../ui/Mascot.jsx';
+import Recap from './Recap.jsx';
+import Button from '../../components/Button/Button.jsx';
+
+// 결산 카드는 한 번 보면 다음부터 건너뛴다 (플레이어별, 이 브라우저 안에서만).
+const recapSeenKey = (playerId) => `recap-seen:${playerId}`;
 
 export const meta = { title: '완성', order: 70 };
 
 export default function Finale() {
   const [playerId, setPlayerId] = useState(() => localStorage.getItem('playerId'));
   const [awards, setAwards] = useState(null);
+  const [me, setMe] = useState(null);
+  const [recapOpen, setRecapOpen] = useState(false);
   const [tree, setTree] = useState(null);
   const [games, setGames] = useState([]);
   const [treeClosed, setTreeClosed] = useState(false);
@@ -35,9 +44,16 @@ export default function Finale() {
       if (forgetIfPlayerGone(e)) setPlayerId(null);
       else setError(e.message);
     };
-    api(`/awards/${playerId}`).then(setAwards, fail);
+    setRecapOpen(!localStorage.getItem(recapSeenKey(playerId)));
+    api(`/players/${playerId}`).then(setMe, fail);
     api(`/tree/${playerId}`).then(setTree, fail);
+    api(`/awards/${playerId}`).then(setAwards, fail);
   }, [playerId]);
+
+  const closeRecap = () => {
+    localStorage.setItem(recapSeenKey(playerId), '1');
+    setRecapOpen(false);
+  };
 
   if (!playerId) {
     return (
@@ -48,15 +64,15 @@ export default function Finale() {
     );
   }
   if (error) return <section><h1>완성</h1><p className="error">{error}</p></section>;
-  if (!awards || !tree) return <section><h1>완성</h1><p>칭호 짓는 중…</p></section>;
+  if (!me || !tree) return <section><h1>완성</h1><Mascot line={MASCOT_LINES.loading} /></section>;
 
-  const { record } = awards;
   // 장식 = 자유 장식 + 꼭대기·아래 자리에 끼운 것 (나무 자체는 늘 있으므로 세지 않는다).
   const decorations = tree.ornaments.length + (tree.slots?.topper ? 1 : 0) + (tree.slots?.base ? 1 : 0);
   if (decorations === 0 && !treeClosed) {
     return (
       <section>
         <h1>아직 트리가 비어 있어요</h1>
+        <Mascot line={MASCOT_LINES.emptyTree} />
         <p>장식을 1개 이상 달면 트리가 완성되고 칭호와 기록증을 받아요.</p>
         <p>
           <a href="#/shop">상점</a> · <a href="#/tree">트리 꾸미기</a>
@@ -64,11 +80,23 @@ export default function Finale() {
       </section>
     );
   }
+  if (recapOpen) {
+    const best = me.games.reduce((a, g) => (!a || g.rank < a.rank ? g : a), null);
+    const summary = {
+      nickname: me.nickname,
+      gamesPlayed: me.games.length,
+      gamesTotal: games.length || 5,
+      bestRank: best && { rank: best.rank, title: games.find((g) => g.gameId === best.gameId)?.title ?? best.gameId },
+      points: me.points.total,
+    };
+    return <Recap summary={summary} awards={awards} tree={tree} onDone={closeRecap} />;
+  }
+  if (!awards) return <section><h1>메리 크리스마스, {me.nickname}</h1><Mascot line={MASCOT_LINES.writingTitle} /></section>;
   const hero = heroOf(awards);
 
   return (
     <section>
-      <h1>메리 크리스마스, {record.nickname}</h1>
+      <h1>메리 크리스마스, {me.nickname}</h1>
 
       <Certificate awards={awards} tree={tree} games={games} />
 
@@ -81,6 +109,9 @@ export default function Finale() {
           })}>기록증 공유하기</ShareButton>
         </div>
       )}
+      <p style={{ textAlign: 'center' }}>
+        <Button variant="secondary" onClick={() => setRecapOpen(true)}>결산 다시 보기</Button>
+      </p>
       <p style={{ textAlign: 'center' }}><a href="#/tree" style={{ color: 'var(--accent)' }}>← 트리 더 꾸미기</a></p>
     </section>
   );

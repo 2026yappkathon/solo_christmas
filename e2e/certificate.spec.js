@@ -11,6 +11,7 @@ test('기록증 공유 링크 → 입장 없이 증서 보기 → 나도 하러 
     navigator.share = async (d) => { window.__shared = { text: d.text, url: d.url }; };
   }, playerId);
   await page.goto('/#/finale');
+  await page.getByRole('button', { name: '건너뛰기' }).click(); // 처음 오면 결산 카드(T37)가 먼저 뜬다
   await page.getByRole('button', { name: '기록증 공유하기' }).click();
   await expect(page.getByRole('status')).toHaveText('공유했어요.');
   const { url } = await page.evaluate(() => window.__shared);

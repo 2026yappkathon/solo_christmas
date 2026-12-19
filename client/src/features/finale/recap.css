@@ -1,0 +1,72 @@
+/* 결산 카드 — 화면 전체를 덮는다. 폰(390)·PC 모두 가운데 한 줄 기둥. */
+.recap {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  padding: var(--space-4);
+  background: var(--color-bg);
+  color: var(--color-text);
+  overflow: hidden;
+}
+.recap--surface { background: var(--color-surface); }
+.recap--primary { background: var(--px-green-600); }
+.recap--accent { background: var(--color-accent); color: var(--color-on-accent); }
+.recap--dark { background: var(--color-bg); }
+
+.recap__top { display: flex; align-items: center; gap: var(--space-3); max-inline-size: 480px; inline-size: 100%; margin: 0 auto; }
+.recap__progress { flex: 1; display: flex; gap: var(--space-1); list-style: none; margin: 0; padding: 0; }
+.recap__progress li { flex: 1; height: 4px; background: currentColor; opacity: 0.3; }
+.recap__progress li.is-done { opacity: 1; }
+.recap__progress li.is-current { opacity: 1; animation: recap-fill 0.4s steps(4) both; transform-origin: left; }
+.recap__skip {
+  font: inherit;
+  font-size: var(--font-body);
+  color: inherit;
+  background: transparent;
+  border: 0;
+  padding: var(--space-2);
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.recap__card {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--space-4);
+  text-align: center;
+  max-inline-size: 480px;
+  inline-size: 100%;
+  margin: 0 auto;
+  cursor: pointer;
+  user-select: none;
+  touch-action: pan-y;
+  animation: recap-in 0.35s steps(5) both;
+}
+.recap__kicker { margin: 0; font-size: var(--font-title-xs); }
+.recap__big { margin: 0; font-size: var(--font-title-l); line-height: 1.1; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.recap__sub { margin: 0; max-inline-size: 20em; }
+.recap__line { margin: 0; max-inline-size: 20em; }
+.recap__hint { margin: 0; text-align: center; opacity: 0.7; font-size: var(--font-body); }
+
+/* AI 칭호 공개: 두근 — 두 번 커졌다 돌아온다 */
+.recap__reveal { display: grid; justify-items: center; gap: var(--space-4); }
+.recap__reveal .emblem { animation: recap-heartbeat 1s steps(6) 0.2s both; }
+
+@keyframes recap-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes recap-fill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes recap-heartbeat {
+  0% { transform: scale(0.6); opacity: 0; }
+  30% { transform: scale(1.15); opacity: 1; }
+  45% { transform: scale(0.95); }
+  60% { transform: scale(1.1); }
+  100% { transform: scale(1); }
+}
