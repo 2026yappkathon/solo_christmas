@@ -19,5 +19,5 @@
 | T10 | 화면 | 디자인 연결 틀 — `<Asset>` 컴포넌트 + 파일명 목록 | 에셋이 없으면 이모지 자리표시, 파일을 넣으면 바로 그림으로 바뀐다 | 민석(Claude) | 완료 | 소현 작업물 받는 자리 |
 | T11 | 디자인 | 토큰(`style.css`) · 에셋(`client/src/assets/`) | 파일명 목록(`client/src/assets/README.md`)대로 PNG 를 넣으면 화면에 반영 | 소현 | 진행 | 1순위: 커플 잡기 |
 | T12 | 서버 | 칭호·기록증 API `GET /api/awards/{playerId}` + 판 수 기록 | 계약 예시 모양, 아무 기록 없는 플레이어도 칭호 1개 | 민석(Claude) | 완료 | T1 끝나고 바로 |
-| T13 | 화면 | 랭킹 화면 `client/src/features/rankings/` — 게임별 상위 10 + 내 자리 | 게임을 바꾸면 순위가 보이고 내 줄이 표시된다 | 민석(Claude) | 대기 | 이슈 #3 |
+| T13 | 화면 | 랭킹 화면 `client/src/features/rankings/` — 게임별 상위 10 + 내 자리 | 게임을 바꾸면 순위가 보이고 내 줄이 표시된다 | 민석(Claude) | 진행 | 이슈 #3 |
 | T14 | 서버+화면 | 상점·보관함 `client/src/features/shop/` — 사서 담고, 트리에서 달고 떼기 | 사면 포인트가 줄고 보관함에 생긴다, 떼면 보관함으로 | 민석(Claude) | 완료 | 이슈 #4 · 기존 장식 API 호환 |
