@@ -173,6 +173,10 @@
   33% { transform: translateX(-6px); }
   66% { transform: translateX(6px); }
 }
+@keyframes cc-wait {
+  0% { visibility: hidden; }
+  100% { visibility: visible; }
+}
 @keyframes cc-bump {
   0% { transform: scale(1.5); }
 }
@@ -191,6 +195,11 @@
   border-radius: var(--radius);
   background: var(--bg);
 }
+/* 마지막 순간에 연타하던 손가락이 버튼을 눌러 점수를 못 보고 넘어가지 않게 잠깐 뒤에 버튼을 보인다 */
+.cc-done { gap: 24px; }
+.cc-done button { animation: cc-wait 800ms steps(1, end); }
+/* 게임 중에는 도움말(?) 버튼을 숨긴다 */
+.howto-frame:has(.cc.is-playing) .howto-open { display: none; }
 .cc-overlay h1 { margin: 0; }
 .cc-overlay p { margin: 0; }
 .cc-legend { display: flex; align-items: center; gap: 8px; }

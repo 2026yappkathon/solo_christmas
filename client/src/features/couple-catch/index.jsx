@@ -1,11 +1,13 @@
 // G1 커플 잡기 — 3×3 굴뚝에서 튀어나오는 커플을 친다. 30초. 산타·솔로 친구를 치면 감점.
 // 잡을 건 커플 하나뿐이라 헷갈리지 않는다. 맞은 커플은 절규하는 표정(couple_hit)으로 바뀐다.
 // 그림은 DESIGN.md 6장 규칙의 도트 PNG (1도트 = 1px 원본, 화면 2배). 파일 이름은 13.4 snake_case.
-// 점수 = 맞힌 수 − 감점 (0 미만이면 0). 끝나면 submitScore 만 부른다 → 공통 결과 화면 (docs/contract.md, maxScore 40).
+// 점수 = 커플을 잡을 때마다 콤보 점수(1~5콤보 1점, 6~10콤보 2점 …) − 감점 (0 미만이면 0). 커플을 놓치거나 감점이면 콤보가 끊긴다.
+// 끝나면 점수를 먼저 보여 주고, SaveScoreButton 을 누르면 저장 → 공통 결과 화면.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Asset, { assetUrl } from '../../ui/Asset.jsx';
 import HowToPlay, { useStartedFromHowTo } from '../../ui/HowToPlay.jsx';
-import { submitScore } from '../../ui/player.js';
+import SaveScoreButton from '../../ui/SaveScoreButton.jsx';
+import { getPlayerId } from '../../ui/player.js';
 import { HOWTO } from './howto.js';
 import './style.css';
 
@@ -18,11 +20,14 @@ const PENALTY_CHANCE = 0.25;
 const HIT_SHOW_MS = 450;
 const JOLT_MS = 300;
 const SWING_MS = 300; // 망치가 보이는 시간 (들기 → 내려치기 → 멈춤)
+const COMBO_STEP = 5; // 콤보 5개마다 커플 하나의 점수가 1점씩 오른다
 const FX_SIZE = 32; // 16도트 × 2배
+
+const comboPoints = (combo) => Math.ceil(combo / COMBO_STEP);
 
 // 그림 이름은 client/src/assets/README.md 의 couple-catch/ 표와 같다
 // size = 원본 도트 폭 × 2배 (px)
-const TARGETS = [{ name: 'couple', fallback: '💑', alt: '커플', points: 1, size: 80 }];
+const TARGETS = [{ name: 'couple', fallback: '💑', alt: '커플', size: 80 }];
 const PENALTIES = [
   { name: 'santa', fallback: '🎅', alt: '산타', points: -1, size: 64 },
   { name: 'solo_friend', fallback: '🧍', alt: '솔로 친구', points: -1, size: 64 },
@@ -49,11 +54,12 @@ function Sprite({ item, hit }) {
   );
 }
 
-// 잘 잡으면 노란 별 + 노란 +1, 감점이면 빨간 X + 빨간 −1 + 흔들림. 둘이 한눈에 달라 보이게 한다.
+// 잘 잡으면 노란 별 + 노란 +점수, 감점이면 빨간 X + 빨간 −1 + 흔들림. 둘이 한눈에 달라 보이게 한다.
 // 잘 잡았을 때 사방으로 튀는 도트 조각 8개 (이동 거리 px)
 const SPARKS = [[0, -40], [28, -28], [40, 0], [28, 28], [0, 40], [-28, 28], [-40, 0], [-28, -28]];
 
-function HitFx({ bad }) {
+function HitFx({ points }) {
+  const bad = points < 0;
   return (
     <>
       {bad ? (
@@ -61,7 +67,7 @@ function HitFx({ bad }) {
       ) : (
         <Asset name="couple-catch/hit_effect" fallback="💥" size={FX_SIZE} className="cc-fx is-pixel" />
       )}
-      <span className="cc-float">{bad ? '−1' : '+1'}</span>
+      <span className="cc-float">{bad ? `−${-points}` : `+${points}`}</span>
       {!bad && SPARKS.map(([dx, dy], i) => <span key={i} className="cc-spark" style={{ '--dx': `${dx}px`, '--dy': `${dy}px` }} />)}
     </>
   );
@@ -82,15 +88,14 @@ function CoupleCatchGame() {
   const [score, setScore] = useState(0);
   const [timeLeft, setTimeLeft] = useState(DURATION_MS);
   const [holes, setHoles] = useState(() => Array(HOLES).fill(null));
-  const [error, setError] = useState(null);
   const [lastHit, setLastHit] = useState({ n: 0, bad: false }); // 점수 깜빡임을 매번 다시 틀기 위한 번호
   const [jolt, setJolt] = useState(false);
-  const [combo, setCombo] = useState(0); // 연속으로 잡은 커플 수 (보여주기만, 점수와 무관)
+  const [combo, setCombo] = useState(0); // 연속으로 잡은 커플 수 (화면용. 계산은 comboRef)
   const [swing, setSwing] = useState(null); // 탭한 자리에서 휘두르는 망치 { n, x, y }
   const sceneRef = useRef(null);
   const timers = useRef(new Set());
   const scoreRef = useRef(0);
-  const submitted = useRef(false); // StrictMode 의 이중 effect 로 같은 판을 두 번 올리지 않게
+  const comboRef = useRef(0);
   const holesRef = useRef(holes);
   holesRef.current = holes;
 
@@ -100,6 +105,11 @@ function CoupleCatchGame() {
       fn();
     }, ms);
     timers.current.add(id);
+  }, []);
+
+  const changeCombo = useCallback((next) => {
+    comboRef.current = next;
+    setCombo(next);
   }, []);
 
   const clearAll = useCallback(() => {
@@ -130,7 +140,12 @@ function CoupleCatchGame() {
         const item = Math.random() < PENALTY_CHANCE ? pick(PENALTIES) : pick(TARGETS);
         const key = Math.random();
         setHoles((cur) => cur.map((h, i) => (i === at ? { item, key, hit: false } : h)));
-        later(() => setHoles((cur) => cur.map((h, i) => (i === at && h?.key === key && !h.hit ? null : h))), stayFor);
+        later(() => {
+          const h = holesRef.current[at];
+          if (h?.key !== key || h.hit) return; // 이미 맞은 칸은 whack 이 치운다
+          if (!(item.points < 0)) changeCombo(0); // 커플을 놓치면 콤보가 끊긴다
+          setHoles((cur) => cur.map((x, i) => (i === at && x?.key === key ? null : x)));
+        }, stayFor);
       }
       later(spawn, spawnEvery);
     };
@@ -140,22 +155,14 @@ function CoupleCatchGame() {
       clearInterval(tick);
       clearAll();
     };
-  }, [phase, later, clearAll]);
-
-  useEffect(() => {
-    if (phase !== 'done' || submitted.current) return;
-    submitted.current = true;
-    submitScore(GAME_ID, scoreRef.current).catch((e) => setError(e.message));
-  }, [phase]);
+  }, [phase, later, clearAll, changeCombo]);
 
   function start() {
     scoreRef.current = 0;
     setScore(0);
-    setCombo(0);
+    changeCombo(0);
     setTimeLeft(DURATION_MS);
     setHoles(Array(HOLES).fill(null));
-    submitted.current = false;
-    setError(null);
     setPhase('playing');
   }
 
@@ -172,13 +179,14 @@ function CoupleCatchGame() {
     const h = holes[index];
     if (phase !== 'playing' || !h || h.hit) return;
     const bad = h.item.points < 0;
-    scoreRef.current = Math.max(0, scoreRef.current + h.item.points);
+    changeCombo(bad ? 0 : comboRef.current + 1);
+    const points = bad ? h.item.points : comboPoints(comboRef.current);
+    scoreRef.current = Math.max(0, scoreRef.current + points);
     setScore(scoreRef.current);
     setLastHit((prev) => ({ n: prev.n + 1, bad }));
-    setCombo((c) => (bad ? 0 : c + 1));
     setJolt(bad ? 'bad' : 'good');
     later(() => setJolt(false), JOLT_MS);
-    setHoles((cur) => cur.map((x, i) => (i === index ? { ...x, hit: true } : x)));
+    setHoles((cur) => cur.map((x, i) => (i === index ? { ...x, hit: true, points } : x)));
     later(() => setHoles((cur) => cur.map((x, i) => (i === index && x?.key === h.key ? null : x))), HIT_SHOW_MS);
   }
 
@@ -186,7 +194,7 @@ function CoupleCatchGame() {
   const sceneStyle = bg ? { backgroundImage: `url(${bg})` } : undefined;
 
   return (
-    <section ref={sceneRef} className={`cc${bg ? ' is-pixel' : ''}`} style={sceneStyle}>
+    <section ref={sceneRef} className={`cc${bg ? ' is-pixel' : ''}${phase === 'playing' ? ' is-playing' : ''}`} style={sceneStyle}>
       <header className="cc-hud">
         <span>
           점수{' '}
@@ -215,7 +223,7 @@ function CoupleCatchGame() {
             {(!h || assetUrl('couple-catch/hole')) && (
               <Asset name="couple-catch/hole" fallback="🎁" size={64} className="cc-chimney is-pixel" style={{ height: 'auto' }} />
             )}
-            {h?.hit && <HitFx bad={h.item.points < 0} />}
+            {h?.hit && <HitFx points={h.points} />}
           </button>
         ))}
       </div>
@@ -236,7 +244,7 @@ function CoupleCatchGame() {
         <div className="cc-overlay">
           <h1>커플 잡기</h1>
           <p className="cc-legend">
-            <span>잡기 +1</span>
+            <span>잡기 +1 (5콤보마다 1점씩 더)</span>
             {TARGETS.map((t) => <Asset key={t.name} name={`couple-catch/${t.name}`} fallback={t.fallback} size={32} alt={t.alt} className="is-pixel" />)}
           </p>
           <p className="cc-legend">
@@ -248,17 +256,11 @@ function CoupleCatchGame() {
       )}
 
       {phase === 'done' && (
-        <div className="cc-overlay">
+        <div className="cc-overlay cc-done">
           <h1>끝!</h1>
           <p className="cc-final">{score}점</p>
-          {error ? (
-            <>
-              <p className="error">{error}</p>
-              <button type="button" className="cc-btn" onClick={start}>다시 하기</button>
-            </>
-          ) : (
-            <p>점수 저장 중…</p>
-          )}
+          {!getPlayerId() && <p>닉네임을 정하면 이 점수가 저장돼요.</p>}
+          <SaveScoreButton gameId={GAME_ID} score={score} />
         </div>
       )}
     </section>
