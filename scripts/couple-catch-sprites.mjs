@@ -137,8 +137,8 @@ function drawCouple(scream) {
 png(drawCouple(false), 'couple.png');
 png(drawCouple(true), 'couple_hit.png');
 
-// ── 산타 (감점) ──
-{
+// ── 산타 (감점) ── cry 면 눈 감고 눈물 줄줄 (_hit)
+function drawSanta(cry) {
   const g = new Grid(32, 32);
   g.rect(2, 27, 29, 31, 'R');                     // 옷
   g.art(5, 1, [                                   // 모자
@@ -154,7 +154,6 @@ png(drawCouple(true), 'couple_hit.png');
   ]);
   g.rect(6, 10, 25, 12, 'W');                     // 털 테
   g.rect(8, 13, 23, 20, 'T');                     // 얼굴
-  g.rect(12, 15, 12, 16, 'K'); g.rect(19, 15, 19, 16, 'K'); // 눈
   g.set(10, 18, 'R'); g.set(21, 18, 'R');         // 볼
   g.rect(15, 17, 16, 18, 'N');                    // 코
   g.art(6, 19, [                                  // 수염
@@ -169,11 +168,19 @@ png(drawCouple(true), 'couple_hit.png');
     '....WWWWWWWWWa....',
     '......WWWWWa......',
   ]);
-  png(g, 'santa.png');
+  if (!cry) {
+    g.rect(12, 15, 12, 16, 'K'); g.rect(19, 15, 19, 16, 'K'); // 눈
+  } else {
+    g.art(10, 14, ['K.K', '.K.']); g.art(18, 14, ['K.K', '.K.']); // 슬프게 감은 눈
+    for (const x of [11, 19]) { g.rect(x, 16, x + 1, 24, 'B'); g.set(x, 17, 'L'); g.rect(x - 1, 25, x + 2, 26, 'B'); } // 눈물 줄기
+  }
+  return g;
 }
+png(drawSanta(false), 'santa.png');
+png(drawSanta(true), 'santa_hit.png');
 
-// ── 솔로 친구 (감점) ── 초록 스웨터, 손 흔드는 우리 편
-{
+// ── 솔로 친구 (감점) ── 초록 스웨터, 손 흔드는 우리 편. cry 면 울상 (_hit)
+function drawSoloFriend(cry) {
   const g = new Grid(32, 32);
   g.rect(9, 19, 24, 31, 'G');                     // 스웨터
   g.rect(9, 23, 24, 24, 'g');                     // 줄무늬
@@ -181,12 +188,21 @@ png(drawCouple(true), 'couple_hit.png');
   g.rect(14, 17, 19, 19, 'T');                    // 목
   g.disc(16.5, 11, 6.5, 'T');                     // 얼굴
   g.art(10, 3, ['..MMMMMMMM...', '.MMMMMMMMMMM.', 'MMMMMMMMMMMMM', 'MMM.......MMM', 'MM.........MM']); // 머리
-  g.rect(13, 11, 13, 12, 'K'); g.rect(19, 11, 19, 12, 'K'); // 눈
-  g.art(14, 14, ['M...M', '.MMM.']);              // 웃음
   g.line(8, 20, 4, 12, 'G', 3);                   // 흔드는 팔
   g.disc(5, 9.5, 2.5, 'T');                       // 손
-  png(g, 'solo_friend.png');
+  if (!cry) {
+    g.rect(13, 11, 13, 12, 'K'); g.rect(19, 11, 19, 12, 'K'); // 눈
+    g.art(14, 14, ['M...M', '.MMM.']);            // 웃음
+  } else {
+    g.art(12, 10, ['K.K', '.K.']); g.art(18, 10, ['K.K', '.K.']); // 슬프게 감은 눈
+    g.art(14, 15, ['.MMM.', 'M...M']);            // 울상 입
+    for (const x of [12, 19]) { g.rect(x, 12, x + 1, 17, 'B'); g.set(x, 13, 'L'); } // 눈물 줄기
+    g.rect(11, 18, 11, 19, 'B'); g.rect(21, 18, 21, 19, 'B'); // 떨어지는 눈물
+  }
+  return g;
 }
+png(drawSoloFriend(false), 'solo_friend.png');
+png(drawSoloFriend(true), 'solo_friend_hit.png');
 
 // ── 굴뚝 (구멍) ── 32×20, 위에 눈이 쌓임. 캐릭터는 뒤에서 올라온다
 {
@@ -233,28 +249,17 @@ png(drawCouple(true), 'couple_hit.png');
   png(g, 'miss_mark.png', { outlined: false }); // 효과라 아웃라인 대상 아님
 }
 
-// ── 망치 커서 ── 16×16 도트를 2배로 구워 32px (커서는 CSS 확대가 안 된다)
+// ── 망치 ── 32×32 도트 (화면 2배 = 64px). 탭한 자리에 나타나 휘두른다
 {
-  const g = new Grid(16, 16);
-  g.art(0, 0, [
-    '................',
-    '.RRRYRRRRRYRRR..',
-    '.RRRYRRRRRYRRR..',
-    '.RRRYRRRRRYRRR..',
-    '.RRRYRRRRRYRRR..',
-    '.RRRYRRRRRYRRR..',
-    '......NN........',
-    '......NN........',
-    '......NN........',
-    '......NN........',
-    '......NN........',
-    '......NN........',
-    '......NN........',
-    '.....MMMM.......',
-    '.....MMMM.......',
-    '................',
-  ]);
-  png(g, 'hammer.png', { scale: 2 });
+  const g = new Grid(32, 32);
+  g.rect(2, 2, 29, 13, 'R');                      // 머리
+  g.rect(8, 2, 10, 13, 'Y'); g.rect(21, 2, 23, 13, 'Y'); // 노란 띠
+  g.rect(3, 3, 6, 4, 'W');                        // 반짝임
+  g.rect(3, 12, 29, 13, 'M');                     // 머리 아래 음영
+  g.rect(14, 14, 17, 27, 'N');                    // 자루
+  g.rect(17, 14, 17, 27, 'M');
+  g.rect(13, 26, 18, 30, 'M');                    // 손잡이
+  png(g, 'hammer.png');
 }
 
 // ── 배경 ── 220 × 280, 밤하늘 + 별 + 달 + 눈 덮인 마을 (넓은 면이라 아웃라인 없음)

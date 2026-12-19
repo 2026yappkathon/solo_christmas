@@ -57,13 +57,21 @@
   transform: translateX(-50%);
 }
 
-/* 잘 잡음: 노란 테두리, 캐릭터가 눌려 들어간다 */
-.cc-good { box-shadow: 0 0 0 4px var(--accent); }
+/* 잘 잡음: 노란 테두리, 굴뚝째 쿵 내려앉고 캐릭터가 눌려 들어간다 */
+.cc-good { box-shadow: 0 0 0 4px var(--accent); animation: cc-thump 160ms steps(1, end); }
 .cc-good .cc-sprite { transform: translate(-50%, 8px); }
 
 /* 감점: 빨간 테두리, 캐릭터가 좌우로 흔들린다 */
 .cc-bad { box-shadow: 0 0 0 4px var(--danger); }
 .cc-bad .cc-sprite { animation: cc-shake 300ms steps(1, end); }
+
+/* 휘두르는 망치: 손잡이 끝을 축으로 들었다가(−60°) 쾅 내려친다(+10° → 0°) */
+.cc-hammer {
+  position: absolute;
+  pointer-events: none;
+  transform-origin: 50% 95%;
+  animation: cc-swing 240ms steps(1, end) forwards;
+}
 
 .cc-fx {
   position: absolute;
@@ -90,6 +98,17 @@
 .cc-hud .cc-score-bad { display: inline-block; animation: cc-bump 200ms steps(1, end); }
 .cc-hud .cc-score-bad { color: var(--danger); }
 
+@keyframes cc-swing {
+  0% { transform: rotate(-60deg); }
+  35% { transform: rotate(10deg); }
+  60% { transform: rotate(0deg); }
+  100% { transform: rotate(0deg); }
+}
+@keyframes cc-thump {
+  0% { transform: translateY(6px); }
+  50% { transform: translateY(2px); }
+  100% { transform: translateY(0); }
+}
 @keyframes cc-pop {
   from { transform: translate(-50%, 64px); }
   to { transform: translate(-50%, 0); }

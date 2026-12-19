@@ -17,6 +17,7 @@ const HOLES = 9;
 const PENALTY_CHANCE = 0.25;
 const HIT_SHOW_MS = 450;
 const JOLT_MS = 300;
+const SWING_MS = 300; // 망치가 보이는 시간 (들기 → 내려치기 → 멈춤)
 const FX_SIZE = 32; // 16도트 × 2배
 
 // 그림 이름은 client/src/assets/README.md 의 couple-catch/ 표와 같다
@@ -78,6 +79,8 @@ function CoupleCatchGame() {
   const [error, setError] = useState(null);
   const [lastHit, setLastHit] = useState({ n: 0, bad: false }); // 점수 깜빡임을 매번 다시 틀기 위한 번호
   const [jolt, setJolt] = useState(false);
+  const [swing, setSwing] = useState(null); // 탭한 자리에서 휘두르는 망치 { n, x, y }
+  const sceneRef = useRef(null);
   const timers = useRef(new Set());
   const scoreRef = useRef(0);
   const submitted = useRef(false); // StrictMode 의 이중 effect 로 같은 판을 두 번 올리지 않게
@@ -148,6 +151,15 @@ function CoupleCatchGame() {
     setPhase('playing');
   }
 
+  // 어디를 눌러도 그 자리에서 망치를 휘두른다 (폰에는 커서가 없어서 화면에 직접 그린다)
+  function swingAt(event) {
+    if (phase !== 'playing') return;
+    const box = sceneRef.current.getBoundingClientRect();
+    const n = (swing?.n ?? 0) + 1;
+    setSwing({ n, x: Math.round(event.clientX - box.left), y: Math.round(event.clientY - box.top) });
+    later(() => setSwing((cur) => (cur?.n === n ? null : cur)), SWING_MS);
+  }
+
   function whack(index) {
     const h = holes[index];
     if (phase !== 'playing' || !h || h.hit) return;
@@ -164,14 +176,10 @@ function CoupleCatchGame() {
   }
 
   const bg = assetUrl('couple-catch/bg');
-  const hammer = assetUrl('couple-catch/hammer');
-  const sceneStyle = {
-    ...(bg && { backgroundImage: `url(${bg})` }),
-    ...(hammer && { cursor: `url(${hammer}) 14 6, pointer` }),
-  };
+  const sceneStyle = bg ? { backgroundImage: `url(${bg})` } : undefined;
 
   return (
-    <section className={`cc${bg ? ' is-pixel' : ''}`} style={sceneStyle}>
+    <section ref={sceneRef} className={`cc${bg ? ' is-pixel' : ''}`} style={sceneStyle}>
       <header className="cc-hud">
         <span>
           점수{' '}
@@ -182,7 +190,7 @@ function CoupleCatchGame() {
         <span className={timeLeft < 5000 ? 'cc-hurry' : ''}>⏱ {Math.ceil(timeLeft / 1000)}초</span>
       </header>
 
-      <div className={`cc-grid${jolt ? ' cc-jolt' : ''}`}>
+      <div className={`cc-grid${jolt ? ' cc-jolt' : ''}`} onPointerDown={swingAt}>
         {holes.map((h, i) => (
           <button
             key={i}
@@ -200,6 +208,17 @@ function CoupleCatchGame() {
           </button>
         ))}
       </div>
+
+      {swing && (
+        <Asset
+          key={swing.n}
+          name="couple-catch/hammer"
+          fallback="🔨"
+          size={64}
+          className="cc-hammer is-pixel"
+          style={{ left: swing.x - 32, top: swing.y - 16 }}
+        />
+      )}
 
       {phase === 'ready' && (
         <div className="cc-overlay">
