@@ -1,4 +1,4 @@
-/* 랜딩 — 하단 탭 없이 한 화면. 그림 위로는 밤하늘(배경색과 같음), 아래로는 눈밭이 화면 끝까지 이어지고 버튼은 눈밭 위에 */
+/* 랜딩 — 하단 탭 없이 한 화면. 위: 밤하늘(로고·별, 그림의 하늘과 같은 배경색), 가운데: 이정표 그림, 아래: 눈밭 위 버튼 */
 body:has(.landing) { --bottom-tabs-h: 0px; }
 body:has(.landing) .bottom-tabs { display: none; }
 
@@ -8,18 +8,41 @@ body:has(.landing) .bottom-tabs { display: none; }
   min-block-size: 100dvh;
   margin: calc(-1 * var(--space-6)) calc(-1 * var(--space-4)) calc(-1 * (var(--space-6) + env(safe-area-inset-bottom)));
 }
-.landing__art {
+
+.landing__sky {
+  position: relative;
   flex: 1;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
+  min-block-size: calc(var(--lh-title-l) + 72px + 2 * var(--space-6));
+  display: grid;
+  place-items: center;
+  overflow: hidden;
 }
-.landing__art img {
+.landing__logo { position: relative; display: grid; justify-items: center; gap: var(--space-2); }
+.landing__logo img { image-rendering: pixelated; }
+.landing__title { margin: 0; font-size: var(--font-title-l); line-height: var(--lh-title-l); }
+
+.landing__star {
+  position: absolute;
+  inline-size: var(--dot-art);
+  block-size: var(--dot-art);
+  background: var(--px-white-100);
+}
+.landing__star--big { inline-size: var(--dot); block-size: var(--dot); }
+.landing__star--yellow { background: var(--px-yellow-400); }
+.landing__star--twinkle { animation: landing-twinkle 1.6s steps(1) infinite; }
+@keyframes landing-twinkle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .landing__star--twinkle { animation: none; } }
+
+.landing__art {
   display: block;
   inline-size: 100%;
   block-size: auto;
   image-rendering: pixelated;
 }
+
 /* 그림의 눈밭 색(흰색)을 이어 받는다 */
 .landing__actions {
   display: grid;
