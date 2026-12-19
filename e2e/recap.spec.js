@@ -1,7 +1,7 @@
 // T37 결산 카드: 처음 완성 화면에 오면 카드를 넘겨 보고, 마지막 장에서 기록증으로 간다. 한 번 보면 다음엔 바로 증서.
 import { test, expect } from '@playwright/test';
 
-test('결산 카드: 게임 수 → 등수 → 포인트 → 칭호 → 트리 → 기록증, 다시 보기', async ({ page, request }) => {
+test('결산 카드: 게임 수 → 등수 → 포인트 → 칭호 → 마무리 → 기록증, 다시 보기', async ({ page, request }) => {
   const { playerId, token } = await (await request.post('/api/players', { data: { nickname: 'e2e결산' } })).json();
   await page.addInitScript((t) => localStorage.setItem('playerToken', t), token); // 쓰기 토큰 (T45)
   await request.post('/api/scores', { headers: { 'X-Player-Token': token }, data: { playerId, gameId: 'couple-split', score: 6 } });

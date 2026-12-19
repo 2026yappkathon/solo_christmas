@@ -1,6 +1,5 @@
 // 기록증 한 장 — 완성 화면(내 것)과 공유 화면(#/certificate?id=, 남의 것, 읽기 전용)이 같이 쓴다 (T34).
 // awards = GET /api/awards/{id}, tree = GET /api/tree/{id}, games = GET /api/schedule 의 games.
-import TreeView from './TreeView.jsx';
 import Emblem, { glyphFor } from './Emblem.jsx';
 import Name from './Name.jsx';
 
@@ -22,7 +21,6 @@ export default function Certificate({ awards, tree, games, treeLabel = '내 트�
     ['판 수', `${record.plays}판`],
     ['모은 포인트', `${record.totalPoints}`],
     ['최고 등수', record.bestRank ? `${gameTitle(record.bestRank.gameId)} ${record.bestRank.rank}위` : '—'],
-    ['단 장식', `${record.ornaments}개`],
   ];
 
   return (
@@ -57,11 +55,6 @@ export default function Certificate({ awards, tree, games, treeLabel = '내 트�
           </div>
         ))}
       </dl>
-
-      <div className="certificate__tree">
-        <p className="certificate__tree-name" data-testid="tree-name">{tree.name}</p>
-        <TreeView slots={tree.slots} ornaments={tree.ornaments} maxWidth={240} label={treeLabel} />
-      </div>
 
       <div className="certificate__footer">
         <p className="certificate__date">{EVENT_DATE}</p>

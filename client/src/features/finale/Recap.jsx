@@ -5,7 +5,6 @@ import { useEffect, useRef, useState } from 'react';
 import Button from '../../components/Button/Button.jsx';
 import Emblem from '../../ui/Emblem.jsx';
 import Mascot, { MASCOT_LINES } from '../../ui/Mascot.jsx';
-import TreeView from '../../ui/TreeView.jsx';
 import { heroOf } from '../../ui/Certificate.jsx';
 import './recap.css';
 
@@ -73,7 +72,7 @@ export default function Recap({ summary, awards, tree, onDone }) {
         <>
           <p className="recap__kicker">순위표에는 아직 없지만</p>
           <p className="recap__big">괜찮아요</p>
-          <p className="recap__sub">트리는 순위와 상관없이 완성돼요</p>
+          <p className="recap__sub">순위와 상관없이 작전은 성공이다냥</p>
         </>
       ),
     },
@@ -84,18 +83,18 @@ export default function Recap({ summary, awards, tree, onDone }) {
         <>
           <p className="recap__kicker">모은 포인트</p>
           <p className="recap__big"><CountUp to={summary.points} />P</p>
-          <p className="recap__sub">이 포인트로 오늘의 트리를 꾸몄어요</p>
+          <p className="recap__sub">오늘 밤 작전으로 모은 포인트</p>
         </>
       ),
     },
     { key: 'title', tone: 'dark', body: <TitleReveal awards={awards} /> },
     {
-      key: 'tree',
+      key: 'end',
       tone: 'surface',
       body: (
         <>
-          <p className="recap__kicker">{tree.name}</p>
-          <TreeView slots={tree.slots} ornaments={tree.ornaments} maxWidth={220} label="내 트리" />
+          <p className="recap__kicker">오늘 밤 작전 끝</p>
+          <p className="recap__big">수고했다냥</p>
           <Button onClick={onDone}>기록증 받기</Button>
         </>
       ),

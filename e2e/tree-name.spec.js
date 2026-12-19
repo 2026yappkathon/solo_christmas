@@ -26,7 +26,6 @@ test('트리 이름을 랜덤으로 넣고 고쳐 저장하면 구경·완성 �
 
   await page.goto('/#/finale');
   await page.getByRole('button', { name: '건너뛰기' }).click(); // 처음 오면 결산 카드(T37)가 먼저 뜬다
-  await expect(page.getByLabel('기록증').getByTestId('tree-name')).toHaveText(name);
 
   await page.goto('/#/tree');
   await input.fill('');
