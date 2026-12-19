@@ -41,12 +41,12 @@ class FriendsControllerTest(@Value("\${local.server.port}") private val port: In
     fun `닉네임#번호로 맺으면 서로 친구 목록에 점수·트리와 함께 보인다`() {
         val me = join("친구A")
         val other = join("친구B")
-        send("POST", "/api/scores", """{"playerId":"${other.id}","gameId":"xmas-word","score":1}""")
+        send("POST", "/api/scores", """{"playerId":"${other.id}","gameId":"couple-split","score":1}""")
 
         val added = send("POST", "/api/friends", """{"playerId":"${me.id}","nickname":"친구B","tag":"#${other.tag}"}""")
         assertEquals(200, added.statusCode())
         assertContains(added.body(), "\"nickname\":\"친구B\",\"tag\":\"${other.tag}\",\"treeName\":\"친구B의 트리\"")
-        assertContains(added.body(), "{\"gameId\":\"xmas-word\",\"title\":\"크리스마스 단어 맞추기\",\"best\":1,")
+        assertContains(added.body(), "{\"gameId\":\"couple-split\",\"title\":\"커플 갈라놓기\",\"best\":1,")
         assertContains(send("GET", "/api/friends/${other.id}").body(), "\"playerId\":\"${me.id}\"")
     }
 

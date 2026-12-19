@@ -34,7 +34,7 @@ class OperationControllerTest(@Value("\${local.server.port}") private val port: 
         fun score(n: Int) = http.send(
             HttpRequest.newBuilder(URI("http://localhost:$port/api/scores")).header("Content-Type", "application/json")
                 .apply { if (token != null) header("X-Player-Token", token) }
-                .POST(HttpRequest.BodyPublishers.ofString("""{"playerId":"$id","gameId":"xmas-word","score":$n}""")).build(),
+                .POST(HttpRequest.BodyPublishers.ofString("""{"playerId":"$id","gameId":"couple-split","score":$n}""")).build(),
             HttpResponse.BodyHandlers.ofString(),
         )
         val before = couples()

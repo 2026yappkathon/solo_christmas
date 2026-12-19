@@ -64,3 +64,10 @@ test('커플 갈라놓기 — 점수는 0점 밑으로 안 내려가고 라인�
   assert.equal(moveLane(0, -1), 0);
   assert.equal(moveLane(2, 1), 2);
 });
+
+test('커플 갈라놓기 — 만점이 계약 게임 표·Catalog.kt 의 maxScore 와 같다', () => {
+  const contract = readFileSync(new URL('../docs/contract.md', import.meta.url), 'utf8');
+  const catalog = readFileSync(new URL('../server/src/main/kotlin/app/features/game/Catalog.kt', import.meta.url), 'utf8');
+  assert.equal(Number(contract.match(/\| `couple-split` \| [^|]+\| (\d+)/)[1]), MAX_SCORE);
+  assert.equal(Number(catalog.match(/GameInfo\("couple-split", "[^"]+", (\d+)/)[1]), MAX_SCORE);
+});

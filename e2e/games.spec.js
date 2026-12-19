@@ -28,27 +28,19 @@ test('서버가 뜨고 게임 5개가 열려 있다', async ({ request }) => {
   expect(schedule.games).toHaveLength(5);
 });
 
-test('단어 맞추기: 몇 줄 틀리고 포기한 뒤 결과 보기를 누르면 0점이 저장되고 결과 화면으로 간다', async ({ page, request }) => {
-  await enterAs(page, await join(request, 'e2e단어'));
-  await page.goto('/#/xmas-word');
-  const hint = await page.getByText(/자모 \d+칸/).textContent();
-  const cells = Number(hint.match(/자모 (\d+)칸/)[1]);
-  const firstKey = page.locator('.xw-key:not(.xw-wide)').first();
-
-  // 횟수 제한이 없으므로 몇 줄 틀린 뒤 스스로 포기한다.
-  for (let row = 0; row < 3; row += 1) {
-    for (let i = 0; i < cells; i += 1) await firstKey.click();
-    await page.getByRole('button', { name: '입력' }).click();
-  }
-  await expect(page.getByText('시도 3번')).toBeVisible();
-
-  await page.getByRole('button', { name: '포기하기' }).click();
-  await expect(page.getByText('0점', { exact: true })).toBeVisible();
-  const saved = scoreSaved(page, 'xmas-word');
+test('커플 갈라놓기: 한 판이 끝나면 점수가 먼저 보이고 결과 보기를 누르면 저장된다', async ({ page, request }) => {
+  test.setTimeout(90_000); // 한 판 50초
+  await enterAs(page, await join(request, 'e2e갈라'));
+  await page.goto('/#/couple-split');
+  await page.getByRole('button', { name: '시작', exact: true }).click();
+  await page.getByRole('button', { name: '왼쪽 줄' }).click();
+  await expect(page.getByText(/^\d+점$/)).toBeVisible({ timeout: 60_000 });
+  const score = Number((await page.getByText(/^\d+점$/).textContent()).replace('점', ''));
+  const saved = scoreSaved(page, 'couple-split');
   await page.getByRole('button', { name: '결과 보기' }).click();
   const res = await saved;
   expect(res.status()).toBe(200);
-  expect(res.request().postDataJSON().score).toBe(0);
+  expect(res.request().postDataJSON().score).toBe(score);
   await expect(page).toHaveURL(/#\/result$/);
 });
 

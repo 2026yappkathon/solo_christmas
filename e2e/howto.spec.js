@@ -4,17 +4,17 @@ import { test, expect } from '@playwright/test';
 test.use({ storageState: { cookies: [], origins: [] } });
 
 test('게임 설명: 첫 방문에 뜨고, 시작하기 뒤엔 안 뜨고, ? 로 다시 열린다', async ({ page }) => {
-  await page.goto('/#/xmas-word');
-  const dialog = page.getByRole('dialog', { name: '크리스마스 단어 맞추기 하는 법' });
+  await page.goto('/#/solo-find');
+  const dialog = page.getByRole('dialog', { name: '솔로 찾기 하는 법' });
   await expect(dialog).toBeVisible();
-  await expect(page.getByRole('button', { name: '입력' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: '포기하기' })).toHaveCount(0);
 
   await page.getByRole('button', { name: '시작하기' }).click();
   await expect(dialog).toHaveCount(0);
-  await expect(page.getByRole('button', { name: '입력' })).toBeVisible();
+  await expect(page.getByRole('button', { name: '포기하기' })).toBeVisible();
 
   await page.reload();
-  await expect(page.getByRole('button', { name: '입력' })).toBeVisible();
+  await expect(page.getByRole('button', { name: '포기하기' })).toBeVisible();
   await expect(dialog).toHaveCount(0);
 
   await page.getByRole('button', { name: '게임 방법' }).click();

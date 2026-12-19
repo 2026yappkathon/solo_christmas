@@ -8,7 +8,7 @@ async function playerWithPoints(request, nickname) {
   const join = await request.post('/api/players', { data: { nickname } });
   const { playerId, token } = await join.json();
   tokens.set(playerId, token);
-  const score = await request.post('/api/scores', { headers: { 'X-Player-Token': token }, data: { playerId, gameId: 'xmas-word', score: 6 } });
+  const score = await request.post('/api/scores', { headers: { 'X-Player-Token': token }, data: { playerId, gameId: 'couple-split', score: 6 } });
   expect(score.ok()).toBeTruthy();
   return playerId;
 }
