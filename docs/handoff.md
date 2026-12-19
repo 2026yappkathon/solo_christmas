@@ -12,6 +12,13 @@
 
 <!-- 새 블록은 이 줄 바로 아래에 넣는다 -->
 
+## 2026-12-19 16:27 소현(Claude) — 이동 색인 탭 모서리 도트 계단 + 테두리 겹침
+- **Branch/Worktree**: `design/landing-graphic-drafts` → `main`
+- **Changed**: `ui/bottom-tabs.css` 탭 테두리 2px(위·양옆), 위쪽 두 모서리를 `::before`·`::after` box-shadow 도트 계단으로, 탭 사이 간격 0 + 옆 탭과 테두리 한 줄 겹침, 고른 탭 z-index 맨 앞 · `DESIGN.md` v1.4.2
+- **Verified**: `npm run verify` · 로컬 랭킹 화면 확대해서 계단 모서리·겹침 확인
+- **Next**: 모두 — 탭(`.bottom-tabs a`)에 `position` 이나 `::before`·`::after` 를 새로 쓰면 모서리 도트가 깨진다. 바꿀 때는 이 두 의사 요소를 같이 본다
+- **Blocker/Note**: 없음
+
 ## 2026-12-19 16:01 소현(Claude) — 도트 그림 1차본 36개 (로고·포인트·입장 체크 27·커플템 7)
 - **Branch/Worktree**: `design/landing-graphic-drafts` → `main` 으로 push (origin/main 을 merge 해서 올림)
 - **Changed**: `client/src/assets/common/` logo·point · `assets/entry/` 27개(입장 체크 9칸 × 3문제, 이름은 `SoloCheck.jsx` 의 하이픈 id 그대로) · `assets/couple-slice/` item_ring·item_letter·item_chocolate·item_bouquet·item_photo·penalty_tree·penalty_santa · `assets/README.md` 입장 체크 표 추가 · `scripts/design-sprites.mjs`(생성기, DESIGN.md 3.1 팔레트·6.5 아웃라인·좌우 대칭 점검 `SYM=1`)
