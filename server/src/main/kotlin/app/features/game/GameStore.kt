@@ -31,6 +31,13 @@ private val PODIUM_BONUS = mapOf(1 to 50, 2 to 30, 3 to 20)
 
 // 서버 메모리가 유일한 저장소다. 재시작하면 사라진다 (해커톤 데모 범위).
 // 포인트는 쌓지 않고 게임별 최고 점수·등수·단 장식에서 매번 계산한다 (contract 포인트 규칙).
+// 트리 구경(T15)이 심사 때 비지 않게 데모 참가자 몇 명은 장식을 미리 단다. (itemId, x, y)
+private val DEMO_TREES = mapOf(
+    "루돌프" to listOf(Triple("star", 0.5, 0.08), Triple("light", 0.4, 0.35), Triple("ball", 0.6, 0.55), Triple("gift", 0.3, 0.9)),
+    "눈사람" to listOf(Triple("snow", 0.45, 0.3), Triple("snow", 0.6, 0.6), Triple("ball", 0.35, 0.7)),
+    "진저브레드" to listOf(Triple("star", 0.5, 0.08), Triple("ball", 0.55, 0.45)),
+)
+
 @Service
 class GameStore(@Value("\${DEMO_MODE:true}") val demoMode: Boolean) {
     // 같은 점수면 먼저 도달한 사람이 앞선다. 그 "먼저"를 정하는 순번.
@@ -151,6 +158,7 @@ class GameStore(@Value("\${DEMO_MODE:true}") val demoMode: Boolean) {
         for ((nickname, scores) in seeds) {
             val player = join(nickname)
             GAMES.zip(scores).forEach { (game, score) -> if (score != null) submit(player.playerId, game, score) }
+            DEMO_TREES[nickname]?.forEach { (itemId, x, y) -> addOrnament(player.playerId, itemId, x, y) }
         }
     }
 }

@@ -131,6 +131,19 @@
 요청 `{ "itemId": "ball", "x": 0.42, "y": 0.55 }` → 응답 200 은 `GET /api/tree/{playerId}` 와 같은 모양. 보관함에 그 장식이 있으면 그것을 달고, 없으면 그 자리에서 사서 단다.
 에러: 400 포인트 부족 · 없는 itemId · 트리 시간이 아님(데모 모드면 항상 가능).
 
+## GET /api/trees — 트리 구경 (T15)
+
+`?playerId=p_8f3a` 를 주면 `likedByMe` 가 내 기준으로 채워진다. 장식이 1개 이상인 트리만, 좋아요 많은 순, 최대 50개.
+
+```json
+{ "trees": [ { "playerId": "p_1a2b", "nickname": "루돌프", "ornaments": [ { "itemId": "star", "x": 0.5, "y": 0.08 } ], "likes": 3, "likedByMe": false } ] }
+```
+
+## POST /api/trees/{ownerId}/likes · DELETE /api/trees/{ownerId}/likes?playerId= — 좋아요 · 취소 (T15)
+
+POST 요청 `{ "playerId": "p_8f3a" }` → `{ "likes": 4, "likedByMe": true }`. 여러 번 눌러도 1개. DELETE → `{ "likes": 3, "likedByMe": false }`.
+에러: 400 내 트리, 404 없는 플레이어.
+
 ## GET /api/awards/{playerId} — 칭호 · 기록증
 
 | 항목 | 값 |

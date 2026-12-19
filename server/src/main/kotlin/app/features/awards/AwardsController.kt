@@ -2,6 +2,7 @@ package app.features.awards
 
 import app.features.game.GAMES
 import app.features.game.GameStore
+import app.features.trees.LikeStore
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.RequestMapping
@@ -28,7 +29,7 @@ private val SURVIVOR = Title("survivor", "솔로 크리스마스 생존자", "�
 
 @RestController
 @RequestMapping("/api/awards")
-class AwardsController(private val store: GameStore, private val titleWriter: TitleWriter) {
+class AwardsController(private val store: GameStore, private val titleWriter: TitleWriter, private val likes: LikeStore) {
     @GetMapping("/{playerId}")
     fun awards(@PathVariable playerId: String): AwardsResponse {
         val player = store.player(playerId)
@@ -43,6 +44,7 @@ class AwardsController(private val store: GameStore, private val titleWriter: Ti
         if (isTopOf(playerId) { store.plays(it).values.sum() }) titles += Title("steady", "꾸준상", "가장 많은 판을 했다")
         if (isTopOf(playerId) { store.ornaments(it).size }) titles += Title("tree-master", "트리 장인상", "장식을 가장 많이 달았다")
         if (isTopOf(playerId) { store.points(it).available }) titles += Title("thrifty", "알뜰살뜰상", "포인트를 가장 많이 남겼다")
+        if (isTopOf(playerId) { likes.count(it) }) titles += Title("tree-popular", "트리 인기상", "트리 좋아요를 가장 많이 받았다")
         if (titles.isEmpty()) titles += SURVIVOR
 
         val record = Record(
