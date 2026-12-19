@@ -3,7 +3,7 @@
 import Asset, { assetUrl } from './Asset.jsx';
 import { toRatio } from './tree-ratio.js';
 
-const ORNAMENT_FALLBACK = { star: '⭐', light: '💡', ball: '🔴', gift: '🎁', snow: '❄️' };
+export const ORNAMENT_FALLBACK = { star: '⭐', light: '💡', ball: '🔴', gift: '🎁', snow: '❄️' };
 const ORNAMENT_SIZE = 32;
 
 function FallbackTree() {
@@ -17,7 +17,8 @@ function FallbackTree() {
   );
 }
 
-export default function TreeView({ ornaments, onPlace, maxWidth = 360 }) {
+// onPlace(x, y): 빈 곳을 누르면 · onRemove(index): 단 장식을 누르면. 둘 다 없으면 구경만.
+export default function TreeView({ ornaments, onPlace, onRemove, maxWidth = 360 }) {
   const treeUrl = assetUrl('tree/tree');
 
   function click(event) {
@@ -38,14 +39,18 @@ export default function TreeView({ ornaments, onPlace, maxWidth = 360 }) {
     >
       {!treeUrl && <FallbackTree />}
       {ornaments.map((o, i) => (
-        <Asset
+        <span
           key={i}
-          name={`tree/${o.itemId}`}
-          fallback={ORNAMENT_FALLBACK[o.itemId] ?? '✨'}
-          size={ORNAMENT_SIZE}
-          alt={o.itemId}
-          style={{ position: 'absolute', left: `${o.x * 100}%`, top: `${o.y * 100}%`, transform: 'translate(-50%, -50%)', pointerEvents: 'none' }}
-        />
+          data-testid="ornament"
+          title={onRemove ? '눌러서 떼기' : undefined}
+          onClick={onRemove ? (event) => { event.stopPropagation(); onRemove(i); } : undefined}
+          style={{
+            position: 'absolute', left: `${o.x * 100}%`, top: `${o.y * 100}%`, transform: 'translate(-50%, -50%)',
+            pointerEvents: onRemove ? 'auto' : 'none', cursor: onRemove ? 'pointer' : 'default', lineHeight: 0,
+          }}
+        >
+          <Asset name={`tree/${o.itemId}`} fallback={ORNAMENT_FALLBACK[o.itemId] ?? '✨'} size={ORNAMENT_SIZE} alt={o.itemId} />
+        </span>
       ))}
     </div>
   );

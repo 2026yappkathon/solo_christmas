@@ -1,4 +1,4 @@
-// T8 트리 꾸미기: 포인트로 장식을 골라 트리를 눌러 단다. 새로고침해도 서버에 남는다.
+// T8 트리 꾸미기: 보관함(T14 상점에서 산 장식)에서 골라 트리를 눌러 단다. 단 장식을 누르면 떼서 보관함으로.
 // 디자인이 나오기 전이라 기능만 둔다. 그림 자리는 ui/TreeView.jsx 의 Asset 이름을 따른다.
 import { useEffect, useState } from 'react';
 import { api } from '../../api.js';
@@ -25,6 +25,11 @@ export default function Tree() {
     setError(e.message);
   }
 
+  function update(next) {
+    setTree(next);
+    if (selected && !next.inventory[selected]) setSelected(null);
+  }
+
   useEffect(() => {
     api('/tree/shop').then((r) => setShop(r.items), fail);
     api('/schedule').then((r) => setTreeOpen(r.tree.open), fail);
@@ -36,11 +41,16 @@ export default function Tree() {
 
   function place(x, y) {
     if (!selected) {
-      setError('먼저 아래에서 장식을 고르세요');
+      setError('먼저 아래 보관함에서 장식을 고르세요');
       return;
     }
     setError(null);
-    api(`/tree/${playerId}/ornaments`, { method: 'POST', body: { itemId: selected, x, y } }).then(setTree, fail);
+    api(`/tree/${playerId}/ornaments`, { method: 'POST', body: { itemId: selected, x, y } }).then(update, fail);
+  }
+
+  function remove(index) {
+    setError(null);
+    api(`/tree/${playerId}/ornaments/${index}`, { method: 'DELETE' }).then(update, fail);
   }
 
   if (!playerId) {
@@ -53,34 +63,35 @@ export default function Tree() {
   }
   if (!tree) return <section><h1>트리 꾸미기</h1>{error ? <p className="error">{error}</p> : <p>트리 불러오는 중…</p>}</section>;
 
-  const available = tree.points.available;
+  const owned = shop.filter((item) => tree.inventory[item.itemId]);
   return (
     <section>
       <h1>트리 꾸미기</h1>
-      <p>남은 포인트 <strong data-testid="available">{available}</strong> · 단 장식 {tree.ornaments.length}개</p>
+      <p>남은 포인트 <strong data-testid="available">{tree.points.available}</strong> · 단 장식 {tree.ornaments.length}개</p>
       {!treeOpen && <p style={{ color: 'var(--muted)' }}>트리는 22:00 에 열려요. 지금은 구경만 할 수 있어요.</p>}
 
-      <TreeView ornaments={tree.ornaments} onPlace={treeOpen ? place : undefined} />
+      <TreeView ornaments={tree.ornaments} onPlace={treeOpen ? place : undefined} onRemove={treeOpen ? remove : undefined} />
 
-      <div role="group" aria-label="장식" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'center', margin: '12px 0' }}>
-        {shop.map((item) => (
+      <div role="group" aria-label="보관함" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'center', margin: '12px 0' }}>
+        {owned.map((item) => (
           <button
             key={item.itemId}
             type="button"
-            disabled={!treeOpen || item.price > available}
+            disabled={!treeOpen}
             aria-pressed={selected === item.itemId}
             onClick={() => setSelected(item.itemId)}
             style={selected === item.itemId ? { outline: '2px solid var(--accent)' } : undefined}
           >
-            {item.name} {item.price}
+            {item.name} ×{tree.inventory[item.itemId]}
           </button>
         ))}
+        {owned.length === 0 && <span style={{ color: 'var(--muted)' }}>보관함이 비었어요. <a href="#/shop">상점에서 사 오기</a></span>}
       </div>
       <p style={{ color: 'var(--muted)', textAlign: 'center' }}>
-        {selected ? '트리에서 달 자리를 누르세요' : '장식을 고르세요'}
+        {selected ? '트리에서 달 자리를 누르세요 · 단 장식을 누르면 떼요' : '보관함에서 장식을 고르세요 · 단 장식을 누르면 떼요'}
       </p>
       {error && <p className="error">{error}</p>}
-      <p style={{ textAlign: 'center' }}><a href="#/finale">다 꾸몄어요 → 완성</a></p>
+      <p style={{ textAlign: 'center' }}><a href="#/shop">상점</a> · <a href="#/finale">다 꾸몄어요 → 완성</a></p>
     </section>
   );
 }
