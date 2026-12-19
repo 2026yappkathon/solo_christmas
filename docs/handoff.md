@@ -7,7 +7,7 @@
 
 ## 2026-12-19 15:23 소현(Claude) — 입장 인증: 9칸 타일 테두리 없앰 · 2·3번 문제 이전 버튼 · 체크 문구 24px
 - **Branch/Worktree**: `main`
-- **Changed**: **동현** `features/board/SoloCheck.jsx` — `picked`/`tally` 대신 문제별 `answers` 배열(이전으로 가도 고른 칸 유지), 마지막 확인 때 세 문제 고른 칸을 한 번에 세서 판정(규칙 그대로: 커플 칸 ≤ 솔로 칸이면 솔로), 2·3번에 secondary "이전" 버튼. **동현** `board.css` — `.check-tile` 테두리 색 = 상자 면 색(안 보임), 고른 칸만 노랑 테두리 + 초록 면, `.solo-check__label` 16(본문 그대로), `.solo-check__note` 14/20(새 토큰 `--font-note`), 체크 박스 32 → 16px(DESIGN.md v1.3.6), `.check-actions`
+- **Changed**: **동현** `features/board/SoloCheck.jsx` — `picked`/`tally` 대신 문제별 `answers` 배열(이전으로 가도 고른 칸 유지), 마지막 확인 때 세 문제 고른 칸을 한 번에 세서 판정(규칙 그대로: 커플 칸 ≤ 솔로 칸이면 솔로), 2·3번에 secondary "이전" 버튼. **동현** `board.css` — `.check-tile` 테두리 색 = 상자 면 색(안 보임), 고른 칸만 노랑 테두리 + 초록 면, `.solo-check__label` 16(본문 그대로), `.solo-check__note` 14/20(새 토큰 `--font-note`), 체크 박스 32 → 16px · 계단 없는 각진 네모 · 테두리 흰색 60%(DESIGN.md v1.3.7), 문제 상자 아래 장난 안내 `.check-note` 14px, `.check-actions`
 - **Verified**: `npm run build` · 화면 테스트 66/66 · 로컬에서 1번 고름 → 확인 → 2번에 이전 → 1번으로 돌아가 고른 칸 유지 확인
 - **Next**: 동현 — e2e 에 입장 인증 흐름이 있으면 확인 부탁 (버튼 이름 "확인" 그대로, "이전" 추가)
 - **Blocker/Note**: 없음

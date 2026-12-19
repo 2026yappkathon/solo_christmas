@@ -289,7 +289,7 @@ input { font-size: var(--font-body); border-radius: var(--radius-0); }
 
 | 항목 | 값 |
 |---|---|
-| 버전 | v1.3.6 |
+| 버전 | v1.3.7 |
 | 수정일 | 2026-12-19 |
 | 소유자 | 디자이너 (D12) |
 | 기준 | 문서와 코드가 다르면 이 문서가 기준 (D8) |
@@ -310,6 +310,7 @@ input { font-size: var(--font-body); border-radius: var(--radius-0); }
 | v1.0 | 2026-12-19 | 6.5 그래픽 아웃라인 추가(gray-900 #2D3239, 60%, 안쪽 1도트). 반투명 금지·외곽선 금지·SVG opacity 금지 규칙에 아웃라인 예외 추가, 아이콘 3:1 기준을 아웃라인 안쪽 도트로 변경 |  |  |
 | v1.1 | 2026-12-19 | 공용 컴포넌트 초안 추가: 9.13 카드 `Card`, 9.14 상태 문장 `StatusMessage`, 9.15 포인트 `Point`, 9.16 순위 줄 `RankRow`. 9.6 헤더 오른쪽 슬롯에 요소(포인트 등) 허용. 값은 미리보기(`/playground.html`)에서 디자이너가 확정 |  |  |
 | v1.2 | 2026-12-19 | 6.5.1 추가: 그래픽 아웃라인(면 색 + 진한 회색 60%)을 UI 박스에도 쓰는 방식. `--px-fill`·`--px-outline`·`.u-px-box--outline`, 버튼 `--btn-outline` |  |  |
+| v1.3.7 | 2026-12-19 | 입장 인증 체크 박스: 계단 없이 각진 네모, 테두리 = 면 위 흰색 60%. 반투명 예외 목록 정리. 문제 상자 아래 장난 안내도 14px |  |  |
 | v1.3.6 | 2026-12-19 | 강조 라벨 20px 취소(라벨은 본문 16px). 대신 작은 안내 14px/20px(`--font-note`·`--lh-note`) 추가 — 입장 인증 장난 안내. 입장 인증 체크 박스 32 → 16px |  |  |
 | v1.3.5 | 2026-12-19 | 강조 라벨 20px/28px(`--font-label-l`·`--lh-label-l`) 추가 — D5 예외, 입장 인증 "저는 커플이 아닙니다"에만 |  |  |
 | v1.3.4 | 2026-12-19 | 메인 카드 = 면 gray-900(`--color-surface-main`) + 테두리 검은색 60%(`--px-outline-main`). 게임판 "저는 커플이 아닙니다" 상자에 적용 |  |  |
@@ -448,7 +449,7 @@ input { font-size: var(--font-body); border-radius: var(--radius-0); }
 - [NEVER] 이 표에 등록되지 않은 색을 어디에도 쓰지 않는다 (게임 에셋 포함). 이전 버전 값도 쓰지 않는다.
 - [MUST] 색을 추가·변경·삭제할 때는 3.5 절차를 따른다. 색 개수는 고정 상한 대신 3.5 절차로 관리한다.
 - [MUST] `--px-tan-300`, `--px-brown-500`, `--px-brown-800`은 아이콘·게임 에셋 전용이다. semantic 토큰에 연결하지 않는다.
-- [NEVER] 그라데이션, 노이즈, 블러, 반투명 겹침으로 새 색을 만들지 않는다. `opacity`는 0과 1만 쓴다 (11장). **예외:** 6.5 그래픽 아웃라인(gray-900을 60%로 덮어 생기는 색)과 누른 버튼(gray-900을 10%로 덮어 생기는 색, 9.1). 둘 다 gray-900 하나만 덮는다.
+- [NEVER] 그라데이션, 노이즈, 블러, 반투명 겹침으로 새 색을 만들지 않는다. `opacity`는 0과 1만 쓴다 (11장). **예외:** 6.5 그래픽 아웃라인(gray-900 60%)·메인 상자 테두리(black-900 60%, 9.13)·누른 버튼(gray-900 10%, 9.1)·입장 인증 체크 박스 테두리(white-100 60%, 9.7). 모두 면 색 위에 한 색을 덮어 불투명한 결과 색으로 쓴다.
 
 ### 3.2 Semantic
 
@@ -1181,7 +1182,7 @@ export function Button({ variant = 'primary', block = false, icon, children, ...
 ### 9.7 입장 인증 위젯 `SoloCheck` (D10)
 
 - **용도:** "로봇이 아닙니다" 패러디. 체크박스를 누르면 장난 측정 뒤 통과.
-- **구조:** `div.solo-check.u-px-box` > `button.solo-check__box.u-px-box[role=checkbox]`(16×16, v1.3.6 — 라벨 글자 영역도 같이 눌린다) + `div.solo-check__text`(라벨 16px Bold + 상태 문구 16px) + `p.solo-check__note`(장난 안내, muted)
+- **구조:** `div.solo-check.u-px-box` > `button.solo-check__box.u-px-box[role=checkbox]`(16×16, v1.3.6 — 라벨 글자 영역도 같이 눌린다. v1.3.7: 계단 없이 각진 네모, 테두리 = 면 위에 흰색 60%) + `div.solo-check__text`(라벨 16px Bold + 상태 문구 16px) + `p.solo-check__note`(장난 안내, muted)
 - **Variants:** default 1개.
 - **크기:** 폭 = 콘텐츠 폭(360px에서 320px), 안쪽 16px, 박스-텍스트 간격 16px, 높이는 내용에 맞춤(360px에서 112px). 체크 박스 시각 크기 32×32, 터치 영역은 `.solo-check` 전체(라벨 클릭 포함).
 - **상태:** `unchecked`(박스 비어 있음) → `checking`(박스 안 점 3개 `px-dot`, 문구 "솔로 기운 측정 중...", `--dur-verify` 1200ms) → `passed`(박스 안 `icon_check` 2x, 문구 "통과! 오늘 밤은 우리끼리예요.", 글자 `--color-text`). 박스는 focus-visible·active 규칙 9.0을 따른다. 통과 뒤에는 다시 누를 수 없다(`aria-disabled="true"`).

@@ -8,7 +8,10 @@
 
 /* 입장 인증 위젯 */
 .solo-check { display: grid; grid-template-columns: 16px 1fr; align-items: center; gap: var(--space-4); padding: var(--space-4); --px-fill: var(--color-surface-main); background: var(--px-fill); --px-bc: var(--px-outline-main); /* 메인 상자 (DESIGN.md 9.13) */ width: 100%; text-align: left; }
-.solo-check__box { width: 16px; height: 16px; padding: 0; background: var(--color-bg); display: grid; place-items: center; }
+.solo-check__box { width: 16px; height: 16px; padding: 0; --px-fill: var(--color-bg); background: var(--px-fill); display: grid; place-items: center;
+  /* 체크 박스: 계단 없이 각진 네모 + 흰색 60%를 면 위에 덮은 테두리 (DESIGN.md 9.7, v1.3.7) */
+  --px-bc: color-mix(in srgb, var(--color-text) calc(var(--outline-opacity) * 100%), var(--px-fill)); }
+.solo-check__box.u-px-box { box-shadow: 0 0 0 var(--border-width) var(--px-bc), var(--px-ring); background-image: none !important; }
 .solo-check__label { font-weight: var(--font-weight-bold); }
 .solo-check__note { grid-column: 1 / -1; color: var(--color-text-muted); font-size: var(--font-note); line-height: var(--lh-note); }
 
@@ -25,6 +28,7 @@
 .check-tile { --px-bc: var(--color-surface-main); }
 .check-tile[aria-pressed='true'] { --px-bc: var(--color-accent); background: var(--color-primary); color: var(--color-on-primary); } /* 고른 칸만 노랑 테두리 */
 .check-actions { display: flex; gap: var(--space-3); }
+.check-note { font-size: var(--font-note); line-height: var(--lh-note); }
 
 /* 게임판 카드: 열린 게임은 노란 테두리, 한 판이라도 한 게임은 흰 테두리 */
 .game-card { --px-bc: var(--color-state-open); }

@@ -119,7 +119,7 @@ export default function SoloCheck({ onDone }) {
           </button>
         ))}
       </div>
-      <p className="muted">※ 장난 인증이에요. 진짜 보안 검사가 아니에요.</p>
+      <p className="muted check-note">※ 장난 인증이에요. 진짜 보안 검사가 아니에요.</p>
       <div className="between">
         <span className="muted">
           {index + 1} / {QUESTIONS.length}
