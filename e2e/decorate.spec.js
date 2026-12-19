@@ -25,7 +25,7 @@ test('나무와 꼭대기를 사서 끼우면 새로고침·완성 화면에도 
   await expect(page.getByTestId('topper')).toHaveCount(0);
   await page.getByRole('group', { name: '꼭대기' }).getByRole('button', { name: '리본' }).click();
 
-  await page.getByRole('link', { name: '다 꾸몄어요 → 완성' }).click();
+  await page.getByRole('link', { name: '다 꾸몄어요' }).click();
   await page.getByRole('button', { name: '건너뛰기' }).click(); // 처음 오면 결산 카드(T37)가 먼저 뜬다
   await expect(page.getByLabel('기록증').getByTestId('topper')).toBeVisible();
 

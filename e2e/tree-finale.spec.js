@@ -59,7 +59,7 @@ test('상점 → 트리 달기·떼기 → 새로고침해도 남는다 → 완�
   await page.reload();
   await expect(page.getByText('단 장식 1개')).toBeVisible();
 
-  await page.getByRole('link', { name: '다 꾸몄어요 → 완성' }).click();
+  await page.getByRole('link', { name: '다 꾸몄어요' }).click();
   await page.getByRole('button', { name: '건너뛰기' }).click(); // 처음 오면 결산 카드(T37)가 먼저 뜬다
   const certificate = page.getByLabel('기록증');
   await expect(certificate).toBeVisible();
