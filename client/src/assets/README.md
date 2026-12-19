@@ -10,9 +10,21 @@
 
 | 파일 | 용도 | 자리표시 |
 |---|---|---|
-| `logo.png` | 서비스 로고 | 🎄 |
+| `logo.png` | 서비스 로고 (24도트 트리, 72px로 저장) | 🎄 → **도트 1차본 들어감** |
 | `bg-main.png` | 게임판 배경 1920×1080 | — |
-| `point.png` | 포인트 아이콘 | ⭐ |
+| `point.png` | 포인트 아이콘 (16도트 별, 64px로 저장) | ⭐ → **도트 1차본 들어감** |
+
+## 입장 체크 `entry/` — 도트 1차본 들어감 (16도트 × 3 = 48px로 저장)
+
+게임판 첫 화면 "커플이 아님을 증명하세요" 9칸 × 3문제. 이름은 화면 코드(`SoloCheck.jsx`)가 하이픈을 써서 그대로 맞췄다 (DESIGN.md 13.4 밑줄 규칙과 다름 — 바꾸려면 코드와 같이).
+
+| 문제 | 파일 |
+|---|---|
+| 1인분 | `cup-ramen` · `whole-cake` · `lunch-box` · `pizza` · `rice-ball` · `hot-pot` · `cupcake` · `wine` · `burger` |
+| 오늘 저녁 내 옆자리 | `cat` · `lover` · `tv` · `bouquet` · `game-pad` · `candle` · `teddy` · `ring` · `blanket` |
+| 크리스마스에 온 연락 | `delivery` · `love-letter` · `mom` · `honey` · `ad` · `couple-photo` · `card-bill` · `date` · `boss` |
+
+> 위 1차본(로고·포인트·입장 27·커플템 7)은 `node scripts/design-sprites.mjs` 가 DESIGN.md 팔레트·6.5 아웃라인으로 그린다. 직접 그린 그림으로 바꿀 때는 같은 이름으로 덮어쓴다. 화면 코드가 `is-pixel` 을 안 붙이는 곳이 있어 표시 크기에 맞춰 정수 배로 키워 저장했다.
 
 ## G1 커플 잡기 `couple-catch/` — 1순위 (도트 1차본 들어감)
 
@@ -33,7 +45,7 @@ DESIGN.md 규칙대로 만든 도트 PNG 가 들어가 있다 (1도트 = 1px 원
 
 - 잡을 대상은 커플 하나뿐이다 (헷갈리지 않게). 감점은 산타·솔로 친구.
 
-## G2 커플템 부수기 `couple-slice/`
+## G2 커플템 부수기 `couple-slice/` — 도트 1차본 들어감 (32도트, 64px로 저장)
 
 | 파일 | 용도 | 자리표시 |
 |---|---|---|
@@ -66,7 +78,7 @@ DESIGN.md 규칙대로 만든 도트 PNG 가 들어가 있다 (1도트 = 1px 원
 | 파일 | 용도 | 자리표시 |
 |---|---|---|
 | `xmas-word/title.png` | 제목 옆 아이콘 | 🎄 |
-| `xmas-word/win.png` · `xmas-word/lose.png` | 맞혔을 때 / 못 맞혔을 때 결과 그림 | 🎁 / ☃️ |
+| `xmas-word/win.png` · `xmas-word/lose.png` | 맞혔을 때 / 못 맞혔을 때 결과 그림 (32도트, 96px로 저장) — **도트 1차본 들어감** | 🎁 / ☃️ |
 | ~~`santa-map/map.png`~~ | 필요 없음 — 지도는 시군구 경계 데이터(통계청 SGIS 2018)로 코드가 그린다 | — |
 | `santa-map/santa.png` | 문제 옆 산타 | 🎅 |
 | `santa-map/gift.png` | 배달 성공 | 🎁 |
