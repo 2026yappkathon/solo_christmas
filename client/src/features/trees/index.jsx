@@ -8,10 +8,16 @@ import Name from '../../ui/Name.jsx';
 
 export const meta = { title: '트리 구경', order: 65 };
 
+// 공유 링크(#/trees?tree=p_1)로 들어오면 그 트리를 맨 위에 둔다 (T31).
+function sharedTreeId() {
+  return new URLSearchParams(window.location.hash.split('?')[1] ?? '').get('tree');
+}
+
 export default function Trees() {
   const [trees, setTrees] = useState(null);
   const [error, setError] = useState(null);
   const playerId = getPlayerId();
+  const focusId = sharedTreeId();
 
   useEffect(() => {
     const query = playerId ? `?playerId=${playerId}` : '';
@@ -36,11 +42,13 @@ export default function Trees() {
       {error && <p className="error">{error}</p>}
       {!trees && !error && <p>불러오는 중…</p>}
       {trees?.length === 0 && <p style={{ color: 'var(--muted)' }}>아직 꾸민 트리가 없어요.</p>}
+      {focusId && trees && !trees.some((t) => t.playerId === focusId) && <p style={{ color: 'var(--muted)' }}>공유받은 트리는 아직 장식이 없어서 목록에 없어요.</p>}
       <ul style={{ listStyle: 'none', padding: 0, display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: 16 }}>
-        {trees?.map((tree) => {
+        {trees && [...trees].sort((a, b) => (b.playerId === focusId) - (a.playerId === focusId)).map((tree) => {
           const mine = tree.playerId === playerId;
+          const shared = tree.playerId === focusId;
           return (
-            <li key={tree.playerId} aria-label={tree.name}>
+            <li key={tree.playerId} aria-label={tree.name} aria-current={shared || undefined} style={shared ? { outline: '4px solid var(--color-accent)', outlineOffset: 4 } : undefined}>
               <TreeView slots={tree.slots} ornaments={tree.ornaments} maxWidth={180} />
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginTop: 4 }}>
                 <span><strong>{tree.name}</strong><br /><small style={{ color: 'var(--muted)' }}><Name nickname={tree.nickname} tag={tree.tag} />{mine ? ' (나)' : ''}</small></span>

@@ -7,6 +7,8 @@ import { forgetIfPlayerGone } from '../../player.js';
 import JoinLine from '../../ui/JoinLine.jsx';
 import TreeView from '../../ui/TreeView.jsx';
 import Emblem, { glyphFor } from '../../ui/Emblem.jsx';
+import ShareButton from '../../ui/ShareButton.jsx';
+import { shareUrl } from '../../ui/share.js';
 import Name from '../../ui/Name.jsx';
 
 export const meta = { title: '완성', order: 70 };
@@ -125,6 +127,15 @@ export default function Finale() {
         </div>
       </article>
 
+      {hero && (
+        <div style={{ display: 'grid', justifyItems: 'center', gap: 8, margin: '16px 0' }}>
+          <ShareButton makeData={() => ({
+            title: '솔로 크리스마스',
+            text: `오늘 밤 제 칭호는 '${hero.name}'이에요. 우리끼리도 꽤 재밌어요.`,
+            url: shareUrl('board'),
+          })}>칭호 공유하기</ShareButton>
+        </div>
+      )}
       <p style={{ textAlign: 'center' }}><a href="#/tree" style={{ color: 'var(--accent)' }}>← 트리 더 꾸미기</a></p>
     </section>
   );

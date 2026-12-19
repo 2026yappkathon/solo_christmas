@@ -13,7 +13,8 @@ const screens = Object.entries(modules)
   .sort((a, b) => a.order - b.order);
 
 function currentName() {
-  return window.location.hash.replace(/^#\/?/, '') || screens[0]?.name;
+  // #/trees?tree=p_1 처럼 뒤에 붙은 ?값은 화면이 읽는다 (T31 공유 링크).
+  return window.location.hash.replace(/^#\/?/, '').split('?')[0] || screens[0]?.name;
 }
 
 export default function App() {

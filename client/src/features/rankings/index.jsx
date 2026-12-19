@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react';
 import { api } from '../../api.js';
 import { getPlayerId } from '../../ui/player.js';
 import Name from '../../ui/Name.jsx';
+import ShareButton from '../../ui/ShareButton.jsx';
+import { shareUrl } from '../../ui/share.js';
 
 export const meta = { title: '랭킹', order: 80 };
 
@@ -63,6 +65,13 @@ export default function Rankings() {
             )}
           </tbody>
         </table>
+      )}
+      {me && (
+        <ShareButton makeData={() => ({
+          title: '솔로 크리스마스',
+          text: `${games.find((g) => g.gameId === gameId)?.title ?? gameId} ${me.rank}위, ${me.best}점 찍었어요. 우리끼리도 꽤 재밌어요.`,
+          url: shareUrl('board'),
+        })}>내 순위 공유하기</ShareButton>
       )}
       {!playerId && <p style={{ color: 'var(--muted)' }}>입장하면 내 자리도 보여요.</p>}
     </section>
