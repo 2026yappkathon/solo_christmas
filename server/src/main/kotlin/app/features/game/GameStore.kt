@@ -39,6 +39,8 @@ class GameStore(@Value("\${DEMO_MODE:true}") val demoMode: Boolean) {
     private val players = ConcurrentHashMap<String, Player>()
     private val bests = ConcurrentHashMap<String, ConcurrentHashMap<String, Best>>()
     private val ornaments = ConcurrentHashMap<String, CopyOnWriteArrayList<Ornament>>()
+    // playerId → gameId → 판 수. 칭호(오뚝이상·꾸준상)와 기록증에 쓴다.
+    private val plays = ConcurrentHashMap<String, ConcurrentHashMap<String, Int>>()
     private val order = AtomicLong()
 
     init {
@@ -64,6 +66,7 @@ class GameStore(@Value("\${DEMO_MODE:true}") val demoMode: Boolean) {
 
     @Synchronized
     fun submit(playerId: String, game: GameInfo, score: Int): SubmitResult {
+        plays.getOrPut(playerId) { ConcurrentHashMap() }.merge(game.gameId, 1, Int::plus)
         val gameBests = bests.getOrPut(game.gameId) { ConcurrentHashMap() }
         val previous = gameBests[playerId]
         if (previous != null && previous.score >= score) return SubmitResult(previous.score, false)
@@ -92,6 +95,10 @@ class GameStore(@Value("\${DEMO_MODE:true}") val demoMode: Boolean) {
     }
 
     fun ornaments(playerId: String): List<Ornament> = ornaments[playerId].orEmpty()
+
+    fun plays(playerId: String): Map<String, Int> = plays[playerId].orEmpty()
+
+    fun allPlayerIds(): Set<String> = players.keys
 
     @Synchronized
     fun addOrnament(playerId: String, itemId: String?, x: Double?, y: Double?) {
