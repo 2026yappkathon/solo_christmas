@@ -27,5 +27,6 @@ test('게임 설명: 커플 잡기는 시작하기를 누르면 바로 시작한
   await page.goto('/#/couple-catch');
   await page.getByRole('button', { name: '시작하기' }).click();
   await expect(page.getByRole('button', { name: '시작 (30초)' })).toHaveCount(0);
-  await expect(page.getByRole('button', { name: '게임 방법' })).toBeVisible();
+  // 게임 중에는 도움말을 숨긴다(dce93fb)
+  await expect(page.getByRole('button', { name: '게임 방법' })).toHaveCount(0);
 });
