@@ -32,7 +32,7 @@
 
 | 파일 | 용도 | 자리표시 |
 |---|---|---|
-| `item-ring.png` · `item-cup.png` · `item-tshirt.png` · `item-keyring.png` | 자를 커플템 | 💍 ☕ 👕 🔑 |
+| `item-ring.png` · `item-letter.png` · `item-chocolate.png` · `item-bouquet.png` · `item-photo.png` | 자를 커플템 — 커플링 · 러브레터 · 하트 초콜릿 상자 · 꽃다발 · 커플 사진 | 💍 💌 💝 💐 💑 |
 | `penalty-tree.png` · `penalty-santa.png` | 자르면 감점 | 🎄 🎅 |
 
 ## G3 솔로 찾기 `solo-find/`
