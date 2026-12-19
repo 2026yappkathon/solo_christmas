@@ -10,7 +10,7 @@ export const TABS = [
 ];
 
 // 게임을 하는 동안은 하단 탭을 숨겨 게임이 화면을 다 쓰게 한다. 나가기는 게임 오른쪽 위 × (ui/HowToPlay).
-export const NO_TABS_SCREENS = ['couple-catch', 'couple-slice', 'solo-find', 'xmas-word', 'santa-map'];
+export const NO_TABS_SCREENS = ['couple-catch', 'couple-slice', 'solo-find', 'couple-split', 'santa-map'];
 
 // 화면이 실제로 있는 탭만 남긴다 (탭 목록이 화면보다 먼저 바뀌어도 없는 화면으로 가지 않게).
 export function visibleTabs(screenNames) {

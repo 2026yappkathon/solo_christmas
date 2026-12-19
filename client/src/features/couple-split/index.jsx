@@ -7,6 +7,7 @@ import Hud from '../../components/Hud/Hud.jsx';
 import HowToPlay, { useStartedFromHowTo } from '../../ui/HowToPlay.jsx';
 import { GrudgeBubble, GrudgePicker, GrudgeResult, currentGrudge } from '../../ui/Grudge.jsx';
 import SaveScoreButton from '../../ui/SaveScoreButton.jsx';
+import TargetGuide from '../../ui/TargetGuide.jsx';
 import { getPlayerId } from '../../ui/player.js';
 import '../../ui/ui.css';
 import './couple-split.css';
@@ -19,6 +20,11 @@ import { HOWTO } from './howto.js';
 export const meta = { title: '커플 갈라놓기', order: 40 };
 
 const GAME_ID = 'couple-split';
+// 시작 전 화면의 그림 안내
+const GUIDE = {
+  hit: { label: '갈라놓기', pictures: [{ name: 'couple-split/man', fallback: '👨', width: 40 }, { name: 'couple-split/woman', fallback: '👩', width: 40 }] },
+  avoid: { label: '피하기', pictures: [{ name: 'couple-split/solo', fallback: '🧍', width: 48 }] },
+};
 const MAX_FRAME = 0.05; // 탭이 잠깐 멈췄다 돌아와도 순간이동하지 않게
 const LANE_NAMES = ['왼쪽 줄', '가운데 줄', '오른쪽 줄'];
 const KEY_MOVES = { ArrowLeft: -1, ArrowRight: 1 };
@@ -57,7 +63,7 @@ function Solo({ hit }) {
 
 export default function CoupleSplit() {
   return (
-    <HowToPlay {...HOWTO} extra={<GrudgePicker />}>
+    <HowToPlay {...HOWTO} extra={<><TargetGuide {...GUIDE} /><GrudgePicker /></>}>
       <CoupleSplitGame />
     </HowToPlay>
   );

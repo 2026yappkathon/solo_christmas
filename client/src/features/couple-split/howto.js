@@ -1,7 +1,6 @@
 export const HOWTO = {
   gameId: 'couple-split',
   title: '커플 갈라놓기',
-  tagline: '커플은 갈라놓고, 솔로는 피하세요.',
   ready: { seconds: 35, timeKind: 'left' },
   steps: [
     '위에서 커플과 솔로가 세 줄로 내려와요. 가고 싶은 줄을 누르면 캐릭터가 그 줄로 옮겨 가요. 키보드는 ← → 예요.',
