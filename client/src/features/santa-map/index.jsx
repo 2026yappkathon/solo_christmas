@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Asset from '../../ui/Asset.jsx';
 import SaveScoreButton from '../../ui/SaveScoreButton.jsx';
-import { MAX_ATTEMPTS, byDistance, distanceColor, scoreFor } from './game.js';
+import { byDistance, distanceColor, formatElapsed, scoreFor } from './game.js';
 import { buildMap, distanceKm } from './map-data.js';
 import { INITIAL_VIEW, MAX_ZOOM, MIN_ZOOM, clampView, zoomAt } from './zoom.js';
 import './santa-map.css';
@@ -17,6 +17,7 @@ const ZOOM_STEP = 1.6;
 const WHEEL_ZOOM_STEP = 1.2;
 // 이만큼 넘게 움직이면 지도 이동으로 보고 클릭(시도)으로 치지 않는다.
 const DRAG_THRESHOLD_PX = 6;
+const TICK_MS = 1000;
 
 export default function SantaMap() {
   return (
@@ -45,14 +46,19 @@ function SantaMapGame() {
 function Game({ map }) {
   const [answer] = useState(() => map.regions[Math.floor(Math.random() * map.regions.length)]);
   const [guesses, setGuesses] = useState([]); // [{ code, label, km }]
-  const [status, setStatus] = useState('playing'); // playing · won · lost
+  const [status, setStatus] = useState('playing'); // playing · won · gaveUp
+  // 시간은 지도가 뜬 순간부터 잰다 (설명 창 "시작하기" 뒤에 이 화면이 마운트된다).
+  const [startedAt] = useState(() => Date.now());
+  const [now, setNow] = useState(startedAt);
+  const [endedAt, setEndedAt] = useState(null);
   const [hoverCode, setHoverCode] = useState(null);
   const [view, setView] = useState(INITIAL_VIEW);
   const svgRef = useRef(null);
   const drag = useRef(null); // { pointerId, startX, startY, from, moved, active }
 
   const attempts = guesses.length;
-  const score = scoreFor(attempts, status === 'won');
+  const seconds = Math.floor(((endedAt ?? now) - startedAt) / 1000);
+  const score = scoreFor(attempts, seconds, status === 'won');
   const { width, height } = map;
   const regionByCode = (code) => map.regions.find((r) => r.code === code);
   const guessOf = (code) => guesses.find((g) => g.code === code);
@@ -62,9 +68,19 @@ function Game({ map }) {
     if (status !== 'playing' || guessOf(region.code)) return;
     const next = [...guesses, { code: region.code, label: region.label, km: distanceKm(region, answer) }];
     setGuesses(next);
-    if (region.code === answer.code) setStatus('won');
-    else if (next.length >= MAX_ATTEMPTS) setStatus('lost');
+    if (region.code === answer.code) finish('won');
   }
+
+  function finish(result) {
+    setEndedAt(Date.now());
+    setStatus(result);
+  }
+
+  useEffect(() => {
+    if (status !== 'playing') return;
+    const timer = setInterval(() => setNow(Date.now()), TICK_MS);
+    return () => clearInterval(timer);
+  }, [status]);
 
   // 화면 픽셀 → viewBox 단위
   function unitsPerPixel() {
@@ -135,11 +151,11 @@ function Game({ map }) {
           산타가 <strong>{answer.label}</strong>에 선물을 배달해야 해요
         </span>
       </p>
-      <p className="sm-status" aria-live="polite">
+      <p className="sm-status">
         <span className="sm-count">
-          시도 {attempts} / {MAX_ATTEMPTS}
+          <span aria-label="걸린 시간">{formatElapsed(seconds)}</span> · 시도 {attempts}
         </span>
-        <span className="sm-pointed">
+        <span className="sm-pointed" aria-live="polite">
           {pointed ? (
             <>
               {pointed.label}
@@ -149,6 +165,11 @@ function Game({ map }) {
             '지도에서 지역을 눌러 배달지를 골라요'
           )}
         </span>
+        {status === 'playing' && (
+          <button type="button" className="sm-giveup" onClick={() => finish('gaveUp')}>
+            포기하기
+          </button>
+        )}
       </p>
 
       {status !== 'playing' && (
@@ -156,12 +177,12 @@ function Game({ map }) {
           {status === 'won' ? (
             <p>
               <Asset name="santa-map/gift" fallback="🎁" size={40} alt="선물" />
-              {attempts}번 만에 배달 성공! {score}점
+              {attempts}번 · {formatElapsed(seconds)} 만에 배달 성공! {score}점
             </p>
           ) : (
             <p>
               <Asset name="santa-map/sled" fallback="🛷" size={40} alt="썰매" />
-              배달 실패… 정답은 {answer.label}. 0점
+              배달 포기… 정답은 {answer.label}. 0점
             </p>
           )}
           <SaveScoreButton gameId={GAME_ID} score={score} />

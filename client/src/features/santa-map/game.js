@@ -1,8 +1,9 @@
 // 점수·거리·색·지역 이름 규칙. 화면과 떨어진 순수 함수라 node --test 로 검사한다 (test/santa-map.test.js).
-export const MAX_ATTEMPTS = 15;
-// 첫 시도에 맞히면 받는 점수 = docs/contract.md santa-map maxScore.
-const FIRST_TRY_SCORE = 10;
-const MIN_SOLVED_SCORE = 1;
+// 0초·첫 시도에 맞히면 받는 점수 = docs/contract.md santa-map maxScore.
+export const MAX_SCORE = 100;
+const MIN_SOLVED_SCORE = 10;
+const POINTS_PER_EXTRA_ATTEMPT = 5;
+const SECONDS_PER_POINT = 3;
 
 const EARTH_RADIUS_KM = 6371;
 // 남한 안에서 가장 먼 시군구 사이가 대략 이 정도라 이 거리부터는 모두 가장 파란색으로 칠한다.
@@ -62,10 +63,18 @@ export function distanceColor(km) {
   return `hsl(${distanceHue(km)}, 80%, 55%)`;
 }
 
-// attempts = 정답을 맞힌 시도까지 포함한 총 시도 수. 1번 10점, 10번부터는 1점, 못 맞히면 0점.
-export function scoreFor(attempts, solved) {
+// attempts = 정답을 맞힌 시도까지 포함한 총 시도 수, seconds = 지도가 뜬 뒤 맞힐 때까지 걸린 초.
+// 시도 하나에 5점, 3초에 1점씩 빠지고 맞히면 최소 10점. 포기하면 0점.
+export function scoreFor(attempts, seconds, solved) {
   if (!solved) return 0;
-  return Math.max(MIN_SOLVED_SCORE, FIRST_TRY_SCORE + 1 - attempts);
+  const penalty = POINTS_PER_EXTRA_ATTEMPT * (attempts - 1) + Math.floor(seconds / SECONDS_PER_POINT);
+  return Math.max(MIN_SOLVED_SCORE, MAX_SCORE - penalty);
+}
+
+// 경과 시간 표시 "1:05"
+export function formatElapsed(seconds) {
+  const minutes = Math.floor(seconds / 60);
+  return `${minutes}:${String(seconds % 60).padStart(2, '0')}`;
 }
 
 // 시도 기록 목록은 정답에 가까운 순으로 보여 준다.

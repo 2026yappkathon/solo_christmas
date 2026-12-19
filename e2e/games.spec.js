@@ -40,28 +40,29 @@ test('단어 맞추기: 6번 다 틀리고 결과 보기를 누르면 0점이 �
   await expect(page).toHaveURL(/#\/result$/);
 });
 
-// 지역 가운데를 누르므로 모양이 둥글고 큰 곳만 고른다 (섬·오목한 곳은 가운데가 남의 땅일 수 있다). 15곳 = 최대 시도 수.
-const SANTA_PICKS = [
-  '강원도 홍천군', '강원도 인제군', '경상북도 안동시', '충청북도 충주시', '경기도 양평군',
-  '강원도 평창군', '강원도 정선군', '전라북도 남원시', '경상북도 상주시', '경상남도 합천군',
-  '경상북도 영천시', '강원도 횡성군', '충청남도 공주시', '경상북도 의성군', '경상북도 봉화군',
-];
+// 지역 가운데를 누르므로 모양이 둥글고 큰 곳만 고른다 (섬·오목한 곳은 가운데가 남의 땅일 수 있다).
+// 시도 횟수가 무제한이라 끝까지 누를 수 없다. 몇 곳 누른 뒤 포기한다. 정답과 같은 곳은 빼고 누른다.
+const SANTA_PICKS = ['강원도 홍천군', '경상북도 안동시', '전라북도 남원시', '충청남도 공주시'];
+const SANTA_TRIES = 3;
 
-test('산타 배달지: 끝까지 고르면 점수가 저장되고 칭호가 나온다', async ({ page, request }) => {
+test('산타 배달지: 몇 곳 고르다 포기하면 0점이 저장되고 칭호가 나온다', async ({ page, request }) => {
   const playerId = await join(request, 'e2e산타');
   await enterAs(page, playerId);
   await page.goto('/#/santa-map');
 
   const map = page.locator('svg[aria-label="대한민국 시군구 지도"]');
-  const showResult = page.getByRole('button', { name: '결과 보기' });
-  for (const label of SANTA_PICKS) {
-    if (await showResult.isVisible()) break;
-    await map.locator(`path[aria-label="${label}"]`).click();
-  }
+  const answer = await page.locator('.sm-question strong').textContent();
+  const picks = SANTA_PICKS.filter((label) => label !== answer).slice(0, SANTA_TRIES);
+  for (const label of picks) await map.locator(`path[aria-label="${label}"]`).click();
+  await expect(page.getByText(`시도 ${SANTA_TRIES}`)).toBeVisible();
+
+  await page.getByRole('button', { name: '포기하기' }).click();
+  await expect(page.getByText(`정답은 ${answer}`)).toBeVisible();
   const saved = scoreSaved(page, 'santa-map');
-  await showResult.click();
+  await page.getByRole('button', { name: '결과 보기' }).click();
   const res = await saved;
   expect(res.status()).toBe(200);
+  expect(res.request().postDataJSON().score).toBe(0);
   await expect(page).toHaveURL(/#\/result$/);
 
   const awards = await (await request.get(`/api/awards/${playerId}`)).json();

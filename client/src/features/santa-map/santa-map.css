@@ -19,8 +19,9 @@
 
 .sm-loading { color: var(--muted); }
 .sm-question { display: flex; align-items: center; gap: 8px; margin: 8px 0; }
-.sm-status { display: flex; gap: 12px; margin: 0 0 8px; color: var(--muted); font-size: 0.9rem; min-height: 1.4em; }
-.sm-count { flex: none; }
+.sm-status { display: flex; align-items: center; gap: 12px; margin: 0 0 8px; color: var(--muted); font-size: 0.9rem; min-height: 1.4em; }
+.sm-count { flex: none; font-variant-numeric: tabular-nums; }
+.sm-giveup { flex: none; margin-left: auto; padding: 4px 10px; font-size: 0.85rem; }
 .sm-pointed { color: var(--fg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .sm-end p { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; }
