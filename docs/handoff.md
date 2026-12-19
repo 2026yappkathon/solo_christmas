@@ -5,6 +5,13 @@
 
 <!-- 새 블록은 이 줄 바로 아래에 넣는다 -->
 
+## 2026-12-19 16:01 소현(Claude) — 도트 그림 1차본 36개 (로고·포인트·입장 체크 27·커플템 7)
+- **Branch/Worktree**: `design/landing-graphic-drafts` → `main` 으로 push (origin/main 을 merge 해서 올림)
+- **Changed**: `client/src/assets/common/` logo·point · `assets/entry/` 27개(입장 체크 9칸 × 3문제, 이름은 `SoloCheck.jsx` 의 하이픈 id 그대로) · `assets/couple-slice/` item_ring·item_letter·item_chocolate·item_bouquet·item_photo·penalty_tree·penalty_santa · `assets/README.md` 입장 체크 표 추가 · `scripts/design-sprites.mjs`(생성기, DESIGN.md 3.1 팔레트·6.5 아웃라인·좌우 대칭 점검 `SYM=1`)
+- **Verified**: `npm run verify` 통과. 로컬 게임판 첫 화면에서 로고·입장 9칸이 그림으로 나오는 것 확인, 27개 이름이 `SoloCheck.jsx` id 와 일치
+- **Next**: 동현 — 입장 9칸 그림은 16도트 × 3 = **48px** 로 저장했는데 지금 화면은 `size={40}` 이라 살짝 흐려집니다. 48 로 바꾸거나 `className="is-pixel"` 을 붙여 주세요. 로고(72px)·커플템(64px)은 표시 크기와 같게 저장해서 그대로 또렷합니다. 게임판 포인트 별은 20px 표시라 64px 원본을 줄여 보여 줍니다
+- **Blocker/Note**: 단어 맞추기가 커플 갈라놓기로 바뀌어 `xmas-word/` 결과 그림은 올리지 않음. 직접 그린 그림으로 바꿀 때는 같은 이름으로 덮어쓴다
+
 ## 2026-12-19 15:55 소현(Claude) — [요청] 성주: 커플 잡기 플레이 중 HUD·나가기 버튼
 - **Branch/Worktree**: `main` (코드 변경 없음, 요청만)
 - **Changed**: 없음
