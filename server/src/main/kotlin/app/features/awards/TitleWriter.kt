@@ -1,0 +1,82 @@
+package app.features.awards
+
+import com.anthropic.client.AnthropicClient
+import com.anthropic.client.okhttp.AnthropicOkHttpClient
+import com.anthropic.errors.AnthropicException
+import com.anthropic.models.messages.MessageCreateParams
+import com.anthropic.models.messages.OutputConfig
+import org.slf4j.LoggerFactory
+import org.springframework.beans.factory.annotation.Value
+import org.springframework.stereotype.Component
+import java.time.Duration
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicInteger
+
+// 기록을 보고 Claude 가 그 사람만의 칭호 + 한마디를 쓴다. 키가 없거나 실패하면 null — 규칙 칭호만으로도 시상식은 성립한다.
+data class AiTitle(val name: String, val line: String)
+
+private const val MODEL = "claude-haiku-5-5"
+private const val MAX_TOKENS = 2000L
+
+// 공개 URL 이라 누가 반복 호출해도 비용이 묶이도록 호출 수에 상한을 둔다. Haiku 5.5 기준 3000회 ≈ 1달러 미만.
+private const val MAX_CALLS = 3000
+private const val MAX_NAME_LENGTH = 20
+private const val MAX_LINE_LENGTH = 80
+
+// 닉네임은 사용자가 입력한 값이라 프롬프트에 넣지 않는다 (지시문 주입 방지). 숫자와 게임 이름만 보낸다.
+private val SYSTEM = """
+너는 '솔로 크리스마스' 미니게임 대회의 시상식 작가다.
+참가자 한 사람의 기록을 보고, 이 사람만을 위한 칭호 하나와 한 줄 축사를 쓴다.
+크리스마스를 혼자 보내는 사람들이 웃으면서 뿌듯해하도록 따뜻하고 재치 있게 쓴다. 놀리거나 깎아내리지 않는다.
+기록에 없는 사실은 지어내지 않는다.
+출력은 정확히 아래 두 줄이고 다른 말은 쓰지 않는다.
+칭호: <12자 이내, 명사형>
+한마디: <40자 이내 한 문장>
+""".trimIndent()
+
+@Component
+class TitleWriter(@Value("\${ANTHROPIC_API_KEY:}") apiKey: String) {
+    private val log = LoggerFactory.getLogger(javaClass)
+    private val client: AnthropicClient? = apiKey.takeIf { it.isNotBlank() }?.let {
+        AnthropicOkHttpClient.builder().apiKey(it).timeout(Duration.ofSeconds(15)).maxRetries(1).build()
+    }
+    private val cache = ConcurrentHashMap<String, AiTitle>()
+    private val calls = AtomicInteger()
+
+    // 같은 사람의 같은 기록이면 다시 부르지 않는다. 기록이 바뀌면 새로 쓴다.
+    fun write(playerId: String, facts: String): AiTitle? {
+        val client = client ?: return null
+        val key = "$playerId\n$facts"
+        cache[key]?.let { return it }
+        if (calls.incrementAndGet() > MAX_CALLS) return null
+
+        val params = MessageCreateParams.builder()
+            .model(MODEL)
+            .maxTokens(MAX_TOKENS)
+            .outputConfig(OutputConfig.builder().effort(OutputConfig.Effort.LOW).build())
+            .system(SYSTEM)
+            .addUserMessage(facts)
+            .build()
+        return try {
+            val text = client.messages().create(params).content()
+                .flatMap { block -> block.text().map { listOf(it.text()) }.orElse(emptyList()) }
+                .joinToString("\n")
+            parseAiTitle(text)?.also { cache[key] = it }
+                ?: null.also { log.warn("칭호 응답 형식이 맞지 않아 버림: {}", text.take(200)) }
+        } catch (e: AnthropicException) {
+            log.warn("칭호 생성 실패, 규칙 칭호만 쓴다: {}", e.message)
+            null
+        }
+    }
+}
+
+// "칭호: …" "한마디: …" 두 줄을 읽는다. 하나라도 없거나 너무 길면 null.
+internal fun parseAiTitle(text: String): AiTitle? {
+    fun field(label: String) = text.lineSequence()
+        .map { it.trim() }
+        .firstOrNull { it.startsWith("$label:") }
+        ?.removePrefix("$label:")?.trim()?.trim('"', '「', '」')
+    val name = field("칭호")?.takeIf { it.isNotEmpty() && it.length <= MAX_NAME_LENGTH } ?: return null
+    val line = field("한마디")?.takeIf { it.isNotEmpty() && it.length <= MAX_LINE_LENGTH } ?: return null
+    return AiTitle(name, line)
+}

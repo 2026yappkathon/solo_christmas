@@ -21,14 +21,14 @@ data class Record(
     val ornaments: Int,
 )
 
-data class AwardsResponse(val titles: List<Title>, val record: Record)
+data class AwardsResponse(val titles: List<Title>, val record: Record, val aiTitle: AiTitle?)
 
 private const val PERSISTENT_PLAYS = 5
 private val SURVIVOR = Title("survivor", "솔로 크리스마스 생존자", "오늘 밤을 끝까지 함께했다")
 
 @RestController
 @RequestMapping("/api/awards")
-class AwardsController(private val store: GameStore) {
+class AwardsController(private val store: GameStore, private val titleWriter: TitleWriter) {
     @GetMapping("/{playerId}")
     fun awards(@PathVariable playerId: String): AwardsResponse {
         val player = store.player(playerId)
@@ -53,7 +53,13 @@ class AwardsController(private val store: GameStore) {
             bestRank = standings.minByOrNull { (_, s) -> s.rank }?.let { (game, s) -> BestRank(game.gameId, s.rank) },
             ornaments = store.ornaments(playerId).size,
         )
-        return AwardsResponse(titles, record)
+        val facts = buildString {
+            appendLine("참여한 게임: ${standings.size}/${GAMES.size}개, 총 ${record.plays}판")
+            standings.forEach { (game, s) -> appendLine("- ${game.title}: ${plays[game.gameId] ?: 0}판, 최고 ${s.rank}위") }
+            appendLine("트리 장식: ${record.ornaments}개, 포인트: ${record.totalPoints}")
+            append("받은 상: ${titles.joinToString { it.name }}")
+        }
+        return AwardsResponse(titles, record, titleWriter.write(playerId, facts))
     }
 
     // 값이 0보다 크고 모든 참가자 중 최댓값이면 그 칭호를 받는다 (동점이면 모두 받는다).

@@ -10,8 +10,8 @@ import java.net.http.HttpResponse
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
 
-// 공유 메모리 상태라 다른 테스트와 겹쳐도 성립하는 것만 확인한다.
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+// 공유 메모리 상태라 다른 테스트와 겹쳐도 성립하는 것만 확인한다. .env 에 키가 있어도 테스트는 Claude 를 부르지 않는다.
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = ["ANTHROPIC_API_KEY="])
 class AwardsControllerTest(@Value("\${local.server.port}") private val port: Int) {
     private val http = HttpClient.newHttpClient()
 

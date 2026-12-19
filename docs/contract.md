@@ -139,9 +139,12 @@
     "totalPoints": 410,
     "bestRank": { "gameId": "couple-catch", "rank": 3 },
     "ornaments": 7
-  }
+  },
+  "aiTitle": { "name": "굴뚝 정복자", "line": "다섯 굴뚝을 모두 넘은 당신, 올해의 산타입니다." }
 }
 ```
+
+`aiTitle` 은 Claude(Haiku 5.5)가 기록을 보고 쓴 그 사람만의 칭호 + 한마디다. 서버에 키가 없거나 생성이 실패하면 `null` — 화면은 `null` 이면 그 칸을 숨기고 `titles` 만 보여준다. 첫 호출은 1~3초 걸릴 수 있다(같은 기록이면 두 번째부터 바로).
 
 `titles` 는 최소 1개 (없으면 `survivor` "솔로 크리스마스 생존자"). 칭호 기준은 `docs/spec.md` 시상식 표. `bestRank` 는 한 게임이 없으면 `null`.
 
