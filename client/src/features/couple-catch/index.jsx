@@ -1,4 +1,6 @@
 // G1 커플 잡기 — 3×3 굴뚝에서 튀어나오는 커플을 친다. 30초. 산타·솔로 친구를 치면 감점.
+// 잡을 건 커플 하나뿐이라 헷갈리지 않는다. 맞은 커플은 절규하는 표정(couple_hit)으로 바뀐다.
+// 그림은 DESIGN.md 6장 규칙의 도트 PNG (1도트 = 1px 원본, 화면 2배). 파일 이름은 13.4 snake_case.
 // 점수 = 맞힌 수 − 감점 (0 미만이면 0). 끝나면 submitScore 만 부른다 → 공통 결과 화면 (docs/contract.md, maxScore 40).
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Asset, { assetUrl } from '../../ui/Asset.jsx';
@@ -15,17 +17,15 @@ const HOLES = 9;
 const PENALTY_CHANCE = 0.25;
 const HIT_SHOW_MS = 450;
 const JOLT_MS = 300;
-const SPRITE_SIZE = 72;
+const SWING_MS = 300; // 망치가 보이는 시간 (들기 → 내려치기 → 멈춤)
+const FX_SIZE = 32; // 16도트 × 2배
 
 // 그림 이름은 client/src/assets/README.md 의 couple-catch/ 표와 같다
-const TARGETS = [
-  { name: 'couple', fallback: '💑', alt: '커플', points: 1 },
-  { name: 'heart-balloon', fallback: '🎈', alt: '하트 풍선', points: 1 },
-  { name: 'couple-ring', fallback: '💍', alt: '커플링', points: 1 },
-];
+// size = 원본 도트 폭 × 2배 (px)
+const TARGETS = [{ name: 'couple', fallback: '💑', alt: '커플', points: 1, size: 80 }];
 const PENALTIES = [
-  { name: 'santa', fallback: '🎅', alt: '산타', points: -1 },
-  { name: 'solo-friend', fallback: '🧍', alt: '솔로 친구', points: -1 },
+  { name: 'santa', fallback: '🎅', alt: '산타', points: -1, size: 64 },
+  { name: 'solo_friend', fallback: '🧍', alt: '솔로 친구', points: -1, size: 64 },
 ];
 
 // 시간이 지날수록 더 자주, 더 짧게 나온다 (30초에 커플 40마리 안팎)
@@ -38,19 +38,31 @@ function pick(list) {
   return list[Math.floor(Math.random() * list.length)];
 }
 
-// 잘 잡으면 💥 + 파란 +1, 감점이면 ❌ + 빨간 −1 + 흔들림. 둘이 한눈에 달라 보이게 한다.
+// 굴뚝 뒤에서 올라오는 캐릭터. cc-pit 이 굴뚝 입구 위를 잘라서 아래쪽이 굴뚝에 가려 보인다.
 function Sprite({ item, hit }) {
-  const bad = item.points < 0;
-  const hitName = `couple-catch/${item.name}-hit`;
-  const body = hit && !bad && assetUrl(hitName) ? hitName : `couple-catch/${item.name}`;
+  const hitName = `couple-catch/${item.name}_hit`;
+  const body = hit && assetUrl(hitName) ? hitName : `couple-catch/${item.name}`;
+  return (
+    <span className="cc-pit">
+      <Asset name={body} fallback={item.fallback} size={item.size} alt={item.alt} className="cc-sprite is-pixel" style={{ height: 'auto' }} />
+    </span>
+  );
+}
+
+// 잘 잡으면 노란 별 + 노란 +1, 감점이면 빨간 X + 빨간 −1 + 흔들림. 둘이 한눈에 달라 보이게 한다.
+// 잘 잡았을 때 사방으로 튀는 도트 조각 8개 (이동 거리 px)
+const SPARKS = [[0, -40], [28, -28], [40, 0], [28, 28], [0, 40], [-28, 28], [-40, 0], [-28, -28]];
+
+function HitFx({ bad }) {
   return (
     <>
-      <span className="cc-sprite">
-        <Asset name={body} fallback={item.fallback} size={SPRITE_SIZE} alt={item.alt} />
-        {hit && !bad && <Asset name="couple-catch/hit-effect" fallback="💥" size={SPRITE_SIZE / 2} className="cc-hit-fx" />}
-        {hit && bad && <span className="cc-hit-fx cc-miss-fx">❌</span>}
-      </span>
-      {hit && <span className="cc-float">{bad ? `−${-item.points}` : `+${item.points}`}</span>}
+      {bad ? (
+        <Asset name="couple-catch/miss_mark" fallback="❌" size={FX_SIZE} className="cc-fx is-pixel" />
+      ) : (
+        <Asset name="couple-catch/hit_effect" fallback="💥" size={FX_SIZE} className="cc-fx is-pixel" />
+      )}
+      <span className="cc-float">{bad ? '−1' : '+1'}</span>
+      {!bad && SPARKS.map(([dx, dy], i) => <span key={i} className="cc-spark" style={{ '--dx': `${dx}px`, '--dy': `${dy}px` }} />)}
     </>
   );
 }
@@ -71,6 +83,9 @@ function CoupleCatchGame() {
   const [error, setError] = useState(null);
   const [lastHit, setLastHit] = useState({ n: 0, bad: false }); // 점수 깜빡임을 매번 다시 틀기 위한 번호
   const [jolt, setJolt] = useState(false);
+  const [combo, setCombo] = useState(0); // 연속으로 잡은 커플 수 (보여주기만, 점수와 무관)
+  const [swing, setSwing] = useState(null); // 탭한 자리에서 휘두르는 망치 { n, x, y }
+  const sceneRef = useRef(null);
   const timers = useRef(new Set());
   const scoreRef = useRef(0);
   const submitted = useRef(false); // StrictMode 의 이중 effect 로 같은 판을 두 번 올리지 않게
@@ -134,11 +149,21 @@ function CoupleCatchGame() {
   function start() {
     scoreRef.current = 0;
     setScore(0);
+    setCombo(0);
     setTimeLeft(DURATION_MS);
     setHoles(Array(HOLES).fill(null));
     submitted.current = false;
     setError(null);
     setPhase('playing');
+  }
+
+  // 어디를 눌러도 그 자리에서 망치를 휘두른다 (폰에는 커서가 없어서 화면에 직접 그린다)
+  function swingAt(event) {
+    if (phase !== 'playing') return;
+    const box = sceneRef.current.getBoundingClientRect();
+    const n = (swing?.n ?? 0) + 1;
+    setSwing({ n, x: Math.round(event.clientX - box.left), y: Math.round(event.clientY - box.top) });
+    later(() => setSwing((cur) => (cur?.n === n ? null : cur)), SWING_MS);
   }
 
   function whack(index) {
@@ -148,23 +173,18 @@ function CoupleCatchGame() {
     scoreRef.current = Math.max(0, scoreRef.current + h.item.points);
     setScore(scoreRef.current);
     setLastHit((prev) => ({ n: prev.n + 1, bad }));
-    if (bad) {
-      setJolt(true);
-      later(() => setJolt(false), JOLT_MS);
-    }
+    setCombo((c) => (bad ? 0 : c + 1));
+    setJolt(bad ? 'bad' : 'good');
+    later(() => setJolt(false), JOLT_MS);
     setHoles((cur) => cur.map((x, i) => (i === index ? { ...x, hit: true } : x)));
     later(() => setHoles((cur) => cur.map((x, i) => (i === index && x?.key === h.key ? null : x))), HIT_SHOW_MS);
   }
 
   const bg = assetUrl('couple-catch/bg');
-  const hammer = assetUrl('couple-catch/hammer');
-  const sceneStyle = {
-    ...(bg && { backgroundImage: `url(${bg})` }),
-    ...(hammer && { cursor: `url(${hammer}) 32 32, pointer` }),
-  };
+  const sceneStyle = bg ? { backgroundImage: `url(${bg})` } : undefined;
 
   return (
-    <section className="cc" style={sceneStyle}>
+    <section ref={sceneRef} className={`cc${bg ? ' is-pixel' : ''}`} style={sceneStyle}>
       <header className="cc-hud">
         <span>
           점수{' '}
@@ -175,7 +195,11 @@ function CoupleCatchGame() {
         <span className={timeLeft < 5000 ? 'cc-hurry' : ''}>⏱ {Math.ceil(timeLeft / 1000)}초</span>
       </header>
 
-      <div className={`cc-grid${jolt ? ' cc-jolt' : ''}`}>
+      {/* 감점이면 하늘이 빨갛게 두 번 깜빡 (굴뚝·캐릭터는 그 위에 그대로 보인다) */}
+      {jolt === 'bad' && <div key={lastHit.n} className="cc-flash" />}
+      {combo >= 2 && <div key={`c${combo}`} className="cc-combo">{combo} COMBO</div>}
+
+      <div className={`cc-grid${jolt === 'bad' ? ' cc-jolt' : jolt === 'good' ? ' cc-thud' : ''}`} onPointerDown={swingAt}>
         {holes.map((h, i) => (
           <button
             key={i}
@@ -184,22 +208,38 @@ function CoupleCatchGame() {
             onPointerDown={() => whack(i)}
             aria-label={h ? h.item.alt : '빈 굴뚝'}
           >
-            {/* 🎁 자리표시는 캐릭터와 겹쳐 보여서 빈 구멍에만 둔다. hole.png 가 오면 항상 뒤에 깐다 */}
-            {(!h || assetUrl('couple-catch/hole')) && (
-              <Asset name="couple-catch/hole" fallback="🎁" size={SPRITE_SIZE / 2} className="cc-hole-img" />
-            )}
             {h && <Sprite item={h.item} hit={h.hit} />}
+            {/* 굴뚝은 캐릭터 앞에 그린다. 그림이 없을 때의 🎁 자리표시는 캐릭터와 겹치므로 빈 구멍에만 */}
+            {(!h || assetUrl('couple-catch/hole')) && (
+              <Asset name="couple-catch/hole" fallback="🎁" size={64} className="cc-chimney is-pixel" style={{ height: 'auto' }} />
+            )}
+            {h?.hit && <HitFx bad={h.item.points < 0} />}
           </button>
         ))}
       </div>
 
+      {swing && (
+        <Asset
+          key={swing.n}
+          name="couple-catch/hammer"
+          fallback="🔨"
+          size={64}
+          className="cc-hammer is-pixel"
+          // 9시 방향으로 누웠을 때 망치 머리(그림 32,16)가 탭한 자리에 오도록, 축(손잡이 끝 32,61)을 오른쪽 45px 에 둔다
+          style={{ left: swing.x + 13, top: swing.y - 61 }}
+        />
+      )}
+
       {phase === 'ready' && (
         <div className="cc-overlay">
           <h1>커플 잡기</h1>
-          <p>
-            커플을 잡으세요! {TARGETS.map((t) => t.fallback).join(' ')} +1
-            <br />
-            산타와 솔로 친구는 치면 감점 {PENALTIES.map((t) => t.fallback).join(' ')} −1
+          <p className="cc-legend">
+            <span>잡기 +1</span>
+            {TARGETS.map((t) => <Asset key={t.name} name={`couple-catch/${t.name}`} fallback={t.fallback} size={32} alt={t.alt} className="is-pixel" />)}
+          </p>
+          <p className="cc-legend">
+            <span>감점 −1</span>
+            {PENALTIES.map((t) => <Asset key={t.name} name={`couple-catch/${t.name}`} fallback={t.fallback} size={32} alt={t.alt} className="is-pixel" />)}
           </p>
           <button type="button" className="cc-btn" onClick={start}>시작 (30초)</button>
         </div>

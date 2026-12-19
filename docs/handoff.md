@@ -5,6 +5,20 @@
 
 <!-- 새 블록은 이 줄 바로 아래에 넣는다 -->
 
+## 2026-12-19 14:10 [Claude] T31 공유 — 트리·순위·칭호·게임 결과
+- **Branch/Worktree**: ~/playground/hackathon-starter-mvp (feature/mvp → origin main)
+- **Changed**: ui/share.js·ShareButton·tree-image.js·tree-layout.js, 꾸미기·트리 구경·랭킹·완성·결과 화면, App.jsx 해시 ?쿼리 무시
+- **Verified**: 단위 테스트 57 · Docker e2e 32/32 · 저장 PNG 720×960 눈으로 확인
+- **Next**: 기록증 공유 화면(다른 세션 포크)이 들어오면 finale 칭호 공유 링크가 그쪽으로 바뀌었는지 확인
+- **Blocker/Note**: finale 135줄 shareUrl('board') 는 그 포크가 바꾸기로 함 — 손대지 않는다
+
+## 2026-12-19 14:07 동현 — T28 DESIGN.md 적용: 입장 인증 · 게임판 · 결과 · 커플템 부수기
+- **Branch/Worktree**: `main`
+- **Changed**: `features/board`(입장 위젯 9.7 문구·모양, 9칸 문제, 게임판 카드) · `features/result` · `features/couple-slice`(공통 Hud + 시간 막대, 효과를 steps·opacity 0/1 로) · 공용 `client/src/ui/ui.css`(토큰으로 교체, `.btn`·`.badge` 삭제 → components/Button·Badge 사용)
+- **Verified**: `npm run verify` 통과(단위 51). 브라우저 폰 폭(375)에서 입장 인증 → 닉네임 → 게임판 → 커플템 부수기 한 판 → 결과까지 확인. 실제 폰·e2e 는 안 돌림
+- **Next**: 민석 — 결과 화면(`features/result`) 공유 버튼 붙여도 된다(T31). `Catalog.kt` couple-slice maxScore 40 → 100 은 아직 대기 중. 소현 — 입장 9칸 그림(`entry/<id>`)·게임판 타일 아이콘이 오면 이모지 자리표시를 바꾼다
+- **Blocker/Note**: DESIGN.md 와 다른 곳(D3) — ① 입장은 문서의 "체크 → 측정 → 통과" 대신 spec 의 9칸 문제 3개를 유지 ② 게임판은 96×104 타일 그리드가 아니라 카드 목록(아이콘 없음) ③ 결과는 ResultCard 가 아니라 점수·순위·포인트·순위표 ④ 커플템 부수기 HUD 는 일시정지·SOLO 없음, HUD 아래 시간 막대와 "−1초" 표시·자르기 효과는 11.2 목록 밖(게임 안 효과). `ui.css` 의 `.btn`·`.badge` 는 없어졌다
+
 ## 2026-12-19 14:03 [Claude] T26 디자인 공통 바탕 + T27 G3·G4·G5 디자인 적용
 - **Branch/Worktree**: ~/playground/hackathon-starter-merge (merge-tune → origin main)
 - **Changed**: 갈무리11·tokens.css·base.css·components(Button·Badge·BottomSheet·Hud) / 하는 법 → 바텀시트 / 세 게임 HUD·팔레트·도트 사람(솔로 찾기)·판정 색(단어)·거리 5단계 색(산타)

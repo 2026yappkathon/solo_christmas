@@ -25,6 +25,24 @@ data class Standing(val player: Player, val best: Int, val rank: Int)
 
 data class SubmitResult(val best: Int, val isNewBest: Boolean)
 
+// 스냅숏 모양 (T33). 화면 계약이 아니라 서버끼리 주고받는 내부 형식이다.
+data class BestState(val score: Int, val reachedOrder: Long)
+
+data class PlayerState(
+    val playerId: String,
+    val nickname: String,
+    val tag: String,
+    val demo: Boolean,
+    val bests: Map<String, BestState>,
+    val plays: Map<String, Int>,
+    val ornaments: List<Ornament>,
+    val purchases: List<String>,
+    val equipped: Map<String, String>,
+    val treeName: String?,
+)
+
+data class GameState(val order: Long, val players: List<PlayerState>)
+
 private const val NICKNAME_MAX_LENGTH = 12
 private const val TREE_NAME_MAX_LENGTH = 16
 private const val PARTICIPATION_POINTS = 50
@@ -240,6 +258,41 @@ class GameStore(@Value("\${DEMO_MODE:true}") val demoMode: Boolean) {
         val placed = ornaments[playerId]
         require(placed != null && index in placed.indices) { "없는 장식 번호: $index" }
         placed.removeAt(index)
+    }
+
+    // 재시작 대비 스냅숏 (T33). 메모리 전체를 한 덩어리로 내보내고, 새로 뜬 서버가 받아서 이어 간다.
+    @Synchronized
+    fun exportState(): GameState = GameState(
+        order = order.get(),
+        players = players.values.map { p ->
+            val id = p.playerId
+            PlayerState(
+                playerId = id, nickname = p.nickname, tag = p.tag, demo = p.demo,
+                bests = bests.mapNotNull { (gameId, byPlayer) -> byPlayer[id]?.let { gameId to BestState(it.score, it.reachedOrder) } }.toMap(),
+                plays = plays[id].orEmpty().toMap(),
+                ornaments = ornaments[id].orEmpty().toList(),
+                purchases = purchases[id].orEmpty().toList(),
+                equipped = equipped[id].orEmpty().toMap(),
+                treeName = treeNames[id],
+            )
+        },
+    )
+
+    // 지금 상태(데모 씨앗 포함)를 지우고 스냅숏으로 갈아 끼운다.
+    @Synchronized
+    fun importState(state: GameState) {
+        listOf(players, bests, ornaments, purchases, equipped, treeNames, plays).forEach { it.clear() }
+        for (p in state.players) {
+            val id = p.playerId
+            players[id] = Player(id, p.nickname, p.tag, p.demo)
+            p.bests.forEach { (gameId, b) -> bests.getOrPut(gameId) { ConcurrentHashMap() }[id] = Best(b.score, b.reachedOrder) }
+            if (p.plays.isNotEmpty()) plays[id] = ConcurrentHashMap(p.plays)
+            if (p.ornaments.isNotEmpty()) ornaments[id] = CopyOnWriteArrayList(p.ornaments)
+            if (p.purchases.isNotEmpty()) purchases[id] = CopyOnWriteArrayList(p.purchases)
+            if (p.equipped.isNotEmpty()) equipped[id] = ConcurrentHashMap(p.equipped)
+            p.treeName?.let { treeNames[id] = it }
+        }
+        order.set(state.order)
     }
 
     // 무료 호스팅이 재시작돼도 순위표가 비지 않게 하는 가짜 참가자. 만점은 주지 않아 실제 참가자가 1위를 할 수 있다.

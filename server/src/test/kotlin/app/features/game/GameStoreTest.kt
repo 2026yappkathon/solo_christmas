@@ -40,4 +40,26 @@ class GameStoreTest {
         assertTrue(containsBlockedWord("S.h.I.t"))
         assertFalse(containsBlockedWord("솔로산타"))
     }
+
+    @Test
+    fun `내보낸 상태를 새 저장소에 들여오면 순위·포인트·트리가 같다`() {
+        val before = GameStore(demoMode = true)
+        val id = before.join("옮겨갈솔로").playerId
+        before.submit(id, game, game.maxScore)
+        before.renameTree(id, "이사 간 트리")
+
+        val after = GameStore(demoMode = false)
+        after.importState(before.exportState())
+
+        assertEquals(before.standings(game.gameId).map { it.player to it.rank }, after.standings(game.gameId).map { it.player to it.rank })
+        assertEquals(before.points(id), after.points(id))
+        assertEquals("이사 간 트리", after.treeName(id))
+        val demoId = before.standings(game.gameId).first { it.player.demo }.player.playerId
+        assertEquals(before.slots(demoId), after.slots(demoId))
+        assertEquals(before.ornaments(demoId), after.ornaments(demoId))
+        // 들여온 뒤에 낸 점수는 옛 순번 뒤에 붙어야 같은 점수일 때 먼저 낸 사람이 앞선다.
+        val late = after.join("늦은솔로").playerId
+        after.submit(late, game, game.maxScore)
+        assertEquals(listOf(id, late), after.standings(game.gameId).filter { it.best == game.maxScore }.map { it.player.playerId }.take(2))
+    }
 }

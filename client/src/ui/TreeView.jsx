@@ -4,6 +4,7 @@
 import { useRef, useState } from 'react';
 import Asset, { assetUrl } from './Asset.jsx';
 import { toRatio } from './tree-ratio.js';
+import { BASE_AT, BASE_SIZE, FULL_WIDTH, ORNAMENT_SIZE, TOPPER_AT, TOPPER_SIZE } from './tree-layout.js';
 
 export const ORNAMENT_FALLBACK = {
   fir: '🌲', snowy: '🌨️', golden: '🌟',
@@ -11,14 +12,6 @@ export const ORNAMENT_FALLBACK = {
   gift: '🎁', skirt: '🧣',
   ball: '🔴', light: '💡', snow: '❄️', bell: '🔔', candy: '🍭',
 };
-const ORNAMENT_SIZE = 32; // 16도트 그림의 2배
-const TOPPER_SIZE = 48; // 16도트 그림의 3배
-const BASE_SIZE = 64; // 16도트 그림의 4배
-// 고정 자리 위치 (트리 상자 안 비율)
-const TOPPER_AT = { x: 0.5, y: 0.07 };
-const BASE_AT = { x: 0.5, y: 0.88 }; // 그림 아래 끝이 밑동(92%) 근처에 오게
-// 장식 크기는 이 폭의 트리 기준. 트리 구경 카드처럼 작게 그리면 같은 비율로 줄인다.
-const FULL_WIDTH = 360;
 const DEFAULT_SLOTS = { tree: 'fir', topper: null, base: null };
 
 // 그림이 없을 때 나무별 색

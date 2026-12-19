@@ -5,7 +5,7 @@ import Badge from '../../components/Badge/Badge.jsx';
 import Button from '../../components/Button/Button.jsx';
 import Hud from '../../components/Hud/Hud.jsx';
 import SaveScoreButton from '../../ui/SaveScoreButton.jsx';
-import { byDistance, distanceColor, formatElapsed, scoreFor } from './game.js';
+import { LOG_ORDERS, distanceColor, formatElapsed, scoreFor, sortGuesses } from './game.js';
 import { buildMap, distanceKm } from './map-data.js';
 import { INITIAL_VIEW, MAX_ZOOM, MIN_ZOOM, clampView, zoomAt } from './zoom.js';
 import './santa-map.css';
@@ -61,6 +61,7 @@ function SantaMapGame() {
 function Game({ map }) {
   const [answer] = useState(() => map.regions[Math.floor(Math.random() * map.regions.length)]);
   const [guesses, setGuesses] = useState([]); // [{ code, label, km }]
+  const [logOrder, setLogOrder] = useState(LOG_ORDERS[0].id);
   const [status, setStatus] = useState('playing'); // playing · won · gaveUp
   // 시간은 지도가 뜬 순간부터 잰다 (설명 창 "시작하기" 뒤에 이 화면이 마운트된다).
   const [startedAt] = useState(() => Date.now());
@@ -263,12 +264,21 @@ function Game({ map }) {
         </div>
 
         <aside className="sm-log">
-          <h2>시도 기록</h2>
+          <div className="sm-log-head">
+            <h2>시도 기록</h2>
+            <div className="sm-order" role="group" aria-label="시도 기록 정렬">
+              {LOG_ORDERS.map((o) => (
+                <button key={o.id} type="button" aria-pressed={logOrder === o.id} onClick={() => setLogOrder(o.id)}>
+                  {o.label}
+                </button>
+              ))}
+            </div>
+          </div>
           {guesses.length === 0 ? (
             <p className="sm-empty">아직 없어요. 가까울수록 빨갛게, 멀수록 파랗게 칠해져요.</p>
           ) : (
             <ol>
-              {byDistance(guesses).map((g) => (
+              {sortGuesses(guesses, logOrder).map((g) => (
                 <li key={g.code} onMouseEnter={() => setHoverCode(g.code)} onMouseLeave={() => setHoverCode(null)}>
                   <span className="sm-chip" aria-hidden="true" style={{ background: g.code === answer.code ? ANSWER_COLOR : distanceColor(g.km) }} />
                   <span className="sm-name">{g.label}</span>

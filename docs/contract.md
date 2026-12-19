@@ -169,6 +169,8 @@ POST 요청 `{ "playerId": "p_8f3a" }` → `{ "likes": 4, "likedByMe": true }`. 
 
 ## GET /api/awards/{playerId} — 칭호 · 기록증
 
+입장 없이 누구나 부를 수 있다 — 공유된 기록증 화면(`#/certificate?player=`)이 남의 기록증을 이것으로 그린다. `aiTitle` 은 같은 기록이면 서버가 저장해 둔 것을 돌려주므로 공유 화면을 여러 명이 열어도 Claude 를 다시 부르지 않는다.
+
 | 항목 | 값 |
 |---|---|
 | 담당 | 서버 (T12) |
@@ -195,6 +197,14 @@ POST 요청 `{ "playerId": "p_8f3a" }` → `{ "likes": 4, "likedByMe": true }`. 
 `titles` 는 최소 1개 (없으면 `survivor` "솔로 크리스마스 생존자"). 칭호 기준은 `docs/spec.md` 시상식 표. `bestRank` 는 한 게임이 없으면 `null`.
 
 <!-- 새 API 는 아래 틀을 복사한다
+
+## GET /api/snapshot — 서버 메모리 전체 (T33, 화면은 쓰지 않음)
+
+| 항목 | 값 |
+|---|---|
+| 상태 | 구현됨 |
+
+서버끼리·GitHub Actions 가 기록을 옮기는 내부 형식이다. `{ "version": 1, "takenAt", "game": { "order", "players": [ { "playerId", "nickname", "tag", "demo", "bests", "plays", "ornaments", "purchases", "equipped", "treeName" } ] }, "likes": { ownerId: [playerId] } }`. 이 응답은 공개 repo `data` 브랜치에 그대로 저장되므로 비밀번호 같은 값을 넣지 않는다. 새 상태를 서버에 추가하면 `GameStore.exportState`·`importState` 에도 넣어야 재시작 뒤에 남는다.
 
 ## METHOD /api/<기능>/<경로>
 

@@ -1,7 +1,9 @@
+/* G2 커플템 부수기. 색·간격은 styles/tokens.css 토큰만 쓴다 (DESIGN.md).
+   효과는 계단식(steps)으로만 움직이고, opacity 는 0 과 1 만 쓴다 (11장). */
 .slice-stage {
   position: relative;
   aspect-ratio: 3 / 4;
-  padding: 0;
+  background: var(--color-surface);
   overflow: hidden;
   touch-action: none;
   user-select: none;
@@ -11,116 +13,87 @@
 .slice-body { position: relative; display: block; width: 64px; height: 64px; }
 
 /* 잘리면 그은 방향을 따라 위아래 두 조각으로 갈라져 날아간다. 길이는 game.js 의 SLICED_SHOW 와 같다. */
-.slice-half { position: absolute; inset: 0; animation: slice-fly 0.5s ease-out forwards; }
-.slice-half-up { clip-path: inset(0 0 50% 0); --fly: -46px; --turn: -35deg; }
-.slice-half-down { clip-path: inset(50% 0 0 0); --fly: 46px; --turn: 35deg; }
+.slice-half { position: absolute; inset: 0; animation: slice-fly 0.5s var(--ease-step-4) forwards; }
+.slice-half-up { clip-path: inset(0 0 50% 0); --fly: -48px; --turn: -35deg; }
+.slice-half-down { clip-path: inset(50% 0 0 0); --fly: 48px; --turn: 35deg; }
 .slice-body[data-sliced='true']::after {
   content: '';
   position: absolute;
   left: -30%;
   right: -30%;
-  top: calc(50% - 2px);
-  height: 4px;
-  border-radius: 2px;
-  background: var(--fg);
-  animation: slice-flash 0.25s ease-out forwards;
+  top: calc(50% - var(--dot) / 2);
+  height: var(--dot);
+  background: var(--color-text);
+  animation: slice-flash 0.2s var(--ease-step-2) forwards;
 }
-.slice-body[data-penalty='true']::after { background: var(--danger); }
+.slice-body[data-penalty='true']::after { background: var(--color-danger); }
 .slice-pop {
   position: absolute;
   left: 50%;
   top: 0;
   translate: -50% 0;
-  color: var(--accent);
-  font-size: 2rem;
-  font-weight: 800;
+  padding: 0 var(--space-1);
+  background: var(--color-bg);
+  color: var(--color-accent);
+  font-size: var(--font-title-s);
+  line-height: var(--lh-title-s);
+  font-weight: var(--font-weight-bold);
   white-space: nowrap;
-  text-shadow: 0 0 6px var(--bg), 0 0 2px var(--bg);
-  animation: slice-rise 0.5s ease-out forwards;
+  animation: slice-rise 0.5s var(--ease-step-4) forwards;
 }
-.slice-pop[data-penalty='true'] { color: var(--danger); }
+.slice-pop[data-penalty='true'] { color: var(--color-text); background: var(--color-danger); }
 
-/* 감점: 무대 전체가 빨갛게 번쩍였다 사라진다 */
+/* 감점: 무대 테두리가 빨갛게 두 번 깜빡인다 (반투명 번쩍임 대신) */
 .slice-hurt {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: var(--danger);
+  border: var(--border-width) solid var(--color-danger);
   opacity: 0;
-  animation: slice-hurt 0.4s ease-out;
+  animation: slice-hurt 0.4s var(--ease-step-1);
 }
 
-/* 위쪽 시간·점수 */
-.slice-time { display: flex; flex: 1; align-items: center; gap: 8px; }
-.slice-bar {
-  flex: 1;
-  height: 12px;
-  border-radius: var(--radius);
-  background: color-mix(in srgb, var(--fg) 12%, transparent);
-  overflow: hidden;
-}
-.slice-bar-fill { display: block; height: 100%; border-radius: var(--radius); background: var(--accent); }
-.slice-bar[data-low='true'] .slice-bar-fill { background: var(--danger); }
-.slice-seconds { position: relative; min-width: 2.6em; font-variant-numeric: tabular-nums; }
-.slice-seconds [data-hurt='true'] { display: inline-block; animation: slice-seconds-hurt 0.5s ease-out; }
-.slice-lost {
-  position: absolute;
-  left: 0;
-  bottom: 100%;
-  color: var(--danger);
-  white-space: nowrap;
-  pointer-events: none;
-  animation: slice-lost 0.8s ease-out forwards;
-}
-@keyframes slice-seconds-hurt {
-  0% { color: var(--danger); scale: 1.3; translate: -3px 0; }
-  30% { translate: 3px 0; }
-  60% { color: var(--danger); translate: -2px 0; }
-  100% { scale: 1; translate: 0 0; }
-}
-@keyframes slice-lost {
-  from { opacity: 1; translate: 0 6px; scale: 1.2; }
-  70% { opacity: 1; }
-  to { opacity: 0; translate: 0 -8px; scale: 1; }
-}
-.slice-score { display: inline-block; font-size: 1.3rem; transform-origin: right center; }
-.slice-score[data-change='gain'] { animation: slice-gain 0.35s ease-out; }
-.slice-score[data-change='loss'] { animation: slice-loss 0.45s ease-out; }
+/* HUD 아래 시간 막대 */
+.slice-time { display: flex; align-items: center; gap: var(--space-2); }
+.slice-bar { flex: 1; height: var(--space-3); background: var(--color-bg); overflow: hidden; }
+.slice-bar-fill { display: block; height: 100%; background: var(--color-hud-time); }
+.slice-bar[data-low='true'] .slice-bar-fill { background: var(--color-danger); }
+.slice-lost-slot { min-width: 48px; height: var(--lh-body); }
+.slice-lost { display: inline-block; color: var(--color-text); background: var(--color-danger); padding: 0 var(--space-1); white-space: nowrap; animation: slice-lost 0.8s var(--ease-step-1) forwards; }
 
 .slice-trail { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.slice-trail line { stroke: var(--fg); stroke-linecap: round; }
+.slice-trail line { stroke: var(--color-text); stroke-linecap: square; }
 
 @keyframes slice-fly {
+  75% { opacity: 1; }
   to { translate: 0 var(--fly); rotate: var(--turn); opacity: 0; }
 }
 @keyframes slice-flash {
-  from { scale: 0.2 1; opacity: 1; }
-  to { scale: 1 1; opacity: 0; }
+  from { opacity: 1; }
+  to { opacity: 0; }
 }
 @keyframes slice-rise {
-  from { scale: 1.4; }
+  75% { opacity: 1; }
   to { translate: -50% -48px; opacity: 0; }
 }
 @keyframes slice-hurt {
-  from { opacity: 0.4; }
-  to { opacity: 0; }
+  0% { opacity: 1; }
+  25% { opacity: 0; }
+  50% { opacity: 1; }
+  75% { opacity: 0; }
 }
-@keyframes slice-gain {
-  from { scale: 1.3; color: var(--accent); }
-}
-@keyframes slice-loss {
-  0% { scale: 1.3; color: var(--danger); translate: -5px 0; }
-  25% { translate: 5px 0; color: var(--danger); }
-  50% { translate: -4px 0; color: var(--danger); }
-  75% { translate: 3px 0; color: var(--danger); }
+@keyframes slice-lost {
+  0% { opacity: 1; }
+  100% { opacity: 0; }
 }
 
 .slice-cover {
   position: absolute;
   inset: 0;
-  padding: 24px;
+  padding: var(--space-6);
   align-content: center;
+  justify-items: center;
   text-align: center;
-  background: color-mix(in srgb, var(--bg) 80%, transparent);
+  background: var(--color-bg);
 }
-.slice-final { font-size: 3rem; }
+.slice-final { font-size: var(--font-title-l); line-height: var(--lh-title-l); }

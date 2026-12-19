@@ -8,6 +8,10 @@ import JoinLine from '../../ui/JoinLine.jsx';
 import TreeView from '../../ui/TreeView.jsx';
 import { SECTIONS } from '../../ui/tree-items.js';
 import { TREE_NAME_MAX_LENGTH, randomTreeName } from '../../ui/tree-names.js';
+import ShareButton from '../../ui/ShareButton.jsx';
+import Button from '../../components/Button/Button.jsx';
+import { shareUrl } from '../../ui/share.js';
+import { download, treePng } from '../../ui/tree-image.js';
 
 export const meta = { title: '꾸미기', order: 60 };
 
@@ -151,6 +155,15 @@ export default function Tree() {
         {selected ? `${nameOf(selected)}: 트리에서 달 자리를 누르세요` : '장식을 고르고 트리를 누르면 달려요'} · 단 장식은 끌어서 옮기고, 누르면 뗄 수 있어요
       </p>
       {error && <p className="error">{error}</p>}
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'center', margin: '16px 0' }}>
+        <ShareButton makeData={async () => ({
+          title: '솔로 크리스마스',
+          text: `${tree.name} 구경 와 주세요. 좋아요 하나면 트리 인기상에 한 발 가까워져요.`,
+          url: shareUrl(`trees?tree=${playerId}`),
+          file: await treePng(tree),
+        })}>내 트리 자랑하기</ShareButton>
+        <Button variant="secondary" onClick={() => treePng(tree).then(download, (e) => setError(e.message))}>그림으로 저장</Button>
+      </div>
       <p style={{ textAlign: 'center' }}><a href="#/finale">다 꾸몄어요 → 완성</a></p>
     </section>
   );
