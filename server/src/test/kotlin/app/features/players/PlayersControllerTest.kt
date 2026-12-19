@@ -32,7 +32,7 @@ class PlayersControllerTest(@Value("\${local.server.port}") private val port: In
     @Test
     fun `입장 후 1위 점수를 내면 포인트는 참여 50 + 환산 100 + 1위 50`() {
         val id = join("  솔로산타  ")
-        val score = post("/api/scores", """{"playerId":"$id","gameId":"solo-find","score":60}""")
+        val score = post("/api/scores", """{"playerId":"$id","gameId":"solo-find","score":100}""")
         assertEquals(200, score.statusCode())
         assertContains(score.body(), "\"isNewBest\":true")
         assertContains(score.body(), "\"rank\":1")
@@ -42,7 +42,7 @@ class PlayersControllerTest(@Value("\${local.server.port}") private val port: In
         assertEquals(200, state.statusCode())
         assertContains(state.body(), "\"nickname\":\"솔로산타\"")
         assertContains(state.body(), "\"points\":{\"total\":200,\"spent\":0,\"available\":200}")
-        assertContains(state.body(), "{\"gameId\":\"solo-find\",\"best\":60,\"rank\":1,\"points\":200}")
+        assertContains(state.body(), "{\"gameId\":\"solo-find\",\"best\":100,\"rank\":1,\"points\":200}")
     }
 
     @Test
